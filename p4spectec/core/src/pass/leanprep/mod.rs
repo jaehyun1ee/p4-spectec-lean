@@ -13,6 +13,7 @@ pub mod ctor;
 pub mod flatten;
 mod inclusion;
 mod make;
+pub mod unroll;
 mod walk;
 
 use crate::lang::al::ast::Spec;
@@ -47,6 +48,13 @@ pub fn apply(mut spec: Spec, count: usize) -> Spec {
             eprintln!("[leanprep] pass 2: {stats:?}");
         }
     }
+    if count >= 3 {
+        let (spec_unrolled, stats) = unroll::apply(spec);
+        spec = spec_unrolled;
+        if is_reported {
+            eprintln!("[leanprep] pass 3: {stats:?}");
+        }
+    }
     if is_reported {
         report(&mut spec);
     }
@@ -61,6 +69,7 @@ fn report(spec: &mut Spec) {
         eprintln!("[leanprep]   {class}: {count}");
     }
     eprintln!("[leanprep] nested calls: {}", flatten::nested(spec));
+    eprintln!("[leanprep] iterated invocations: {}", unroll::iterated(spec));
     for (class, count) in &check::cast_positions(spec) {
         eprintln!("[leanprep]   position {class}: {count}");
     }
