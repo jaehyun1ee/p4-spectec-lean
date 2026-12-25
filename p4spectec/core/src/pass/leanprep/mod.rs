@@ -10,6 +10,7 @@
 
 pub mod check;
 pub mod ctor;
+pub mod flatten;
 mod inclusion;
 mod make;
 mod walk;
@@ -39,6 +40,13 @@ pub fn apply(mut spec: Spec, count: usize) -> Spec {
             eprintln!("[leanprep] pass 1: {stats:?}");
         }
     }
+    if count >= 2 {
+        let (spec_flat, stats) = flatten::apply(spec);
+        spec = spec_flat;
+        if is_reported {
+            eprintln!("[leanprep] pass 2: {stats:?}");
+        }
+    }
     if is_reported {
         report(&mut spec);
     }
@@ -52,6 +60,7 @@ fn report(spec: &mut Spec) {
     for (class, count) in &casts {
         eprintln!("[leanprep]   {class}: {count}");
     }
+    eprintln!("[leanprep] nested calls: {}", flatten::nested(spec));
     for (class, count) in &check::cast_positions(spec) {
         eprintln!("[leanprep]   position {class}: {count}");
     }
