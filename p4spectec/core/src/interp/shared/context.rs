@@ -7,6 +7,8 @@
 //! `ReadContext`, `WriteContext`, and `IterContext` serve shared evaluation;
 //! `FuncSignature` reads function types from each stage's prepared syntax.
 
+use super::boundary::Boundary;
+
 use std::rc::Rc;
 
 use crate::lang::{
@@ -174,6 +176,8 @@ pub struct Global<R, F> {
     htdenv: HTDEnv,
     renv: FrozenQIdMap<R>,
     fenv: FrozenQIdMap<Rc<F>>,
+    /// Host value conversion, present when the specification has injections.
+    boundary: Option<Boundary>,
 }
 
 impl<R, F> Global<R, F> {
@@ -186,6 +190,7 @@ impl<R, F> Global<R, F> {
             htdenv,
             renv: FrozenQIdMap::new(),
             fenv: FrozenQIdMap::new(),
+            boundary: None,
         }
     }
 
@@ -234,6 +239,18 @@ impl<R, F> Global<R, F> {
         let text_name = Print::to_string(&qid);
         let func_prev = self.fenv.insert(qid, Rc::new(func));
         assert!(func_prev.is_none(), "global function definitions must be unique: {text_name}");
+    }
+
+    // == Host boundary
+
+    /// Installs the host value conversion of a specification with injections.
+    pub(crate) fn set_boundary(&mut self, boundary: Option<Boundary>) {
+        self.boundary = boundary;
+    }
+
+    /// The host value conversion, if the specification needs one.
+    pub fn boundary(&self) -> Option<&Boundary> {
+        self.boundary.as_ref()
     }
 
     // == Freezing

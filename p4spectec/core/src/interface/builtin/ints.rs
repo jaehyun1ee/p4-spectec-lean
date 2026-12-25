@@ -86,3 +86,26 @@ pub fn min_int(arena: &mut Arena, targs: &[Typ], values: &[Value]) -> Result<Val
     }
     value_of_bigint(arena, minimum)
 }
+
+/// `dec $nat_to_int(nat) : int`, the same number as an integer.
+pub fn nat_to_int(
+    arena: &mut Arena,
+    targs: &[Typ],
+    values: &[Value],
+) -> Result<Value, BuiltinError> {
+    extract::zero(targs)?;
+    let value = bigint_of_value(arena, extract::one(values)?)?.clone();
+    value_of_bigint(arena, value)
+}
+
+/// `dec $int_to_nat(int) : nat`, the same number as a natural; negative is an error.
+pub fn int_to_nat(
+    arena: &mut Arena,
+    targs: &[Typ],
+    values: &[Value],
+) -> Result<Value, BuiltinError> {
+    extract::zero(targs)?;
+    let value = bigint_of_value(arena, extract::one(values)?)?.clone();
+    let value = num::Natural::try_from(value).map_err(BuiltinError::from)?;
+    Ok(value::make::nat(arena, value, Span::default())?)
+}

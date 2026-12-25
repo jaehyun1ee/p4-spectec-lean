@@ -24,6 +24,7 @@ use crate::{lang::el, runner};
 
 pub mod algo;
 pub mod elaborate;
+pub mod leanprep;
 pub mod prosify;
 pub mod resolve;
 pub mod structure;
@@ -68,6 +69,8 @@ pub fn algo(paths: &[PathBuf]) -> Result<al::ast::Spec, Error> {
 pub fn algo_with_warnings(paths: &[PathBuf]) -> (Result<al::ast::Spec, Error>, Vec<Report>) {
     let (result, warnings) = elab_with_warnings(paths);
     let result = result.and_then(algo::convert);
+    // Apply the Lean-preparation passes the environment asks for, none by default
+    let result = result.map(|spec_al| leanprep::apply(spec_al, leanprep::count_from_env()));
     (result, warnings)
 }
 

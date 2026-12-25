@@ -54,6 +54,8 @@ impl Builtins {
             ("sum_int".to_owned(), Box::new(ints::sum_int)),
             ("max_int".to_owned(), Box::new(ints::max_int)),
             ("min_int".to_owned(), Box::new(ints::min_int)),
+            ("nat_to_int".to_owned(), Box::new(ints::nat_to_int)),
+            ("int_to_nat".to_owned(), Box::new(ints::int_to_nat)),
             // Texts
             ("text_to_int".to_owned(), Box::new(texts::text_to_int)),
             ("int_to_text".to_owned(), Box::new(texts::int_to_text)),

@@ -30,6 +30,7 @@ use crate::runner::{Extern, Interface, RunnerContext, SideEffect};
 
 use crate::interp::shared::{
     backtrack::{self, Backtrack, WithFrame, fatal, ok, unmatch, unwrap, unwrap_from_result},
+    boundary::Boundary,
     cache::CallKey,
     context::ReadContext,
     error,
@@ -165,6 +166,49 @@ fn check_func_output(
     })
 }
 
+// = Host boundary
+
+/// The conversion tables with a relation's input and output types.
+///
+/// Returns `None` when the specification has no injections
+/// or the relation is unknown, which the call itself then reports.
+pub(in crate::interp::al) fn boundary_rel_typs<'runner, Iface: Interface, Ext: Extern>(
+    runner_ctx: &RunnerContext<'runner, AlInterp, Iface, Ext>,
+    ctx: &Context<'_>,
+    qid: &ast::QId,
+) -> Option<(&'runner Boundary, Vec<ast::Typ>, Vec<ast::Typ>)> {
+    let boundary = runner_ctx.spec_env().boundary()?;
+    let (not_typ, input_hint) = match ctx.find_rel(qid).ok()? {
+        ast::RelDef::Extern(rel) => (&rel.not_typ, &rel.input_hint),
+        ast::RelDef::Defined(rel) => (&rel.not_typ, &rel.input_hint),
+    };
+    let (typs_input, typs_output) = input::split(input_hint, not_typ.node.args().to_vec()).ok()?;
+    Some((boundary, typs_input, typs_output))
+}
+
+/// The conversion tables with a function's parameter and result types.
+///
+/// With `targs`, the types are instantiated, for values the host supplies;
+/// without, type parameters stay opaque, for values a parametric host
+/// function passes through.
+pub(in crate::interp::al) fn boundary_func_typs<'runner, Iface: Interface, Ext: Extern>(
+    runner_ctx: &RunnerContext<'runner, AlInterp, Iface, Ext>,
+    ctx: &Context<'_>,
+    qid: &ast::QId,
+    targs: Option<&[ast::Typ]>,
+) -> Option<(&'runner Boundary, Vec<ast::Typ>, ast::Typ)> {
+    let boundary = runner_ctx.spec_env().boundary()?;
+    let func_typ = ctx.find_func_typ(qid).ok()?;
+    let Some(targs) = targs else {
+        return Some((boundary, func_typ.typs_params, *func_typ.typ_ret));
+    };
+    // Instantiate the declared types at the caller's type arguments
+    let theta = typ::Theta::from_lists(&func_typ.tparams, targs).ok()?;
+    let typs_param = typ::subst_typs(&|id| theta.get(id), &func_typ.typs_params).ok()?;
+    let typ_ret = typ::subst_typ(&|id| theta.get(id), &func_typ.typ_ret).ok()?;
+    Some((boundary, typs_param, typ_ret))
+}
+
 // = Cache eligibility
 
 /// Whether a relation call may be memoized: caching on, relation defined.
@@ -285,10 +329,22 @@ fn invoke_extern_rel<Iface: Interface, Ext: Extern>(
     rel: &ast::ExternRel,
     values: &[Value],
 ) -> Backtrack<Vec<Value>> {
+    // The host reads its own cases, without injection constructors
+    let typs = boundary_rel_typs(runner_ctx, ctx, qid);
+    let values_unwrapped = typs.as_ref().map(|(boundary, typs_input, _)| {
+        boundary.unwrap_all(runner_ctx.arena_mut(), typs_input, values)
+    });
+    let values = values_unwrapped.as_deref().unwrap_or(values);
     // Dispatch by the definition's name, recording effects before the result
     let result = runner_ctx.call_extern_rel(&rel.qid, values);
     // Attach the call site to fatal host failures
     let values = unwrap!(result.map_err(|failure| failure.with_span(&qid.id.span)));
+    let values = match &typs {
+        Some((boundary, _, typs_output)) if typs_output.len() == values.len() => {
+            boundary.wrap_all(runner_ctx.arena_mut(), typs_output, &values)
+        }
+        _ => values,
+    };
     // Check the number of extern outputs before assigning them
     let len = rel.not_typ.node.args().len() - rel.input_hint.indices().len();
     unwrap!(backtrack::check(len == values.len(), qid.id.span, || {
@@ -506,10 +562,20 @@ fn invoke_extern_func<Iface: Interface, Ext: Extern>(
     targs: &[ast::Typ],
     values: &[Value],
 ) -> Backtrack<Value> {
+    // The host reads its own cases, without injection constructors
+    let typs = boundary_func_typs(runner_ctx, ctx, &extern_func.qid, None);
+    let values_unwrapped = typs.as_ref().map(|(boundary, typs_param, _)| {
+        boundary.unwrap_all(runner_ctx.arena_mut(), typs_param, values)
+    });
+    let values = values_unwrapped.as_deref().unwrap_or(values);
     // Dispatch by the definition's name, recording effects before the result
     let result = runner_ctx.call_extern_func(&extern_func.qid.id.node, &[], values);
     // Attach the call site to fatal host failures
     let value = unwrap!(result.map_err(|failure| failure.with_span(&name.id().span)));
+    let value = match &typs {
+        Some((boundary, _, typ_ret)) => boundary.wrap(runner_ctx.arena_mut(), typ_ret, value),
+        None => value,
+    };
     // Guard the result against the declared type
     if runner_ctx.interp().config.guard {
         unwrap!(check_func_output(
@@ -538,10 +604,22 @@ fn invoke_builtin_func<Iface: Interface, Ext: Extern>(
 ) -> Backtrack<Value> {
     // Dispatch by the definition's name at the call site, recording effects
     let id_builtin = crate::phrase!(node: builtin_func.qid.id.node.clone(), span: name.id().span);
+    // The host reads its own cases; values of a type parameter pass through as they are
+    let typs = boundary_func_typs(runner_ctx, ctx, &builtin_func.qid, None);
+    let values_unwrapped = typs.as_ref().map(|(boundary, typs_param, _)| {
+        boundary.unwrap_all(runner_ctx.arena_mut(), typs_param, values)
+    });
+    let values = values_unwrapped.as_deref().unwrap_or(values);
     let result = runner_ctx.call_builtin(&id_builtin, targs, values);
     match result {
         // Guard the result against the declared type
         Ok(value) => {
+            let value = match &typs {
+                Some((boundary, _, typ_ret)) => {
+                    boundary.wrap(runner_ctx.arena_mut(), typ_ret, value)
+                }
+                None => value,
+            };
             if runner_ctx.interp().config.guard {
                 unwrap!(check_func_output(
                     runner_ctx.arena(),

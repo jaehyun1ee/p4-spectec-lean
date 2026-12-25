@@ -20,6 +20,7 @@ use crate::runtime::envs::{
 };
 
 use crate::interp::shared::{
+    boundary::Boundary,
     context::{self as shared, FuncSignature},
     error::Error,
     prepare::Prepare,
@@ -51,6 +52,8 @@ impl SpecEnv {
         spec: source::Spec,
     ) -> Result<Self, Error> {
         let mut loaded = Self::new(htdenv);
+        // Injections change how host values look, so their tables load first
+        loaded.set_boundary(Boundary::from_spec(arena_mixop, &spec));
         let tdenv = loaded.load_typdefs(arena_mixop, &spec);
         loaded.check_htdenv(&tdenv)?;
         loaded.load_callables(arena_mixop, &tdenv, det, tco, spec);

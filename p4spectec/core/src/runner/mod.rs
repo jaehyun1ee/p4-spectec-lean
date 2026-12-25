@@ -337,7 +337,13 @@ impl<Iface: Interface, Ext: Extern> Runner<Iface, Ext> {
     pub fn reset(&mut self) {
         self.effects = 0;
         match &mut self.backend {
-            Backend::Al { interp, .. } => Interpreter::<Iface, Ext>::reset(interp),
+            Backend::Al { interp, spec_env } => {
+                // Converted values are handles into the arena about to be reset
+                if let Some(boundary) = spec_env.boundary() {
+                    boundary.clear();
+                }
+                Interpreter::<Iface, Ext>::reset(interp);
+            }
             Backend::Sl { interp, .. } => Interpreter::<Iface, Ext>::reset(interp),
             Backend::Pl { interp, .. } => Interpreter::<Iface, Ext>::reset(interp),
         }
