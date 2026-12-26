@@ -1,7 +1,7 @@
 //! AL-to-AL passes that prepare a specification for Lean generation
 //!
 //! `analyze` reads a specification without changing it:
-//! pass 0 checks the target hints.
+//! pass 0 checks the target hints and pass 4 classifies each otherwise.
 //! `apply` then runs the first `count` rewriting passes in order:
 //! explicit constructors, call flattening, and iteration helpers.
 //! `count_from_env` reads the count from `P4SPECTEC_AL_PASSES`,
@@ -13,6 +13,7 @@
 pub mod ctor;
 pub mod flatten;
 pub mod hint;
+pub mod otherwise;
 pub mod unroll;
 mod util;
 
@@ -35,13 +36,20 @@ pub fn count_from_env() -> usize {
 #[derive(Debug)]
 pub struct Analysis {
     pub targets: hint::Targets,
+    pub negations: otherwise::Negations,
+    /// Otherwise rules that pass 4 could not classify, with the reason.
+    pub unclassified: Vec<String>,
 }
 
-/// Checks the target hints.
+/// Checks the target hints and classifies each otherwise.
+///
+/// Fails on a hint error, since the classification needs the targets.
 pub fn analyze(spec: &Spec) -> Result<Analysis, Vec<String>> {
     // Pass 0: read and check the hints
     let targets = hint::collect(spec)?;
-    Ok(Analysis { targets })
+    // Pass 4: classify the otherwise of each `hint(prop)` definition
+    let (negations, unclassified) = otherwise::classify(spec, &targets);
+    Ok(Analysis { targets, negations, unclassified })
 }
 
 /// Prints what `analyze` finds to standard error.
@@ -61,6 +69,13 @@ fn report_analysis(spec: &Spec) {
                 count(|target| target.itree),
                 count(|target| target.prop && target.itree),
             );
+            for (text, negation) in &analysis.negations.otherwise {
+                eprintln!("[leanprep] otherwise {text}: {negation:?}");
+            }
+            eprintln!("[leanprep] assumed to conclude: {:?}", analysis.negations.assumed);
+            for error in &analysis.unclassified {
+                eprintln!("[leanprep] unclassified {error}");
+            }
         }
         Err(errors) => {
             eprintln!("[leanprep] analysis: {} errors", errors.len());
