@@ -24,8 +24,8 @@ use crate::lang::{al::ast::*, common::source::Span, data::typ, il::ast::ListPatt
 
 use crate::phrase;
 
-use super::flatten;
 use super::util::{make, walk};
+use super::{flatten, hint};
 
 // == Variables
 
@@ -479,11 +479,17 @@ pub fn apply(mut spec: Spec) -> (Spec, Stats) {
             DefKind::MetaFunc(MetaFuncDef::Defined(func)) => func.tparams.clone(),
             _ => Vec::new(),
         };
+        let count_defs = ctx.defs.len();
         walk::def_units(def, &mut |unit| {
             let prems = std::mem::take(unit.prems);
             unit.prems
                 .extend(prems.into_iter().map(|prem| ctx.rewrite_prem(prem)));
         });
+        // Generate each new helper for the targets of the definition it serves
+        let hints = hint::targets(def);
+        for def_helper in &mut ctx.defs[count_defs..] {
+            hint::inherit(def_helper, &hints);
+        }
     }
     // Keep the generated definitions with those of the earlier passes
     make::append(&mut spec, ctx.defs);
