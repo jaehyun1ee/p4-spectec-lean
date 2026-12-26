@@ -20,7 +20,7 @@ use crate::lang::{al::ast::*, common::source::Span};
 
 use crate::phrase;
 
-use super::{make, walk};
+use super::util::{make, walk};
 
 // == Call classes
 

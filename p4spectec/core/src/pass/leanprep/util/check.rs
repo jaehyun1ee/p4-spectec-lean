@@ -14,6 +14,7 @@ use crate::runtime::{envs::elab::TDEnv, ops::typ, typdef::TypeDef};
 use crate::phrase;
 
 use super::walk;
+use crate::pass::leanprep::ctor::inclusion;
 
 // == Type environment
 
@@ -137,18 +138,13 @@ fn visit_spec_exps(spec: &mut Spec, visit: &mut dyn FnMut(&Exp)) {
     });
 }
 
-/// The number of subtype tests and casts left, which pass 1 brings to zero.
-pub fn count_casts(spec: &Spec) -> usize {
-    casts(spec).values().sum()
-}
-
 // == Cast positions
 
 /// Counts casts by where they sit and what they wrap, to plan pass 1.
 pub fn cast_positions(spec: &Spec) -> BTreeMap<String, usize> {
     let tdenv = tdenv(spec);
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
-    let inclusions = super::inclusion::Reprs::new(spec);
+    let inclusions = inclusion::Reprs::new(spec);
     counts.insert("unresolved foreign cases".into(), inclusions.unresolved);
     let (types, edges) = inclusions.counts();
     counts.insert(format!("including types: {types}, inclusions"), edges);

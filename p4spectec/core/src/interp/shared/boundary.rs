@@ -38,6 +38,9 @@ use crate::runtime::{
 
 // = Boundary tables
 
+/// A case as loaded: its shape, argument types, and whether it is an injection.
+type CaseRow = (flat::Mixop, Vec<Typ>, bool);
+
 /// A case shape up to source locations, comparable across parser and specification.
 type CaseId = CanonId<flat::MixopKind>;
 
@@ -105,7 +108,7 @@ impl Boundary {
     pub fn from_spec(arena_mixop: &mut MixopArena, spec: &source::Spec) -> Option<Self> {
         let mut tdenv = TDEnv::new();
         // Record each variant's cases and the type names every definition mentions
-        let mut cases_by_name: HashMap<String, Vec<(flat::Mixop, Vec<Typ>, bool)>> = HashMap::new();
+        let mut cases_by_name: HashMap<String, Vec<CaseRow>> = HashMap::new();
         let mut names_by_name: HashMap<String, HashSet<String>> = HashMap::new();
         for def in spec.iter().flat_map(|module| &module.defs) {
             let source::DefKind::Typ(typdef) = &def.node else { continue };
@@ -206,7 +209,7 @@ impl Boundary {
     /// Computes the host cases of the variant `text_name`, memoized in `cases_host`.
     fn host_cases(
         arena_mixop: &MixopArena,
-        cases_by_name: &HashMap<String, Vec<(flat::Mixop, Vec<Typ>, bool)>>,
+        cases_by_name: &HashMap<String, Vec<CaseRow>>,
         text_name: &str,
         cases_host: &mut HashMap<String, HashSet<CaseId>>,
     ) {

@@ -24,7 +24,8 @@ use crate::lang::{al::ast::*, common::source::Span, data::typ, il::ast::ListPatt
 
 use crate::phrase;
 
-use super::{flatten, make, walk};
+use super::flatten;
+use super::util::{make, walk};
 
 // == Variables
 

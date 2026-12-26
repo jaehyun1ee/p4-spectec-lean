@@ -30,15 +30,14 @@ use crate::runtime::{
 
 use crate::phrase;
 
-use super::{
-    check,
-    inclusion::{Ctor, Repr, Reprs},
-    make, walk,
-};
+use self::inclusion::{Ctor, Repr, Reprs};
+use super::util::{check, make, walk};
+
+pub(super) mod inclusion;
 
 // == Names
 
-pub use super::make::MODULE;
+pub use super::util::make::MODULE;
 /// Names the hint that marks an injection constructor.
 pub const HINT_INJECT: &str = "leanprep_inject";
 /// Names the builtin that converts a natural to an integer.
@@ -153,7 +152,7 @@ impl Context {
     // - Construction through injections
 
     /// Wraps `exp` in the injection constructors of `steps`, innermost last.
-    fn inject(exp: Exp, typ_outer: &Typ, steps: &[super::inclusion::Step]) -> Exp {
+    fn inject(exp: Exp, typ_outer: &Typ, steps: &[inclusion::Step]) -> Exp {
         let mut exp = exp;
         for (idx, step) in steps.iter().enumerate().rev() {
             // Each constructor builds the type one step outward
@@ -530,7 +529,7 @@ impl Context {
     }
 
     /// The declared inclusions from the type of `exp` down to `typ_inner`, if any.
-    fn steps_down(&self, exp: &Exp, typ_inner: &Typ) -> Option<Vec<super::inclusion::Step>> {
+    fn steps_down(&self, exp: &Exp, typ_inner: &Typ) -> Option<Vec<inclusion::Step>> {
         let typ_outer = self.expand(&make::typ_of(exp))?;
         let typ_inner = self.expand(typ_inner)?;
         let TypKind::Var(name_inner, _) = &typ_inner.node else { return None };

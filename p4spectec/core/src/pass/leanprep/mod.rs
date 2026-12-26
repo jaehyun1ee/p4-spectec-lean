@@ -1,20 +1,16 @@
 //! AL-to-AL passes that prepare a specification for Lean generation
 //!
-//! `apply` runs the first `count` passes in order:
-//! explicit constructors, call flattening, iteration relations, and
-//! failure relations.
+//! `apply` runs the first `count` rewriting passes in order:
+//! explicit constructors, call flattening, and iteration helpers.
 //! `count_from_env` reads the count from `P4SPECTEC_AL_PASSES`,
 //! so the `algo` command and the AL runner can switch passes on
 //! without changing their default behavior.
 //! With `P4SPECTEC_AL_CHECK` set, `apply` prints each invariant count.
 
-pub mod check;
 pub mod ctor;
 pub mod flatten;
-mod inclusion;
-mod make;
 pub mod unroll;
-mod walk;
+mod util;
 
 use crate::lang::al::ast::Spec;
 
@@ -31,7 +27,7 @@ pub fn count_from_env() -> usize {
         .unwrap_or(0)
 }
 
-/// Applies the first `count` passes to an AL specification.
+/// Applies the first `count` rewriting passes to an AL specification.
 pub fn apply(mut spec: Spec, count: usize) -> Spec {
     let is_reported = std::env::var_os(ENV_CHECK).is_some();
     if count >= 1 {
@@ -63,14 +59,14 @@ pub fn apply(mut spec: Spec, count: usize) -> Spec {
 
 /// Prints the invariant counts of a specification to standard error.
 fn report(spec: &mut Spec) {
-    let casts = check::casts(spec);
+    let casts = util::check::casts(spec);
     eprintln!("[leanprep] casts: {}", casts.values().sum::<usize>());
     for (class, count) in &casts {
         eprintln!("[leanprep]   {class}: {count}");
     }
     eprintln!("[leanprep] nested calls: {}", flatten::nested(spec));
     eprintln!("[leanprep] iterated invocations: {}", unroll::iterated(spec));
-    for (class, count) in &check::cast_positions(spec) {
+    for (class, count) in &util::check::cast_positions(spec) {
         eprintln!("[leanprep]   position {class}: {count}");
     }
 }

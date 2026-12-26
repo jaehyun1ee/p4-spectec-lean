@@ -124,12 +124,6 @@ pub fn bool(value: bool) -> Exp {
     exp(ExpKind::Bool(value), &typ::make::bool())
 }
 
-/// The negation of a boolean expression.
-pub fn not(exp_inner: Exp) -> Exp {
-    let kind = ExpKind::Un(UnOp::Bool(prim_bool::UnOp::Not), OpTyp::Bool, Box::new(exp_inner));
-    exp(kind, &typ::make::bool())
-}
-
 /// A conjunction of two boolean expressions.
 pub fn and(exp_l: Exp, exp_r: Exp) -> Exp {
     let kind = ExpKind::Bin(
