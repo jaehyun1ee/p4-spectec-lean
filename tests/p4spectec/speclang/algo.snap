@@ -27130,19 +27130,18 @@ relation Inst#Decls: InstCtx#instContext InstCtx#store |- IR#declarationIR* : In
     -- Inst#Decls: InstCtx#IC_1 InstCtx#STO_1 |- IR#declarationIR_t*{IR#declarationIR_t <- IR#declarationIR_t*} : InstCtx#IC_2 InstCtx#STO_2
     -- output: % % |- % : InstCtx#IC_2 InstCtx#STO_2
 
-relation Inst#Program: |- P4#p4program : InstCtx#globalInstLayer InstCtx#store
+relation Inst#Program: |- IR#p4programIR : InstCtx#globalInstLayer InstCtx#store
 
   rulegroup
 
    match
 
-    (signature) |- P4#p4program : % %
-    |- P4#p4program : % %
+    (signature) |- IR#declarationIR*{IR#declarationIR <- IR#declarationIR*} ';' : % %
+    |- IR#declarationIR*{IR#declarationIR <- IR#declarationIR*} ';' : % %
 
    paths
 
     rulepath
-    -- Typing#Program: |- P4#p4program : IR#declarationIR*{IR#declarationIR <- IR#declarationIR*} ';'
     -- let InstCtx#IC_0 = $InstCtx#empty_instContext
     -- let InstCtx#STO_0 = $InstCtx#empty_store
     -- Inst#Decls: InstCtx#IC_0 InstCtx#STO_0 |- IR#declarationIR*{IR#declarationIR <- IR#declarationIR*} : InstCtx#IC_1 InstCtx#STO_1
@@ -33705,19 +33704,19 @@ relation Arch#Extern_init: EvalCtx#evalContext EvalCtx#arch |- IR#nameIR IR#name
     -- let EvalCtx#ARCH_2 = $EvalCtx#add_object(EvalCtx#ARCH_1, IR#objectId_object, Dynamic#object)
     -- output: % % |- % % : EvalCtx#ARCH_2
 
-relation Arch#Program_init: |- P4#p4program : EvalCtx#evalContext InstCtx#store
+relation Arch#Program_init: |- IR#p4programIR : EvalCtx#evalContext InstCtx#store
 
   rulegroup
 
    match
 
-    (signature) |- P4#p4program : % %
-    |- P4#p4program : % %
+    (signature) |- IR#p4programIR : % %
+    |- IR#p4programIR : % %
 
    paths
 
     rulepath
-    -- Inst#Program: |- P4#p4program : EvalCtx#globalEvalLayer InstCtx#STO
+    -- Inst#Program: |- IR#p4programIR : EvalCtx#globalEvalLayer InstCtx#STO
     -- let EvalCtx#blockEvalLayer = {TYPE $TypOps#empty_theta, CALLABLE $InstCtx#empty_callableDefEnv, STATE $Dynamic#empty_stateEnv, FRAME $Dynamic#empty_frame}
     -- let EvalCtx#localEvalLayer = {TYPE $TypOps#empty_theta, FRAMES [$Dynamic#empty_frame]}
     -- let EvalCtx#EC = {GLOBAL EvalCtx#globalEvalLayer, BLOCK EvalCtx#blockEvalLayer, LOCAL EvalCtx#localEvalLayer}
@@ -34378,19 +34377,19 @@ relation Arch#TableObject_add_default_action: EvalCtx#evalContext |- Dynamic#tab
 
 mod V1model
 
-relation V1model#Init: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+relation V1model#Init: |- IR#p4programIR : EvalCtx#evalContext EvalCtx#arch
 
   rulegroup
 
    match
 
-    (signature) |- P4#p4program : % %
-    |- P4#p4program : % %
+    (signature) |- IR#p4programIR : % %
+    |- IR#p4programIR : % %
 
    paths
 
     rulepath
-    -- Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO
+    -- Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO
     -- let EvalCtx#ARCH = {STATE $EvalCtx#init_archState, STORE InstCtx#STO}
     -- output: |- % : EvalCtx#EC EvalCtx#ARCH
 
@@ -35022,19 +35021,19 @@ relation V1model#Setup_preserved_meta_fields: EvalCtx#evalContext EvalCtx#arch |
 
 mod Ebpf
 
-relation Ebpf#Init: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+relation Ebpf#Init: |- IR#p4programIR : EvalCtx#evalContext EvalCtx#arch
 
   rulegroup
 
    match
 
-    (signature) |- P4#p4program : % %
-    |- P4#p4program : % %
+    (signature) |- IR#p4programIR : % %
+    |- IR#p4programIR : % %
 
    paths
 
     rulepath
-    -- Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO
+    -- Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO
     -- let EvalCtx#ARCH = {STATE $EvalCtx#init_archState, STORE InstCtx#STO}
     -- output: |- % : EvalCtx#EC EvalCtx#ARCH
 
@@ -35234,19 +35233,19 @@ relation Ebpf#Filter: EvalCtx#evalContext EvalCtx#arch |- EvalCtx#evalContext Ev
 
 mod Psa
 
-relation Psa#Init: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+relation Psa#Init: |- IR#p4programIR : EvalCtx#evalContext EvalCtx#arch
 
   rulegroup
 
    match
 
-    (signature) |- P4#p4program : % %
-    |- P4#p4program : % %
+    (signature) |- IR#p4programIR : % %
+    |- IR#p4programIR : % %
 
    paths
 
     rulepath
-    -- Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO
+    -- Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO
     -- let EvalCtx#ARCH = {STATE $EvalCtx#init_archState, STORE InstCtx#STO}
     -- output: |- % : EvalCtx#EC EvalCtx#ARCH
 
@@ -36412,3 +36411,84 @@ relation Psa#Egress_deparser: EvalCtx#evalContext EvalCtx#arch |- EvalCtx#evalCo
     -- let Eval#exitResult = Eval#statementResult as Eval#exitResult
     -- if Eval#exitResult matches EXIT
     -- output: % % |- EvalCtx#EC_1 EvalCtx#ARCH_1 EXIT as Eval#callResult
+
+mod Entry
+
+relation Entry#Typing: |- P4#p4program : IR#p4programIR
+
+  rulegroup
+
+   match
+
+    (signature) |- P4#p4program : %
+    |- P4#p4program : %
+
+   paths
+
+    rulepath
+    -- Typing#Program: |- P4#p4program : IR#p4programIR
+    -- output: |- % : IR#p4programIR
+
+relation Entry#Inst: |- P4#p4program : InstCtx#globalInstLayer InstCtx#store
+
+  rulegroup
+
+   match
+
+    (signature) |- P4#p4program : % %
+    |- P4#p4program : % %
+
+   paths
+
+    rulepath
+    -- Typing#Program: |- P4#p4program : IR#p4programIR
+    -- Inst#Program: |- IR#p4programIR : InstCtx#globalInstLayer InstCtx#STO
+    -- output: |- % : InstCtx#globalInstLayer InstCtx#STO
+
+relation Entry#V1model: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+
+  rulegroup
+
+   match
+
+    (signature) |- P4#p4program : % %
+    |- P4#p4program : % %
+
+   paths
+
+    rulepath
+    -- Typing#Program: |- P4#p4program : IR#p4programIR
+    -- V1model#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH
+    -- output: |- % : EvalCtx#EC EvalCtx#ARCH
+
+relation Entry#Ebpf: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+
+  rulegroup
+
+   match
+
+    (signature) |- P4#p4program : % %
+    |- P4#p4program : % %
+
+   paths
+
+    rulepath
+    -- Typing#Program: |- P4#p4program : IR#p4programIR
+    -- Ebpf#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH
+    -- output: |- % : EvalCtx#EC EvalCtx#ARCH
+
+relation Entry#Psa: |- P4#p4program : EvalCtx#evalContext EvalCtx#arch
+
+  rulegroup
+
+   match
+
+    (signature) |- P4#p4program : % %
+    |- P4#p4program : % %
+
+   paths
+
+    rulepath
+    -- Typing#Program: |- P4#p4program : IR#p4programIR
+    -- Psa#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH
+    -- output: |- % : EvalCtx#EC EvalCtx#ARCH

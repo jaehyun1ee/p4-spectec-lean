@@ -32827,7 +32827,7 @@ source: test-driver/tests/speclang.rs
 
 \mathrm{Inst\#Decls} : \mathsf{instContext}\,\mathsf{store} \mathrel{\vdash} {\mathsf{declarationIR}}^{\ast} : \mathsf{instContext}\,\mathsf{store}
 
-\mathrm{Inst\#Program} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{globalInstLayer}\,\mathsf{store}
+\mathrm{Inst\#Program} : \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{globalInstLayer}\,\mathsf{store}
 
 
 
@@ -34354,11 +34354,10 @@ source: test-driver/tests/speclang.rs
 \begin{array}{l}
 {\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Inst\#Program}}} \\
 {\displaystyle \frac{\begin{array}{r@{\quad}l}
-{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \left({\mathsf{declarationIR}}^{\ast}\,\mathbin{\mathtt{;}}\right) \\
-{\scriptstyle\mathtt{(2)}} & {\mathsf{IC}}_{\mathsf{0}} = \mathrm{InstCtx\#empty\_instContext}\left(\right) \\
-{\scriptstyle\mathtt{(3)}} & {\mathsf{STO}}_{\mathsf{0}} = \mathrm{InstCtx\#empty\_store}\left(\right) \\
-{\scriptstyle\mathtt{(4)}} & {\mathsf{IC}}_{\mathsf{0}}\,{\mathsf{STO}}_{\mathsf{0}} \mathrel{\vdash} {\mathsf{declarationIR}}^{\ast} : {\mathsf{IC}}_{\mathsf{1}}\,{\mathsf{STO}}_{\mathsf{1}}
-\end{array}}{\mathrel{\vdash} \mathsf{p4program} : {{\mathsf{IC}}_{\mathsf{1}}}_{\mathsf{GLOBAL}}\,{\mathsf{STO}}_{\mathsf{1}}}}
+{\scriptstyle\mathtt{(1)}} & {\mathsf{IC}}_{\mathsf{0}} = \mathrm{InstCtx\#empty\_instContext}\left(\right) \\
+{\scriptstyle\mathtt{(2)}} & {\mathsf{STO}}_{\mathsf{0}} = \mathrm{InstCtx\#empty\_store}\left(\right) \\
+{\scriptstyle\mathtt{(3)}} & {\mathsf{IC}}_{\mathsf{0}}\,{\mathsf{STO}}_{\mathsf{0}} \mathrel{\vdash} {\mathsf{declarationIR}}^{\ast} : {\mathsf{IC}}_{\mathsf{1}}\,{\mathsf{STO}}_{\mathsf{1}}
+\end{array}}{\mathrel{\vdash} \left({\mathsf{declarationIR}}^{\ast}\,\mathbin{\mathtt{;}}\right) : {{\mathsf{IC}}_{\mathsf{1}}}_{\mathsf{GLOBAL}}\,{\mathsf{STO}}_{\mathsf{1}}}}
 \end{array}
 
 
@@ -41497,12 +41496,12 @@ source: test-driver/tests/speclang.rs
 
 
 
-\mathrm{Arch\#Program\_init} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{store}
+\mathrm{Arch\#Program\_init} : \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{evalContext}\,\mathsf{store}
 
 \begin{array}{l}
 {\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Arch\#Program\_init}}} \\
 {\displaystyle \frac{\begin{array}{r@{\quad}l}
-{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{globalEvalLayer}\,\mathsf{STO} \\
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{globalEvalLayer}\,\mathsf{STO} \\
 {\scriptstyle\mathtt{(2)}} & \mathsf{blockEvalLayer} \\
  & \quad\quad= \left\{\begin{array}{l}
 \mathsf{TYPE} \mathrm{TypOps\#empty\_theta}\left(\right), \\
@@ -41513,7 +41512,7 @@ source: test-driver/tests/speclang.rs
 {\scriptstyle\mathtt{(3)}} & \mathsf{localEvalLayer} \\
  & \quad\quad= \left\{\mathsf{TYPE} \mathrm{TypOps\#empty\_theta}\left(\right), \mathsf{FRAMES} \left(\left[\mathrm{Dynamic\#empty\_frame}\left(\right)\right]\right)\right\} \\
 {\scriptstyle\mathtt{(4)}} & \mathsf{EC} = \left\{\mathsf{GLOBAL} \mathsf{globalEvalLayer}, \mathsf{BLOCK} \mathsf{blockEvalLayer}, \mathsf{LOCAL} \mathsf{localEvalLayer}\right\}
-\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{STO}}}
+\end{array}}{\mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{STO}}}
 \end{array}
 
 
@@ -42555,14 +42554,14 @@ source: test-driver/tests/speclang.rs
 
 
 
-\mathrm{V1model\#Init} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+\mathrm{V1model\#Init} : \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{evalContext}\,\mathsf{arch}
 
 \begin{array}{l}
 {\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{V1model\#Init}}} \\
 {\displaystyle \frac{\begin{array}{r@{\quad}l}
-{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{STO} \\
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{STO} \\
 {\scriptstyle\mathtt{(2)}} & \mathsf{ARCH} = \left\{\mathsf{STATE} \mathrm{EvalCtx\#init\_archState}\left(\right), \mathsf{STORE} \mathsf{STO}\right\}
-\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}}{\mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}}}
 \end{array}
 
 
@@ -43385,14 +43384,14 @@ source: test-driver/tests/speclang.rs
 
 
 
-\mathrm{Ebpf\#Init} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+\mathrm{Ebpf\#Init} : \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{evalContext}\,\mathsf{arch}
 
 \begin{array}{l}
 {\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Ebpf\#Init}}} \\
 {\displaystyle \frac{\begin{array}{r@{\quad}l}
-{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{STO} \\
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{STO} \\
 {\scriptstyle\mathtt{(2)}} & \mathsf{ARCH} = \left\{\mathsf{STATE} \mathrm{EvalCtx\#init\_archState}\left(\right), \mathsf{STORE} \mathsf{STO}\right\}
-\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}}{\mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}}}
 \end{array}
 
 
@@ -43620,14 +43619,14 @@ source: test-driver/tests/speclang.rs
 
 
 
-\mathrm{Psa\#Init} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+\mathrm{Psa\#Init} : \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{evalContext}\,\mathsf{arch}
 
 \begin{array}{l}
 {\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Psa\#Init}}} \\
 {\displaystyle \frac{\begin{array}{r@{\quad}l}
-{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{STO} \\
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{STO} \\
 {\scriptstyle\mathtt{(2)}} & \mathsf{ARCH} = \left\{\mathsf{STATE} \mathrm{EvalCtx\#init\_archState}\left(\right), \mathsf{STORE} \mathsf{STO}\right\}
-\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}}{\mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}}}
 \end{array}
 
 
@@ -45385,3 +45384,56 @@ source: test-driver/tests/speclang.rs
 \end{array}}{{\mathsf{EC}}_{\mathsf{0}}\,{\mathsf{ARCH}}_{\mathsf{0}} \mathrel{\vdash} {\mathsf{EC}}_{\mathsf{1}}\,{\mathsf{ARCH}}_{\mathsf{1}}\,\mathsf{EXIT}}}
 \end{array}
 \end{gathered}
+
+
+
+\mathrm{Entry\#Typing} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR}
+
+\begin{array}{l}
+{\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Entry\#Typing}}} \\
+{\displaystyle \frac{\mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR}}}
+\end{array}
+
+
+
+\mathrm{Entry\#Inst} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{globalInstLayer}\,\mathsf{store}
+
+\begin{array}{l}
+{\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Entry\#Inst}}} \\
+{\displaystyle \frac{\begin{array}{r@{\quad}l}
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR} \\
+{\scriptstyle\mathtt{(2)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{globalInstLayer}\,\mathsf{STO}
+\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{globalInstLayer}\,\mathsf{STO}}}
+\end{array}
+
+
+
+\mathrm{Entry\#V1model} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+
+\begin{array}{l}
+{\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Entry\#V1model}}} \\
+{\displaystyle \frac{\begin{array}{r@{\quad}l}
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR} \\
+{\scriptstyle\mathtt{(2)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}
+\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}
+
+\mathrm{Entry\#Ebpf} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+
+\begin{array}{l}
+{\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Entry\#Ebpf}}} \\
+{\displaystyle \frac{\begin{array}{r@{\quad}l}
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR} \\
+{\scriptstyle\mathtt{(2)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}
+\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}
+
+\mathrm{Entry\#Psa} : \mathrel{\vdash} \mathsf{p4program} : \mathsf{evalContext}\,\mathsf{arch}
+
+\begin{array}{l}
+{\definecolor{ellatexrulelabelbg}{rgb}{0.94,0.94,0.92}\fcolorbox{black}{ellatexrulelabelbg}{\scriptsize \texttt{Entry\#Psa}}} \\
+{\displaystyle \frac{\begin{array}{r@{\quad}l}
+{\scriptstyle\mathtt{(1)}} & \mathrel{\vdash} \mathsf{p4program} : \mathsf{p4programIR} \\
+{\scriptstyle\mathtt{(2)}} & \mathrel{\vdash} \mathsf{p4programIR} : \mathsf{EC}\,\mathsf{ARCH}
+\end{array}}{\mathrel{\vdash} \mathsf{p4program} : \mathsf{EC}\,\mathsf{ARCH}}}
+\end{array}

@@ -18509,12 +18509,11 @@ If the above yields no result, the relation does not hold.
 
 xref:#Inst.Program[Inst#Program]:
 
-* Loading [.spectec-code]``[.spectec-metavar]##p4program##``:
+* Loading [.spectec-code]``[.spectec-metavar]##p4programIR##``:
 * The result is global instantiation layer [.spectec-code]``[.spectec-metavar]##globalInstLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##``.
 
-Loading [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Inst.Program">Inst#Program</a></sup>+++:
+Loading «[.spectec-code]``[.spectec-metavar]##declarationIR##[.spectec-iter]## {asterisk}##`` [.spectec-code]``[.spectec-atom]##+;+##``»+++&#8201;<sup class="hint-name"><a href="#Inst.Program">Inst#Program</a></sup>+++:
 
-. Let typed P4 program «[.spectec-code]``[.spectec-metavar]##declarationIR##[.spectec-iter]## {asterisk}##`` [.spectec-code]``[.spectec-atom]##+;+##``» be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##IC ~0~##`` be ? an empty instantiation context+++&#8201;<sup class="hint-name"><a href="#InstCtx.empty_instContext">$InstCtx#empty_instContext</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##STO ~0~##`` be ? an empty store+++&#8201;<sup class="hint-name"><a href="#InstCtx.empty_store">$InstCtx#empty_store</a></sup>+++.
 . Let context [.spectec-code]``[.spectec-metavar]##IC ~1~##`` and store [.spectec-code]``[.spectec-metavar]##STO ~1~##`` be ? the result of loading [.spectec-code]``[.spectec-metavar]##declarationIR##[.spectec-iter]## {asterisk}##``, under context [.spectec-code]``[.spectec-metavar]##IC ~0~##``, and store [.spectec-code]``[.spectec-metavar]##STO ~0~##``+++&#8201;<sup class="hint-name"><a href="#Inst.Decls">Inst#Decls</a></sup>+++.
@@ -22742,12 +22741,12 @@ If the above yields no result, the relation does not hold.
 
 xref:#Arch.Program_init[Arch#Program_init]:
 
-* Initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4program##``:
+* Initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4programIR##``:
 * The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##``.
 
-Initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++:
+Initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++:
 
-. Let global instantiation layer [.spectec-code]``[.spectec-metavar]##globalEvalLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of loading [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Inst.Program">Inst#Program</a></sup>+++.
+. Let global instantiation layer [.spectec-code]``[.spectec-metavar]##globalEvalLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of loading [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Inst.Program">Inst#Program</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##blockEvalLayer##`` be ? {[.spectec-atom]##+TYPE+## <<TypOps.empty_theta,[.spectec-code]``$TypOps#empty_theta``>>, [.spectec-atom]##+CALLABLE+## <<InstCtx.empty_callableDefEnv,[.spectec-code]``$InstCtx#empty_callableDefEnv``>>, [.spectec-atom]##+STATE+## <<Dynamic.empty_stateEnv,[.spectec-code]``$Dynamic#empty_stateEnv``>>, [.spectec-atom]##+FRAME+## <<Dynamic.empty_frame,[.spectec-code]``$Dynamic#empty_frame``>>}.
 . Let [.spectec-code]``[.spectec-metavar]##localEvalLayer##`` be ? {[.spectec-atom]##+TYPE+## <<TypOps.empty_theta,[.spectec-code]``$TypOps#empty_theta``>>, [.spectec-atom]##+FRAMES+## <<Dynamic.empty_frame,[.spectec-code]``$Dynamic#empty_frame``>>}.
 . Let [.spectec-code]``[.spectec-metavar]##EC##`` be {[.spectec-atom]##+GLOBAL+## [.spectec-code]``[.spectec-metavar]##globalEvalLayer##``, [.spectec-atom]##+BLOCK+## [.spectec-code]``[.spectec-metavar]##blockEvalLayer##``, [.spectec-atom]##+LOCAL+## [.spectec-code]``[.spectec-metavar]##localEvalLayer##``}.
@@ -23367,12 +23366,12 @@ If the above yields no result, the relation does not hold.
 
 xref:#V1model.Init[V1model#Init]:
 
-* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the V1Model architecture:
+* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the V1Model architecture:
 * The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
-Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the V1Model architecture+++&#8201;<sup class="hint-name"><a href="#V1model.Init">V1model#Init</a></sup>+++:
+Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the V1Model architecture+++&#8201;<sup class="hint-name"><a href="#V1model.Init">V1model#Init</a></sup>+++:
 
-. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? {[.spectec-atom]##+STATE+## <<EvalCtx.init_archState,[.spectec-code]``$EvalCtx#init_archState``>>, [.spectec-atom]##+STORE+## [.spectec-code]``[.spectec-metavar]##STO##``}.
 . The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
@@ -23848,12 +23847,12 @@ If the above yields no result, the relation does not hold.
 
 xref:#Ebpf.Init[Ebpf#Init]:
 
-* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the eBPF architecture:
+* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the eBPF architecture:
 * The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
-Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the eBPF architecture+++&#8201;<sup class="hint-name"><a href="#Ebpf.Init">Ebpf#Init</a></sup>+++:
+Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the eBPF architecture+++&#8201;<sup class="hint-name"><a href="#Ebpf.Init">Ebpf#Init</a></sup>+++:
 
-. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? {[.spectec-atom]##+STATE+## <<EvalCtx.init_archState,[.spectec-code]``$EvalCtx#init_archState``>>, [.spectec-atom]##+STORE+## [.spectec-code]``[.spectec-metavar]##STO##``}.
 . The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
@@ -24011,12 +24010,12 @@ If the above yields no result, the relation does not hold.
 
 xref:#Psa.Init[Psa#Init]:
 
-* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the PSA architecture:
+* Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the PSA architecture:
 * The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
-Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4program##`` in the PSA architecture+++&#8201;<sup class="hint-name"><a href="#Psa.Init">Psa#Init</a></sup>+++:
+Initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the PSA architecture+++&#8201;<sup class="hint-name"><a href="#Psa.Init">Psa#Init</a></sup>+++:
 
-. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of initializing the evaluation context and store for [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Arch.Program_init">Arch#Program_init</a></sup>+++.
 . Let [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? {[.spectec-atom]##+STATE+## <<EvalCtx.init_archState,[.spectec-code]``$EvalCtx#init_archState``>>, [.spectec-atom]##+STORE+## [.spectec-code]``[.spectec-metavar]##STO##``}.
 . The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
 
@@ -24902,5 +24901,94 @@ If the above yields no result, the relation does not hold.
 
 xref:#Psa.Egress_deparser[Psa#Egress_deparser] dispatch:
  Goto xref:#Psa.Egress_deparser-[]
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Typing[Entry#Typing]:
+
+* Typing [.spectec-code]``[.spectec-metavar]##p4program##``:
+* The result is typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##``.
+
+Typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Entry.Typing">Entry#Typing</a></sup>+++:
+
+. Let typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##`` be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
+. The result is typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##``.
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Typing[Entry#Typing] dispatch:
+ Goto xref:#Entry.Typing-[]
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Inst[Entry#Inst]:
+
+* Typing and loading [.spectec-code]``[.spectec-metavar]##p4program##``:
+* The result is global instantiation layer [.spectec-code]``[.spectec-metavar]##globalInstLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##``.
+
+Typing and loading [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Entry.Inst">Entry#Inst</a></sup>+++:
+
+. Let typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##`` be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
+. Let global instantiation layer [.spectec-code]``[.spectec-metavar]##globalInstLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##`` be ? the result of loading [.spectec-code]``[.spectec-metavar]##p4programIR##``+++&#8201;<sup class="hint-name"><a href="#Inst.Program">Inst#Program</a></sup>+++.
+. The result is global instantiation layer [.spectec-code]``[.spectec-metavar]##globalInstLayer##`` and store [.spectec-code]``[.spectec-metavar]##STO##``.
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Inst[Entry#Inst] dispatch:
+ Goto xref:#Entry.Inst-[]
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.V1model[Entry#V1model]:
+
+* Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the V1Model architecture:
+* The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the V1Model architecture+++&#8201;<sup class="hint-name"><a href="#Entry.V1model">Entry#V1model</a></sup>+++:
+
+. Let typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##`` be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? the result of initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the V1Model architecture+++&#8201;<sup class="hint-name"><a href="#V1model.Init">V1model#Init</a></sup>+++.
+. The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.V1model[Entry#V1model] dispatch:
+ Goto xref:#Entry.V1model-[]
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Ebpf[Entry#Ebpf]:
+
+* Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the eBPF architecture:
+* The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the eBPF architecture+++&#8201;<sup class="hint-name"><a href="#Entry.Ebpf">Entry#Ebpf</a></sup>+++:
+
+. Let typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##`` be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? the result of initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the eBPF architecture+++&#8201;<sup class="hint-name"><a href="#Ebpf.Init">Ebpf#Init</a></sup>+++.
+. The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Ebpf[Entry#Ebpf] dispatch:
+ Goto xref:#Entry.Ebpf-[]
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Psa[Entry#Psa]:
+
+* Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the PSA architecture:
+* The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+Typing [.spectec-code]``[.spectec-metavar]##p4program##`` and initializing the PSA architecture+++&#8201;<sup class="hint-name"><a href="#Entry.Psa">Entry#Psa</a></sup>+++:
+
+. Let typed P4 program [.spectec-code]``[.spectec-metavar]##p4programIR##`` be ? the result of typing [.spectec-code]``[.spectec-metavar]##p4program##``+++&#8201;<sup class="hint-name"><a href="#Typing.Program">Typing#Program</a></sup>+++.
+. Let the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##`` be ? the result of initializing the evaluation context and state for [.spectec-code]``[.spectec-metavar]##p4programIR##`` in the PSA architecture+++&#8201;<sup class="hint-name"><a href="#Psa.Init">Psa#Init</a></sup>+++.
+. The result is the resulting evaluation context [.spectec-code]``[.spectec-metavar]##EC##`` and state [.spectec-code]``[.spectec-metavar]##ARCH##``.
+
+If the above yields no result, the relation does not hold.
+
+xref:#Entry.Psa[Entry#Psa] dispatch:
+ Goto xref:#Entry.Psa-[]
 
 If the above yields no result, the relation does not hold.

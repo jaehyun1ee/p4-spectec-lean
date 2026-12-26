@@ -22259,7 +22259,7 @@ relation Inst#Decls:
   instContext store |- declarationIR* : instContext store
 
 relation Inst#Program:
-   |- p4program : globalInstLayer store
+   |- p4programIR : globalInstLayer store
 
 
 
@@ -23641,8 +23641,7 @@ rulegroup Inst#Decls {
 
 
 rule Inst#Program:
-   |- p4program : IC_1.GLOBAL STO_1
-  -- Typing#Program:  |- p4program : (declarationIR* ';')
+   |- (declarationIR* ';') : IC_1.GLOBAL STO_1
   -- if IC_0 = $InstCtx#empty_instContext()
   -- if STO_0 = $InstCtx#empty_store()
   -- Inst#Decls: IC_0 STO_0 |- declarationIR* : IC_1 STO_1
@@ -30185,11 +30184,11 @@ rule Arch#Extern_init:
 
 
 relation Arch#Program_init:
-   |- p4program : evalContext store
+   |- p4programIR : evalContext store
 
 rule Arch#Program_init:
-   |- p4program : EC STO
-  -- Inst#Program:  |- p4program : globalEvalLayer STO
+   |- p4programIR : EC STO
+  -- Inst#Program:  |- p4programIR : globalEvalLayer STO
   -- if blockEvalLayer
       = {
         TYPE $TypOps#empty_theta(),
@@ -30849,11 +30848,11 @@ rule Arch#TableObject_add_default_action:
 
 
 relation V1model#Init:
-   |- p4program : evalContext arch
+   |- p4programIR : evalContext arch
 
 rule V1model#Init:
-   |- p4program : EC ARCH
-  -- Arch#Program_init:  |- p4program : EC STO
+   |- p4programIR : EC ARCH
+  -- Arch#Program_init:  |- p4programIR : EC STO
   -- if ARCH = {STATE $EvalCtx#init_archState(), STORE STO}
 
 
@@ -31445,11 +31444,11 @@ rule V1model#Setup_preserved_meta_fields:
 
 
 relation Ebpf#Init:
-   |- p4program : evalContext arch
+   |- p4programIR : evalContext arch
 
 rule Ebpf#Init:
-   |- p4program : EC ARCH
-  -- Arch#Program_init:  |- p4program : EC STO
+   |- p4programIR : EC ARCH
+  -- Arch#Program_init:  |- p4programIR : EC STO
   -- if ARCH = {STATE $EvalCtx#init_archState(), STORE STO}
 
 
@@ -31623,11 +31622,11 @@ rulegroup Ebpf#Filter {
 
 
 relation Psa#Init:
-   |- p4program : evalContext arch
+   |- p4programIR : evalContext arch
 
 rule Psa#Init:
-   |- p4program : EC ARCH
-  -- Arch#Program_init:  |- p4program : EC STO
+   |- p4programIR : EC ARCH
+  -- Arch#Program_init:  |- p4programIR : EC STO
   -- if ARCH = {STATE $EvalCtx#init_archState(), STORE STO}
 
 
@@ -32952,3 +32951,54 @@ rulegroup Psa#Egress_deparser {
                 : EC_1 ARCH_1 EXIT
 
 }
+
+
+
+
+
+relation Entry#Typing:
+   |- p4program : p4programIR
+
+rule Entry#Typing:
+   |- p4program : p4programIR
+  -- Typing#Program:  |- p4program : p4programIR
+
+
+
+
+
+relation Entry#Inst:
+   |- p4program : globalInstLayer store
+
+rule Entry#Inst:
+   |- p4program : globalInstLayer STO
+  -- Typing#Program:  |- p4program : p4programIR
+  -- Inst#Program:  |- p4programIR : globalInstLayer STO
+
+
+
+
+
+relation Entry#V1model:
+   |- p4program : evalContext arch
+
+rule Entry#V1model:
+   |- p4program : EC ARCH
+  -- Typing#Program:  |- p4program : p4programIR
+  -- V1model#Init:  |- p4programIR : EC ARCH
+
+relation Entry#Ebpf:
+   |- p4program : evalContext arch
+
+rule Entry#Ebpf:
+   |- p4program : EC ARCH
+  -- Typing#Program:  |- p4program : p4programIR
+  -- Ebpf#Init:  |- p4programIR : EC ARCH
+
+relation Entry#Psa:
+   |- p4program : evalContext arch
+
+rule Entry#Psa:
+   |- p4program : EC ARCH
+  -- Typing#Program:  |- p4program : p4programIR
+  -- Psa#Init:  |- p4programIR : EC ARCH

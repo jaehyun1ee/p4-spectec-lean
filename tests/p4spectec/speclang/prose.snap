@@ -33545,19 +33545,17 @@ relation Inst#Decls: InstCtx#IC InstCtx#STO |- (IR#declarationIR)*{IR#declaratio
 
 If the above yields no result, the relation does not hold.
 
-relation Inst#Program: |- P4#p4program : % %
+relation Inst#Program: |- ((IR#declarationIR)*{IR#declarationIR <- IR#declarationIR*} ';') : % %
 
-1. Group : |- P4#p4program : % %
+1. Group : |- ((IR#declarationIR)*{IR#declarationIR <- IR#declarationIR*} ';') : % %
 
-  1. (? Typing#Program: |- P4#p4program : ((IR#declarationIR)*{IR#declarationIR <- IR#declarationIR*} ';'))
+  1. (Let InstCtx#IC_0 be ? $InstCtx#empty_instContext)
 
-  2. (Let InstCtx#IC_0 be ? $InstCtx#empty_instContext)
+  2. (Let InstCtx#STO_0 be ? $InstCtx#empty_store)
 
-  3. (Let InstCtx#STO_0 be ? $InstCtx#empty_store)
+  3. (? Inst#Decls: InstCtx#IC_0 InstCtx#STO_0 |- (IR#declarationIR)*{IR#declarationIR <- IR#declarationIR*} : InstCtx#IC_1 InstCtx#STO_1)
 
-  4. (? Inst#Decls: InstCtx#IC_0 InstCtx#STO_0 |- (IR#declarationIR)*{IR#declarationIR <- IR#declarationIR*} : InstCtx#IC_1 InstCtx#STO_1)
-
-  5. Result in: |- % : InstCtx#IC_1.GLOBAL InstCtx#STO_1
+  4. Result in: |- % : InstCtx#IC_1.GLOBAL InstCtx#STO_1
 
   If the above yields no result, the relation does not hold.
 
@@ -40647,11 +40645,11 @@ relation Arch#Extern_init: EvalCtx#EC EvalCtx#ARCH_0 |- IR#nameIR_extern IR#name
 
 If the above yields no result, the relation does not hold.
 
-relation Arch#Program_init: |- P4#p4program : % %
+relation Arch#Program_init: |- IR#p4programIR : % %
 
-1. Group : |- P4#p4program : % %
+1. Group : |- IR#p4programIR : % %
 
-  1. (? Inst#Program: |- P4#p4program : EvalCtx#globalEvalLayer InstCtx#STO)
+  1. (? Inst#Program: |- IR#p4programIR : EvalCtx#globalEvalLayer InstCtx#STO)
 
   2. (Let EvalCtx#blockEvalLayer be ? {TYPE $TypOps#empty_theta, CALLABLE $InstCtx#empty_callableDefEnv, STATE $Dynamic#empty_stateEnv, FRAME $Dynamic#empty_frame})
 
@@ -41557,11 +41555,11 @@ If the above yields no result, the relation does not hold.
 
 mod V1model
 
-relation V1model#Init: |- P4#p4program : % %
+relation V1model#Init: |- IR#p4programIR : % %
 
-1. Group : |- P4#p4program : % %
+1. Group : |- IR#p4programIR : % %
 
-  1. (? Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO)
+  1. (? Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO)
 
   2. (Let EvalCtx#ARCH be ? {STATE $EvalCtx#init_archState, STORE InstCtx#STO})
 
@@ -42253,11 +42251,11 @@ If the above yields no result, the relation does not hold.
 
 mod Ebpf
 
-relation Ebpf#Init: |- P4#p4program : % %
+relation Ebpf#Init: |- IR#p4programIR : % %
 
-1. Group : |- P4#p4program : % %
+1. Group : |- IR#p4programIR : % %
 
-  1. (? Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO)
+  1. (? Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO)
 
   2. (Let EvalCtx#ARCH be ? {STATE $EvalCtx#init_archState, STORE InstCtx#STO})
 
@@ -42473,11 +42471,11 @@ If the above yields no result, the relation does not hold.
 
 mod Psa
 
-relation Psa#Init: |- P4#p4program : % %
+relation Psa#Init: |- IR#p4programIR : % %
 
-1. Group : |- P4#p4program : % %
+1. Group : |- IR#p4programIR : % %
 
-  1. (? Arch#Program_init: |- P4#p4program : EvalCtx#EC InstCtx#STO)
+  1. (? Arch#Program_init: |- IR#p4programIR : EvalCtx#EC InstCtx#STO)
 
   2. (Let EvalCtx#ARCH be ? {STATE $EvalCtx#init_archState, STORE InstCtx#STO})
 
@@ -43752,6 +43750,76 @@ relation Psa#Egress_deparser: EvalCtx#EC_0 EvalCtx#ARCH_0 |- % % %
       1. Result in: % % |- EvalCtx#EC_1 EvalCtx#ARCH_1 ((EXIT) as Eval#callResult)
 
   14. Else Dangling
+
+  If the above yields no result, the relation does not hold.
+
+If the above yields no result, the relation does not hold.
+
+mod Entry
+
+relation Entry#Typing: |- P4#p4program : %
+
+1. Group : |- P4#p4program : %
+
+  1. (? Typing#Program: |- P4#p4program : IR#p4programIR)
+
+  2. Result in: |- % : IR#p4programIR
+
+  If the above yields no result, the relation does not hold.
+
+If the above yields no result, the relation does not hold.
+
+relation Entry#Inst: |- P4#p4program : % %
+
+1. Group : |- P4#p4program : % %
+
+  1. (? Typing#Program: |- P4#p4program : IR#p4programIR)
+
+  2. (? Inst#Program: |- IR#p4programIR : InstCtx#globalInstLayer InstCtx#STO)
+
+  3. Result in: |- % : InstCtx#globalInstLayer InstCtx#STO
+
+  If the above yields no result, the relation does not hold.
+
+If the above yields no result, the relation does not hold.
+
+relation Entry#V1model: |- P4#p4program : % %
+
+1. Group : |- P4#p4program : % %
+
+  1. (? Typing#Program: |- P4#p4program : IR#p4programIR)
+
+  2. (? V1model#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH)
+
+  3. Result in: |- % : EvalCtx#EC EvalCtx#ARCH
+
+  If the above yields no result, the relation does not hold.
+
+If the above yields no result, the relation does not hold.
+
+relation Entry#Ebpf: |- P4#p4program : % %
+
+1. Group : |- P4#p4program : % %
+
+  1. (? Typing#Program: |- P4#p4program : IR#p4programIR)
+
+  2. (? Ebpf#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH)
+
+  3. Result in: |- % : EvalCtx#EC EvalCtx#ARCH
+
+  If the above yields no result, the relation does not hold.
+
+If the above yields no result, the relation does not hold.
+
+relation Entry#Psa: |- P4#p4program : % %
+
+1. Group : |- P4#p4program : % %
+
+  1. (? Typing#Program: |- P4#p4program : IR#p4programIR)
+
+  2. (? Psa#Init: |- IR#p4programIR : EvalCtx#EC EvalCtx#ARCH)
+
+  3. Result in: |- % : EvalCtx#EC EvalCtx#ARCH
 
   If the above yields no result, the relation does not hold.
 
