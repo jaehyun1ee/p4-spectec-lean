@@ -1,7 +1,7 @@
 //! Pass 0: which targets each definition is generated for
 //!
 //! Every relation and function with rules carries `hint(prop)`,
-//! `hint(itree)`, or both, and nothing is inferred:
+//! `hint(itree)`, both, or `hint(entry)`, and nothing is inferred:
 //!
 //! ```text
 //! relation Type_expr: expr : type
@@ -14,9 +14,11 @@
 //! `collect` reads the hints and reports a definition without any,
 //! and a definition that refers to one lacking its own target.
 //! Extern and builtin definitions take no hint and serve both targets.
+//! `hint(entry)` marks a definition only the command line calls:
+//! it is generated for no target, and no other definition may refer to it.
 //! `targets` copies the hints of a definition onto a helper made from it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::lang::al::ast::*;
 
@@ -26,6 +28,8 @@ use super::util::graph;
 pub const HINT_PROP: &str = "prop";
 /// Names the hint that asks for an interaction tree.
 pub const HINT_ITREE: &str = "itree";
+/// Names the hint of a definition called only from outside the specification.
+pub const HINT_ENTRY: &str = "entry";
 
 /// The targets one definition is generated for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -84,10 +88,20 @@ pub fn inherit(def: &mut Def, hints: &[Hint]) {
 pub fn collect(spec: &Spec) -> Result<Targets, Vec<String>> {
     let mut targets = Targets::new();
     let mut errors = Vec::new();
+    let mut entries = HashSet::new();
     // Read the hints, reporting a definition that names no target
     for def in spec.iter().flat_map(|module| &module.defs) {
         let Some((text, _)) = graph::callee(def) else { continue };
-        let target = target_of(hints_of(def).expect("a definition with rules has hints"));
+        let hints = hints_of(def).expect("a definition with rules has hints");
+        let target = target_of(hints);
+        // Set an entry point aside, which is generated for no target
+        if hints.iter().any(|hint| hint.id.node.as_ref() == HINT_ENTRY) {
+            if target != Target::default() {
+                errors.push(format!("{text} has hint({HINT_ENTRY}) and a target hint"));
+            }
+            entries.insert(text);
+            continue;
+        }
         if target == Target::default() {
             errors.push(format!("{text} has neither hint({HINT_PROP}) nor hint({HINT_ITREE})"));
         }
@@ -96,9 +110,13 @@ pub fn collect(spec: &Spec) -> Result<Targets, Vec<String>> {
     // Report a reference to a definition that lacks the referring target
     let callees = graph::callees(spec);
     for (text, callee) in &callees {
-        let target = targets[text];
+        let Some(&target) = targets.get(text) else { continue };
         for rule in callee.rules.iter().chain(&callee.rule_else) {
             for text_ref in graph::refs_rule(rule) {
+                if entries.contains(&text_ref) {
+                    errors
+                        .push(format!("{text} refers to {text_ref}, which has hint({HINT_ENTRY})"));
+                }
                 let Some(target_ref) = targets.get(&text_ref) else { continue };
                 if target.prop && !target_ref.prop {
                     errors.push(format!(
