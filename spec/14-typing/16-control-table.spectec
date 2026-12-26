@@ -16,7 +16,7 @@ use Cast
 ;; syntax tableKey = expression `: name annotationList `;
 ;;
 
-tbl dec $compat_table_exact_optional_key(typeIR) : bool
+tbl dec $compat_table_exact_optional_key(typeIR) : bool hint(prop) hint(itree)
 tbl def $compat_table_exact_optional_key =
   | BOOL => true
   | ERROR => true
@@ -27,7 +27,7 @@ tbl def $compat_table_exact_optional_key =
   | ENUM _ `< typeIR `> `{ _ `} => $compat_table_exact_optional_key(typeIR)
   | _ => false
 
-tbl dec $compat_table_lpm_ternary_range_key(typeIR) : bool
+tbl dec $compat_table_lpm_ternary_range_key(typeIR) : bool hint(prop) hint(itree)
 tbl def $compat_table_lpm_ternary_range_key =
   | BOOL => true
   | INT => true
@@ -40,7 +40,7 @@ tbl def $compat_table_lpm_ternary_range_key =
 
 dec $compat_table_key(nameIR, typeIR) : bool
   hint(prose_true %1 "can be used with match kind" %0)
-  hint(prose_false %1 "cannot be used with match kind" %0)
+  hint(prose_false %1 "cannot be used with match kind" %0) hint(prop) hint(itree)
 
 def $compat_table_key(nameIR, typeIR) = true
   -- if nameIR = "exact" \/ nameIR = "optional" \/ nameIR = "selector"
@@ -104,7 +104,7 @@ rulegroup TableKeys {
 
 dec $split_dataplane_parameters(parameterIR*)
   : (parameterIR*, parameterIR*)
-  hint(prose_in %0 "split into data-plane and control-plane parameters")
+  hint(prose_in %0 "split into data-plane and control-plane parameters") hint(prop) hint(itree)
 
 def $split_dataplane_parameters(eps) = (eps, eps)
 def $split_dataplane_parameters(parameterIR_h :: parameterIR_t*)
@@ -123,7 +123,7 @@ def $split_dataplane_parameters(parameterIR_h :: parameterIR_t*)
 
 dec $is_table_application(typedExpressionIR) : bool
   hint(prose_true %0 "is a table application expression")
-  hint(prose_false %0 "is not a table application expression")
+  hint(prose_false %0 "is not a table application expression") hint(prop) hint(itree)
 def $is_table_application(typedExpressionIR)
   = (typeIR_unroll <: tableMetadataStructTypeIR)
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -300,7 +300,7 @@ relation TableEntry_keyset_simple:
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %2 "against" %3 "under context"
                 %0 "and table context" %1)
-  hint(prose_out "table entry state" %4 "and" %5)
+  hint(prose_out "table entry state" %4 "and" %5) hint(prop) hint(itree)
 
 ;;;;;; expression
 
@@ -311,7 +311,7 @@ relation TableEntry_keyset_simple:
 
 dec $is_singleton_list_expression(expression) : bool
   hint(prose_true %0 "is a singleton list expression")
-  hint(prose_false %0 "is not a singleton list expression")
+  hint(prose_false %0 "is not a singleton list expression") hint(prop) hint(itree)
 
 def $is_singleton_list_expression(expression) = true
   -- if expression = `{ expression_elem _EMPTY `}
@@ -500,7 +500,7 @@ relation TableEntry_keysets_simple:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "typing" %3 "against" %4 "under context"
                 %0@", table context" %1@", and table entry state" %2)
-  hint(prose_out "table entry state" %5 "and" %6)
+  hint(prose_out "table entry state" %5 "and" %6) hint(prop) hint(itree)
 
 rulegroup TableEntry_keysets_simple {
 
@@ -949,23 +949,23 @@ rulegroup TableProperties {
 ;; syntax table
 ;;
 
-dec $is_tableKeysProperty(tableProperty) : bool
+dec $is_tableKeysProperty(tableProperty) : bool hint(prop) hint(itree)
 def $is_tableKeysProperty(KEY '=' `{ _ `}) = true
 def $is_tableKeysProperty(_) = false
   -- otherwise
 
-dec $is_tableActionsProperty(tableProperty) : bool
+dec $is_tableActionsProperty(tableProperty) : bool hint(prop) hint(itree)
 def $is_tableActionsProperty(ACTIONS '=' `{ _ `}) = true
 def $is_tableActionsProperty(_) = false
   -- otherwise
 
-dec $is_tableDefaultActionProperty(tableProperty) : bool
+dec $is_tableDefaultActionProperty(tableProperty) : bool hint(prop) hint(itree)
 def $is_tableDefaultActionProperty(_ _ tableCustomName _ ';') = true
   -- if "default_action" = $tableCustomName(tableCustomName)
 def $is_tableDefaultActionProperty(_) = false
   -- otherwise
 
-dec $is_tableLargestPriorityWinsProperty(tableProperty) : bool
+dec $is_tableLargestPriorityWinsProperty(tableProperty) : bool hint(prop) hint(itree)
 def $is_tableLargestPriorityWinsProperty(_ _ tableCustomName _ ';') = true
   -- if "largest_priority_wins" = $tableCustomName(tableCustomName)
 def $is_tableLargestPriorityWinsProperty(_) = false
@@ -974,7 +974,7 @@ def $is_tableLargestPriorityWinsProperty(_) = false
 dec $insert_NoAction_tablePropertyIR(
     tableContext,
     tablePropertyIR*)
-  : (tableContext, tablePropertyIR*)
+  : (tableContext, tablePropertyIR*) hint(prop) hint(itree)
 
 def $insert_NoAction_tablePropertyIR(TBLC, eps) = (TBLC, eps)
 def $insert_NoAction_tablePropertyIR(

@@ -10,8 +10,8 @@ use EvalCtx
 
 dec $match_keysets(setValue*, value*) : bool
   hint(prose_true %1 "matches" %0)
-  hint(prose_false %1 "does not match" %0)
-dec $match_keyset(setValue, value) : bool
+  hint(prose_false %1 "does not match" %0) hint(itree)
+dec $match_keyset(setValue, value) : bool hint(itree)
 
 def $match_keysets(eps, eps) = true
 def $match_keysets(SET `{ '...' `}, value_key*) = true
@@ -55,7 +55,7 @@ relation Eval_keyset_simple:
                     : evalContext arch simpleKeysetExpressionResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4@", and result" %5)
+  hint(prose_out "context" %3@", state" %4@", and result" %5) hint(itree)
 
 ;;; typedExpressionIR
 
@@ -171,7 +171,7 @@ relation Eval_keysets_simple:
                     : evalContext arch keysetExpressionResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4@", and result" %5)
+  hint(prose_out "context" %3@", state" %4@", and result" %5) hint(itree)
  
 rulegroup Eval_keysets_simple {
 

@@ -6,7 +6,7 @@ use Stdlib
 ;;
 
 dec $flatten_prefixedNameIR(prefixedNameIR) : nameIR
-  hint(prose_in "the string form of " %0)
+  hint(prose_in "the string form of " %0) hint(prop) hint(itree)
 def $flatten_prefixedNameIR(_BARE nameIR) = nameIR
 def $flatten_prefixedNameIR('.' nameIR) = "." ++ nameIR
 
@@ -16,7 +16,7 @@ def $flatten_prefixedNameIR('.' nameIR) = "." ++ nameIR
 
 dec $flatten_keysetExpressionIR(keysetExpressionIR)
   : simpleKeysetExpressionListIR
-  hint(prose_in "the flattened keyset expression list of " %0)
+  hint(prose_in "the flattened keyset expression list of " %0) hint(itree)
 
 def $flatten_keysetExpressionIR(simpleKeysetExpressionIR)
   = [ simpleKeysetExpressionIR ]
@@ -33,7 +33,7 @@ def $flatten_keysetExpressionIR(`( simpleKeysetExpressionListIR `))
 
 dec $flatten_objectInitializerOptIR(objectInitializerOptIR)
   : objectDeclarationListIR
-  hint(prose_in "the list of object declarations in" %0)
+  hint(prose_in "the list of object declarations in" %0) hint(itree)
 
 def $flatten_objectInitializerOptIR(eps) = eps
 def $flatten_objectInitializerOptIR('=' `{ objectDeclarationListIR `})

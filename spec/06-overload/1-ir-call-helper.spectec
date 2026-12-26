@@ -10,7 +10,7 @@ use IR
 ;;; and optional annotated parameters
 
 dec $partition_parameterListIR(parameterIR*, nameIR*, nameIR*)
-  : (parameterIR*, parameterIR*, parameterIR*)
+  : (parameterIR*, parameterIR*, parameterIR*) hint(prop) hint(itree)
 
 def $partition_parameterListIR(eps, _, _) = (eps, eps, eps)
 
@@ -63,10 +63,10 @@ dec $align_parameterListIR(
     parameterIR*, argumentIR*, nameIR*, nameIR*)
   : callAlign
   hint(prose_in "aligning" %0 "with" %1 "where defaults are"
-                %2 "and optionals are" %3)
+                %2 "and optionals are" %3) hint(prop) hint(itree)
 dec $align_parameterListIR_given(
     map<id, parameterIR>, parameterIR*, argumentIR*)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 
 def $align_parameterListIR(
     parameterIR*, argumentIR*, nameIR_default*, nameIR_optional*)

@@ -10,13 +10,13 @@ use IR
 ;; Map from variable identifiers to values
 syntax frame = map<id, value>
 
-dec $empty_frame : frame
+dec $empty_frame : frame hint(itree)
 def $empty_frame = $empty_map<id, value>
 
 ;; Map from parser state names to parser states
 syntax stateEnv = map<id, parserStateIR>
 
-dec $empty_stateEnv() : stateEnv
+dec $empty_stateEnv() : stateEnv hint(itree)
 def $empty_stateEnv() = $empty_map<id, parserStateIR>
 
 ;;

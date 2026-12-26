@@ -12,25 +12,25 @@ relation Type_alpha:
   typeIR ~~ typeIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type")
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
 
 relation ParameterType_alpha:
   parameterIR ~~ parameterIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type")
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
 
 relation ExternMethodType_alpha:
   externMethodTypeIR ~~ externMethodTypeIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type")
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
 
 relation ExternMethodTypeDef_alpha:
   externMethodTypeDefIR ~~ externMethodTypeDefIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type")
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
 
 ;;
 ;;;; Alpha-equivalence of types

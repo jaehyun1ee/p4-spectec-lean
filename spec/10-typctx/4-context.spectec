@@ -87,7 +87,7 @@ var TC : typingContext
 ;;
 
 dec $empty_typingContext : typingContext
-  hint(prose_in "an empty typing context")
+  hint(prose_in "an empty typing context") hint(prop) hint(itree)
 
 def $empty_typingContext = TC
   -- if globalTypingLayer
@@ -116,7 +116,7 @@ def $empty_typingContext = TC
 ;;
 
 dec $bound(cursor, typingContext) : bound
-  hint(prose_in "bound type variables from the" %0 "layer of" %1)
+  hint(prose_in "bound type variables from the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $bound(GLOBAL, TC) = `{ eps `}
 def $bound(BLOCK, TC) = $dom_map<typeId, typeDefIR>(TC.BLOCK.TYPE)
@@ -129,12 +129,12 @@ def $bound(LOCAL, TC) = $union_set<typeId>(B_block, B_local)
 ;;
 
 dec $enter(typingContext) : typingContext
-  hint(prose_in %0 "with a new local frame")
+  hint(prose_in %0 "with a new local frame") hint(prop) hint(itree)
 def $enter(TC)
   = TC[ .LOCAL.FRAMES = $empty_typeFrame :: TC.LOCAL.FRAMES ]
 
 dec $exit(typingContext) : typingContext
-  hint(prose_in %0 "with the innermost frame removed")
+  hint(prose_in %0 "with the innermost frame removed") hint(prop) hint(itree)
 def $exit(TC) = TC [ .LOCAL.FRAMES = typeFrame_t* ]
   -- if typeFrame_h :: typeFrame_t* = TC.LOCAL.FRAMES
 
@@ -143,11 +143,11 @@ def $exit(TC) = TC [ .LOCAL.FRAMES = typeFrame_t* ]
 ;;
 
 dec $join_control(typingContext, typingContext) : flow
-  hint(prose_in "the join of control flows in" %0 "and" %1)
+  hint(prose_in "the join of control flows in" %0 "and" %1) hint(prop) hint(itree)
 def $join_control(TC_a, TC_b) = $join_flow(TC_a.CONTROL, TC_b.CONTROL)
 
 dec $set_control(typingContext, flow) : typingContext
-  hint(prose_in %0 "with control flow set to" %1)
+  hint(prose_in %0 "with control flow set to" %1) hint(prop) hint(itree)
 def $set_control(TC, flow) = TC [ .CONTROL = flow ]
 
 ;;
@@ -155,11 +155,11 @@ def $set_control(TC, flow) = TC [ .CONTROL = flow ]
 ;;
 
 dec $enter_loop(typingContext) : typingContext
-  hint(prose_in %0 "within a loop")
+  hint(prose_in %0 "within a loop") hint(prop) hint(itree)
 def $enter_loop(TC) = TC [ .LOOP = IN ]
 
 dec $set_loop(typingContext, loop) : typingContext
-  hint(prose_in %0 "with loop status set to" %1)
+  hint(prose_in %0 "with loop status set to" %1) hint(prop) hint(itree)
 def $set_loop(TC, loop) = TC [ .LOOP = loop ]
 
 ;;
@@ -169,9 +169,9 @@ def $set_loop(TC, loop) = TC [ .LOOP = loop ]
 ;;; Adder for variables
 
 dec $add_var(cursor, typingContext, id, varTypeIR) : typingContext
-  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer")
+  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer") hint(prop) hint(itree)
 dec $add_vars(cursor, typingContext, id*, varTypeIR*) : typingContext
-  hint(prose_in %1 "where each of" %2 "to each of" %3 "are added to the" %0 "layer")
+  hint(prose_in %1 "where each of" %2 "to each of" %3 "are added to the" %0 "layer") hint(prop) hint(itree)
 
 def $add_var(GLOBAL, TC, id, varTypeIR) = TC'
   -- if typeFrame = TC.GLOBAL.FRAME
@@ -206,7 +206,7 @@ def $add_vars(p, TC, id_h :: id_t*, varTypeIR_h :: varTypeIR_t*) = TC''
 ;;; Adder for parameters
 
 dec $add_parameter(cursor, typingContext, parameterIR) : typingContext
-  hint(prose_in %2 "added to the" %0 "layer of" %1)
+  hint(prose_in %2 "added to the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $add_parameter(cursor, TC, _ _EMPTY typeIR id _) = TC'
   -- if varTypeIR = _EMPTY typeIR CTK eps
@@ -216,7 +216,7 @@ def $add_parameter(cursor, TC, _ direction typeIR id _) = TC'
   -- if varTypeIR = direction typeIR DYN eps
   -- if TC' = $add_var(cursor, TC, id, varTypeIR)
 
-dec $add_parameters(cursor, typingContext, parameterIR*) : typingContext
+dec $add_parameters(cursor, typingContext, parameterIR*) : typingContext hint(prop) hint(itree)
 
 def $add_parameters(cursor, TC, eps) = TC
 def $add_parameters(cursor, TC, parameterIR_h :: parameterIR_t*) = TC''
@@ -225,9 +225,9 @@ def $add_parameters(cursor, TC, parameterIR_h :: parameterIR_t*) = TC''
 
 ;;; Adder for constructor parameters
 
-dec $add_constructorParameter(typingContext, parameterIR) : typingContext
+dec $add_constructorParameter(typingContext, parameterIR) : typingContext hint(prop)
 dec $add_constructorParameters(typingContext, parameterIR*) : typingContext
-  hint(prose_in %1 "added to" %0)
+  hint(prose_in %1 "added to" %0) hint(prop)
 
 def $add_constructorParameter(TC, _ direction typeIR id _) = TC'
   -- if varTypeIR = direction typeIR CTK eps
@@ -241,9 +241,9 @@ def $add_constructorParameters(TC, parameterIR_h :: parameterIR_t*) = TC''
 ;;; Adder for types
 
 dec $add_typeDef(cursor, typingContext, typeId, typeDefIR) : typingContext
-  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer")
+  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer") hint(prop) hint(itree)
 dec $add_typeDefs(cursor, typingContext, typeId*, typeDefIR*) : typingContext
-  hint(prose_in %1 "where each of" %2 "to each of" %3 "are added to the" %0 "layer")
+  hint(prose_in %1 "where each of" %2 "to each of" %3 "are added to the" %0 "layer") hint(prop) hint(itree)
 
 def $add_typeDef(GLOBAL, TC, typeId, typeDefIR) = TC'
   -- if typeDefEnv = TC.GLOBAL.TYPE
@@ -272,7 +272,7 @@ def $add_typeDefs(p, TC, typeId_h :: typeId_t*, typeDefIR_h :: typeDefIR_t*) = T
 ;;; Adder for type parameters
 
 dec $add_typeParameters(cursor, typingContext, typeId*) : typingContext
-  hint(prose_in "type parameters" %2 "added to the" %0 "layer of" %1)
+  hint(prose_in "type parameters" %2 "added to the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $add_typeParameters(p, TC, typeId*)
   = $add_typeDefs(p, TC, typeId*, (_NAME typeId)*)
@@ -281,7 +281,7 @@ def $add_typeParameters(p, TC, typeId*)
 
 dec $add_callableDef_overload(cursor, typingContext, callableId, callableTypeDefIR)
   : typingContext
-  hint(prose_in %1 "where" %2 "to" %3 "is added as an overloaded callable to the" %0 "layer")
+  hint(prose_in %1 "where" %2 "to" %3 "is added as an overloaded callable to the" %0 "layer") hint(prop) hint(itree)
 
 def $add_callableDef_overload(GLOBAL, TC, callableId, callableTypeDefIR) = TC'
   -- if callableTypeDefEnv = TC.GLOBAL.CALLABLE
@@ -302,7 +302,7 @@ def $add_callableDef_overload(BLOCK, TC, callableId, callableTypeDefIR) = TC'
 
 dec $add_callableDef_non_overload(cursor, typingContext, callableId, callableTypeDefIR)
   : typingContext
-  hint(prose_in %1 "where" %2 "to" %3 "is added as a non-overloaded callable to the" %0 "layer")
+  hint(prose_in %1 "where" %2 "to" %3 "is added as a non-overloaded callable to the" %0 "layer") hint(prop) hint(itree)
 
 def $add_callableDef_non_overload(GLOBAL, TC, callableId, callableTypeDefIR) = TC'
   -- if callableTypeDefEnv = TC.GLOBAL.CALLABLE
@@ -329,13 +329,13 @@ def $add_callableDef_non_overload(BLOCK, TC, callableId, callableTypeDefIR) = TC
 
 dec $add_constructorDef(typingContext, callableId, constructorTypeDefIR)
   : typingContext
-  hint(prose_in %0 "where" %1 "to" %2 "is added")
+  hint(prose_in %0 "where" %1 "to" %2 "is added") hint(prop) hint(itree)
 dec $add_constructorDef_non_overload(typingContext, callableId, constructorTypeDefIR)
   : typingContext
-  hint(prose_in %0 "where" %1 "to" %2 "is added")
+  hint(prose_in %0 "where" %1 "to" %2 "is added") hint(prop) hint(itree)
 dec $add_constructorDefs(typingContext, callableId*, constructorTypeDefIR*)
   : typingContext
-  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added")
+  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added") hint(prop) hint(itree)
 
 def $add_constructorDef(TC, callableId, constructorTypeDefIR) = TC'
   -- if constructorTypeDefEnv = TC.GLOBAL.CONSTRUCTOR
@@ -372,7 +372,7 @@ def $add_constructorDefs(
 ;;; Finder for variables
 
 dec $find_var(prefixedNameIR, cursor, typingContext) : varTypeIR?
-  hint(prose_in "the type of variable" %0 "from the" %1 "layer of" %2)
+  hint(prose_in "the type of variable" %0 "from the" %1 "layer of" %2) hint(prop) hint(itree)
 
 def $find_var('.' id, p, TC)
   = $find_map<id, varTypeIR>(typeFrame, id)
@@ -396,7 +396,7 @@ def $find_var(_BARE id, LOCAL, TC) = $find_var(_BARE id, BLOCK, TC)
 ;;; Finder for values
 
 dec $find_var_value(prefixedNameIR, cursor, typingContext) : value
-  hint(prose_in "the value of variable" %0 "from the" %1 "layer of" %2)
+  hint(prose_in "the value of variable" %0 "from the" %1 "layer of" %2) hint(prop) hint(itree)
 
 def $find_var_value(prefixedNameIR, p, TC) = value
   -- if _ _ _ value = $find_var(prefixedNameIR, p, TC)
@@ -404,7 +404,7 @@ def $find_var_value(prefixedNameIR, p, TC) = value
 ;;; Finder for types
 
 dec $find_typeDef(cursor, typingContext, prefixedNameIR) : typeDefIR?
-  hint(prose_in "the type definition of" %2 "from the" %0 "layer of" %1)
+  hint(prose_in "the type definition of" %2 "from the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $find_typeDef(p, TC, '.' typeId)
   = $find_map<typeId, typeDefIR>(typeDefEnv, typeId)
@@ -433,7 +433,7 @@ def $find_typeDef(LOCAL, TC, _BARE typeId)
 
 dec $find_callableDef_overloaded(cursor, typingContext, prefixedNameIR, argumentIR*)
   : callResolution<callableTypeDefIR>?
-  hint(prose_in "the overloaded callable definition of" %2 `( %3 `) "from the" %0 "layer of" %1)
+  hint(prose_in "the overloaded callable definition of" %2 `( %3 `) "from the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $find_callableDef_overloaded(GLOBAL, TC, '.' nameIR, argumentIR*)
   = $find_overloaded<callableTypeDefIR>(
@@ -468,7 +468,7 @@ def $find_callableDef_overloaded(LOCAL, TC, '.' nameIR, argumentIR*)
 
 dec $find_callableDef_non_overloaded(cursor, typingContext, prefixedNameIR)
   : (callableId, callableTypeDefIR)?
-  hint(prose_in "the non-overloaded callable definition of" %2 "from the" %0 "layer of" %1)
+  hint(prose_in "the non-overloaded callable definition of" %2 "from the" %0 "layer of" %1) hint(prop) hint(itree)
 
 def $find_callableDef_non_overloaded(p, TC, '.' nameIR)
   = $find_non_overloaded<callableTypeDefIR>(TC.GLOBAL.CALLABLE, nameIR)
@@ -489,7 +489,7 @@ def $find_callableDef_non_overloaded(LOCAL, TC, _BARE nameIR)
 
 dec $find_constructorDef_overloaded(typingContext, prefixedNameIR, argumentIR*)
   : callResolution<constructorTypeDefIR>?
-  hint(prose_in "the overloaded constructor definition of" %1 `( %2 `) "in" %0)
+  hint(prose_in "the overloaded constructor definition of" %1 `( %2 `) "in" %0) hint(prop) hint(itree)
 
 def $find_constructorDef_overloaded(TC, '.' nameIR, argumentIR*)
   = $find_overloaded<constructorTypeDefIR>(
@@ -507,7 +507,7 @@ def $find_constructorDef_overloaded(TC, _BARE nameIR, argumentIR*)
 ;;; Finder for return types
 
 dec $find_local_return_type(typingContext) : typeIR?
-  hint(prose_in "the expected return type in" %0)
+  hint(prose_in "the expected return type in" %0) hint(prop) hint(itree)
 
 def $find_local_return_type(TC) = typeIR_ret
   -- if FUNCTION ':' typeIR_ret = TC.LOCAL.KIND

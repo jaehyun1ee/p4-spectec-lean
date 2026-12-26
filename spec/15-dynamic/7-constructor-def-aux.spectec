@@ -7,7 +7,7 @@ use IR
 ;;
 
 dec $parameterListIR_of_constructorDef(constructorDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 
 def $parameterListIR_of_constructorDef(
     EXTERN _ `< _ `> `( constructorParameterListIR `) `{ _ `})

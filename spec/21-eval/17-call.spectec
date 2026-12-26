@@ -28,7 +28,7 @@ relation ActionBody:
                     : evalContext arch actionResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating action body" %2@", under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4 "and result" %5)
+  hint(prose_out "context" %3@", state" %4 "and result" %5) hint(itree)
 
 rulegroup ActionBody {
 
@@ -167,7 +167,7 @@ relation DefinedFunctionBody:
                     : evalContext arch definedFunctionResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating function body" %2@", under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4 "and result" %5)
+  hint(prose_out "context" %3@", state" %4 "and result" %5) hint(itree)
 
 rulegroup DefinedFunctionBody {
 

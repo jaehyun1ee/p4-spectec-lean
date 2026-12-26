@@ -19,7 +19,7 @@ relation SelectCase_keyset_simple:
   typingContext typeIR |- simpleKeysetExpression : simpleKeysetExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with key type" %1)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 ;;;;;; expression
 
@@ -67,7 +67,7 @@ rulegroup SelectCase_keyset_simple/expression {
 
 ;;;;;; expression `&&& expression
 
-dec $compat_mask(typeIR, typeIR) : bool
+dec $compat_mask(typeIR, typeIR) : bool hint(prop) hint(itree)
 def $compat_mask(INT, INT) = true
 def $compat_mask(INT `< w_l `>, INT `< w_r `>) = $(w_l = w_r)
 def $compat_mask(BIT `< w_l `>, BIT `< w_r `>) = $(w_l = w_r)
@@ -147,7 +147,7 @@ relation SelectCase_keyset:
   typingContext typeIR* |- keysetExpression : keysetExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with key types" %1)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 ;;;;;; simpleKeysetExpression
 ;;;;;; syntax simpleKeysetExpression
@@ -281,7 +281,7 @@ relation SelectCase:
   typingContext nameIR* typeIR* |- selectCase : selectCaseIR
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3 "under context" %0 "with states" %1 "and key types" %2)
-  hint(prose_out %4)
+  hint(prose_out %4) hint(prop) hint(itree)
 
 rule SelectCase:
   TC nameIR_state* typeIR_key* |- keysetExpression ':' name ';'
@@ -473,7 +473,7 @@ relation ParserBlockElementStmts:
                  : typingContext parserBlockElementStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3)
+  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
 
 
 rulegroup ParserBlockElementStmts {

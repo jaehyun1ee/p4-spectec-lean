@@ -23,7 +23,7 @@ relation Var_init:
   hint(input %0 %1 %2)
   hint(prose_in "instantiating global variable" %2 "of type"
                 %1 "in the evaluation context" %0)
-  hint(prose_out "the resulting evaluation context" %3)
+  hint(prose_out "the resulting evaluation context" %3) hint(itree)
 
 rule Var_init:
   EC_0 |- typeIR nameIR : EC_1
@@ -41,7 +41,7 @@ relation Extern_init:
   hint(input %0 %1 %2 %3)
   hint(prose_in "instantiating extern" %2 "with name" %3
                 "in the evaluation context" %0 "and state" %1)
-  hint(prose_out "the resulting state" %4)
+  hint(prose_out "the resulting state" %4) hint(itree)
 
 rule Extern_init:
   EC ARCH_0 |- nameIR_extern nameIR : ARCH_2
@@ -70,7 +70,7 @@ relation Program_init:
   |- p4program : evalContext store
   hint(input %0)
   hint(prose_in "initializing the evaluation context and store for" %0)
-  hint(prose_out "the resulting evaluation context" %1@" and store" %2)
+  hint(prose_out "the resulting evaluation context" %1@" and store" %2) hint(itree)
 
 rule Program_init:
   |- p4program : EC STO

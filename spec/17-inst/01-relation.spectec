@@ -15,14 +15,14 @@ relation Expr:
   hint(input %0 %1 %2 %3)
   hint(prose_in "compile-time evaluation of" %3@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "store" %4 "and" %5)
+  hint(prose_out "store" %4 "and" %5) hint(itree)
 
 relation Exprs:
   cursor instContext store |- typedExpressionIR* : store value*
   hint(input %0 %1 %2 %3)
   hint(prose_in "compile-time evaluation of" %3@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "store" %4 "and" %5)
+  hint(prose_out "store" %4 "and" %5) hint(itree)
 
 ;;
 ;;;; Argument instantiation
@@ -33,7 +33,7 @@ relation Argument:
   hint(input %0 %1 %2 %3)
   hint(prose_in "compile-time evaluation of" %3@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "store" %4 "and" %5)
+  hint(prose_out "store" %4 "and" %5) hint(itree)
 
 ;;
 ;;;; Statement instantiation
@@ -45,7 +45,7 @@ relation DirectApplicationStmt:
   hint(input %0 %1 %2 %3)
   hint(prose_in "compile-time evaluation of" %3@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "store" %4 "and desugared" %5@"," %6)
+  hint(prose_out "store" %4 "and desugared" %5@"," %6) hint(itree)
 
 relation Stmt:
   cursor instContext store |- statementIR
@@ -53,7 +53,7 @@ relation Stmt:
   hint(input %0 %1 %2 %3)
   hint(prose_in "compile-time evaluation of" %3@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "context" %4@", store" %5@", and" %6)
+  hint(prose_out "context" %4@", store" %5@", and" %6) hint(itree)
 
 relation BlockElementStmt:
   instContext store |- blockElementStatementIR
@@ -62,7 +62,7 @@ relation BlockElementStmt:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation BlockElementStmtList:
   instContext store |- blockElementStatementListIR
@@ -71,7 +71,7 @@ relation BlockElementStmtList:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation Block:
   instContext store |- blockStatementIR
@@ -80,7 +80,7 @@ relation Block:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 ;;
 ;;;; Extern method/constructor instantiation
@@ -90,13 +90,13 @@ relation ExternMethod:
   instContext |- externMethodPrototypeIR : instContext
   hint(input %0 %1)
   hint(prose_in "compile-time evaluation of" %1@", under context" %0)
-  hint(prose_out "context" %2)
+  hint(prose_out "context" %2) hint(itree)
 
 relation ExternMethods:
   instContext |- externMethodPrototypeIR* : instContext
   hint(input %0 %1)
   hint(prose_in "compile-time evaluation of" %1@", under context" %0)
-  hint(prose_out "context" %2)
+  hint(prose_out "context" %2) hint(itree)
 
 ;;
 ;;;; Parser instantiation
@@ -109,7 +109,7 @@ relation ParserStmt:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ParserBlockElementStmt:
   instContext store |- parserBlockElementStatementIR
@@ -118,7 +118,7 @@ relation ParserBlockElementStmt:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ParserBlockElementStmtList:
   instContext store |- parserBlockElementStatementListIR
@@ -127,7 +127,7 @@ relation ParserBlockElementStmtList:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ParserBlock:
   instContext store |- parserBlockStatementIR
@@ -136,7 +136,7 @@ relation ParserBlock:
   hint(prose_in "compile-time evaluation of" %2@
                 ", under context" %0@", and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ParserState:
   instContext store |- parserStateIR
@@ -145,7 +145,7 @@ relation ParserState:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3
-                 "and store" %4)
+                 "and store" %4) hint(itree)
 
 relation ParserStates:
   instContext store |- parserStateIR*
@@ -154,7 +154,7 @@ relation ParserStates:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3
-                 "and store" %4)
+                 "and store" %4) hint(itree)
 
 relation ParserLocalDecl:
   instContext store |- parserLocalDeclarationIR
@@ -163,7 +163,7 @@ relation ParserLocalDecl:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ParserLocalDecls:
   instContext store |- parserLocalDeclarationIR*
@@ -172,7 +172,7 @@ relation ParserLocalDecls:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 ;;
 ;;;; Control instantiation
@@ -183,7 +183,7 @@ relation TableAction:
   hint(input %0 %1 %2)
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
-  hint(prose_out "store" %3 "and" %4)
+  hint(prose_out "store" %3 "and" %4) hint(itree)
 
 relation TableActions:
   instContext store |- tableActionIR*
@@ -191,7 +191,7 @@ relation TableActions:
   hint(input %0 %1 %2)
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
-  hint(prose_out "store" %3 "and" %4)
+  hint(prose_out "store" %3 "and" %4) hint(itree)
 
 relation TableProperty:
   instContext store |- tablePropertyIR
@@ -199,7 +199,7 @@ relation TableProperty:
   hint(input %0 %1 %2)
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
-  hint(prose_out "store" %3 "and" %4)
+  hint(prose_out "store" %3 "and" %4) hint(itree)
 
 relation TableProperties:
   instContext store |- tablePropertyIR*
@@ -207,7 +207,7 @@ relation TableProperties:
   hint(input %0 %1 %2)
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
-  hint(prose_out "store" %3 "and" %4)
+  hint(prose_out "store" %3 "and" %4) hint(itree)
 
 relation ControlLocalDecl:
   instContext store |- controlLocalDeclarationIR
@@ -216,7 +216,7 @@ relation ControlLocalDecl:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 relation ControlLocalDecls:
   instContext store |- controlLocalDeclarationIR*
@@ -225,7 +225,7 @@ relation ControlLocalDecls:
   hint(prose_in "compile-time evaluation of" %2@", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3@
-                 ", store" %4@", and" %5)
+                 ", store" %4@", and" %5) hint(itree)
 
 ;;
 ;;;; Declaration instantiation
@@ -236,7 +236,7 @@ relation ConstDecl:
                       : instContext
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3)
+  hint(prose_out "context" %3) hint(itree)
 
 relation InstDecl:
   cursor instContext store |- instantiationIR
@@ -244,21 +244,21 @@ relation InstDecl:
   hint(input %0 %1 %2 %3)
   hint(prose_in "loading" %3@", under context" %1 "and store" %2 "at" %0)
   hint(prose_out "context" %4@", store" %5@","
-                 "and reference to object" %6)
+                 "and reference to object" %6) hint(itree)
 
 relation FuncDecl:
   cursor instContext |- functionDeclarationIR
                       : instContext
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3)
+  hint(prose_out "context" %3) hint(itree)
 
 relation ActionDecl:
   cursor instContext |- actionDeclarationIR
                       : instContext
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3)
+  hint(prose_out "context" %3) hint(itree)
 
 relation Decl:
   instContext store |- declarationIR
@@ -266,7 +266,7 @@ relation Decl:
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2@", under context"
                 %0@", and store" %1)
-  hint(prose_out "context" %4 "and store" %5)
+  hint(prose_out "context" %4 "and store" %5) hint(itree)
 
 relation Decls:
   instContext store |- declarationIR*
@@ -274,14 +274,14 @@ relation Decls:
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2@", under context"
                 %0@", and store" %1)
-  hint(prose_out "context" %4 "and store" %5)
+  hint(prose_out "context" %4 "and store" %5) hint(itree)
 
 relation Program:
   |- p4program : globalInstLayer store
   hint(input %0)
   hint(prose_in "loading" %0)
   hint(prose_out "global instantiation layer" %1
-                 "and store" %2)
+                 "and store" %2) hint(itree)
 
 ;;
 ;;;; Instantiate constructor arguments using caller context,
@@ -295,7 +295,7 @@ relation Copy_in_arg:
   hint(input %0 %1 %2 %3 %4 %5 %6)
   hint(prose_in "copy-in from" %2 "at" %1 "with" %3
                 "to" %5 "at" %4 "with" %6@", under store" %0)
-  hint(prose_out "store" %7 "and context" %8)
+  hint(prose_out "store" %7 "and context" %8) hint(itree)
 
 relation Copy_in:
   store cursor instContext argumentIR*
@@ -304,7 +304,7 @@ relation Copy_in:
   hint(input %0 %1 %2 %3 %4 %5 %6)
   hint(prose_in "copy-in from" %2 "at" %1 "with" %3
                 "to" %5 "at" %4 "with" %6@", under store" %0)
-  hint(prose_out "store" %7 "and context" %8)
+  hint(prose_out "store" %7 "and context" %8) hint(itree)
 
 relation Copy_in_arg_inst_default:
   store cursor instContext
@@ -313,7 +313,7 @@ relation Copy_in_arg_inst_default:
   hint(input %0 %1 %2 %3 %4 %5)
   hint(prose_in "copying default" %5 "from" %1 "at" %2
                 "to" %4 "at" %3@", under store" %0)
-  hint(prose_out "store" %6 "and context" %7)
+  hint(prose_out "store" %6 "and context" %7) hint(itree)
 
 relation Copy_in_inst_default:
   store cursor instContext
@@ -322,7 +322,7 @@ relation Copy_in_inst_default:
   hint(input %0 %1 %2 %3 %4 %5)
   hint(prose_in "copying defaults" %5 "from" %1 "at" %2
                 "to" %4 "at" %3@", under store" %0)
-  hint(prose_out "store" %6 "and context" %7)
+  hint(prose_out "store" %6 "and context" %7) hint(itree)
 
 ;;
 ;;;; Constructor instantiation
@@ -338,7 +338,7 @@ relation Constructor:
   hint(prose_in "finding constructor for" %2 `< %3 `> `( %4 `)
                 "under context" %1 "at" %0)
   hint(prose_out "constructor" %5 `< %6 `>
-                 "with defaults" %7 "and optionals" %8)
+                 "with defaults" %7 "and optionals" %8) hint(itree)
 
 relation Constructor_call:
   cursor instContext store |- constructorDef
@@ -349,4 +349,4 @@ relation Constructor_call:
   hint(prose_in "instantiating" %3 `< %4 `> `( %5 `)
                 "with defaults" %6 "and optionals" %7@
                 ", under context" %1 "and store" %2 "at" %0)
-  hint(prose_out "store" %8 "and instantiated" %9)
+  hint(prose_out "store" %8 "and instantiated" %9) hint(itree)

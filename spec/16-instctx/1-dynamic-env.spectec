@@ -10,11 +10,11 @@ use Dynamic
 ;; Map from callable identifiers to callable definitions
 syntax callableDefEnv = map<callableId, callableDef>
 
-dec $empty_callableDefEnv() : callableDefEnv
+dec $empty_callableDefEnv() : callableDefEnv hint(itree)
 def $empty_callableDefEnv() = $empty_map<callableId, callableDef>
 
 ;; Map from constructor identifiers to constructor definitions
 syntax constructorDefEnv = map<callableId, constructorDef>
 
-dec $empty_constructorDefEnv() : constructorDefEnv
+dec $empty_constructorDefEnv() : constructorDefEnv hint(itree)
 def $empty_constructorDefEnv() = $empty_map<callableId, constructorDef>

@@ -12,14 +12,14 @@ use TypOps
 ;;; identifier
 
 dec $lift_nameIR_as_identifier(nameIR) : identifier?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameIR_as_identifier(nameIR) = _ID nameIR
 
 ;;; typeIdentifier
 
 dec $lift_nameIR_as_typeIdentifier(nameIR) : typeIdentifier?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameIR_as_typeIdentifier(nameIR) = _TID nameIR
 
@@ -30,7 +30,7 @@ def $lift_nameIR_as_typeIdentifier(nameIR) = _TID nameIR
 ;;; nonTypeName
 
 dec $lift_nameIR_as_nonTypeName(nameIR) : nonTypeName?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameIR_as_nonTypeName("apply") = APPLY
 def $lift_nameIR_as_nonTypeName("key") = KEY
@@ -46,7 +46,7 @@ def $lift_nameIR_as_nonTypeName(nameIR) = _ID nameIR
 
 dec $lift_prefixedNameIR_as_prefixedNonTypeName(prefixedNameIR)
   : prefixedNonTypeName?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_prefixedNameIR_as_prefixedNonTypeName(_BARE nameIR)
   = $lift_nameIR_as_nonTypeName(nameIR)
@@ -61,7 +61,7 @@ def $lift_prefixedNameIR_as_prefixedNonTypeName('.' nameIR)
 ;;; typeName
 
 dec $lift_nameIR_as_typeName(nameIR) : typeName?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameIR_as_typeName(nameIR)
   = $lift_nameIR_as_typeIdentifier(nameIR)
@@ -70,7 +70,7 @@ def $lift_nameIR_as_typeName(nameIR)
 
 dec $lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)
   : prefixedTypeName?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_prefixedNameIR_as_prefixedTypeName(_BARE nameIR)
   = $lift_nameIR_as_typeName(nameIR)
@@ -85,7 +85,7 @@ def $lift_prefixedNameIR_as_prefixedTypeName('.' nameIR)
 
 ;;; tableCustomName
 
-dec $lift_nameIR_as_tableCustomName(nameIR) : tableCustomName?
+dec $lift_nameIR_as_tableCustomName(nameIR) : tableCustomName? hint(prop) hint(itree)
 
 def $lift_nameIR_as_tableCustomName("apply") = APPLY
 def $lift_nameIR_as_tableCustomName("state") = STATE
@@ -102,12 +102,12 @@ def $lift_nameIR_as_tableCustomName(nameIR) = _ID nameIR
 
 dec $lift_nameListIR_as_nonTypeNameList(nameIR*)
   : nameList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_nameList(name*) : nameList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_nameList'(nameList, name*) : nameList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_nameList(name_h :: name_t*)
   = $unflatten_nameList'(name_h, name_t*)
@@ -124,7 +124,7 @@ def $lift_nameListIR_as_nonTypeNameList(nameIR*)
 ;;;;; syntax member = name
 
 dec $lift_nameIR_as_member(nameIR) : member?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameIR_as_member(nameIR)
   = $lift_nameIR_as_nonTypeName(nameIR)
@@ -134,7 +134,7 @@ def $lift_nameIR_as_member(nameIR)
 ;;
 
 dec $lift_value(value) : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_value(value) = eps
   -- debug value
@@ -144,7 +144,7 @@ def $lift_value(value) = eps
 ;;
 
 dec $lift_typeIR(typeIR) : type?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;
 ;;;; Base types
@@ -153,7 +153,7 @@ dec $lift_typeIR(typeIR) : type?
 ;;; baseTypeIR
 
 dec $lift_baseTypeIR(baseTypeIR) : baseType?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_baseTypeIR(BOOL) = BOOL
 def $lift_baseTypeIR(ERROR) = ERROR
@@ -174,13 +174,13 @@ def $lift_baseTypeIR(baseTypeIR) = eps
 ;;; nameTypeIR
 
 dec $lift_typeDefIR_as_typeName(typeDefIR) : typeName?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_typeArgumentListIR(typeArgumentIR*) : typeArgumentList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_nameTypeIR(nameTypeIR) : namedType?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_nameTypeIR(_NAME typeId) = typeName
   -- if typeName = $lift_nameIR_as_typeName(typeId)
@@ -192,7 +192,7 @@ def $lift_nameTypeIR(_NAME typeId) = typeName
 ;;; aliasTypeIR
 
 dec $lift_aliasTypeIR(aliasTypeIR) : type?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_aliasTypeIR(TYPEDEF typeId _) = typeName
   -- if typeName = $lift_nameIR_as_typeName(typeId)
@@ -206,10 +206,10 @@ def $lift_aliasTypeIR(TYPE typeId _) = typeName
 ;;; dataTypeIR
 
 dec $lift_typeArgumentIR(typeArgumentIR) : typeArgument?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_dataTypeIR(dataTypeIR) : type?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_dataTypeIR(LIST `< typeIR `>)
   = LIST `< typeArgument `>
@@ -238,7 +238,7 @@ def $lift_dataTypeIR(ENUM typeId `< typeIR `> `{ _ `})
 ;;; typeIR
 
 dec $lift_typeIR_as_typeOrVoid(typeIR) : typeOrVoid?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeIR(baseTypeIR)
   = $lift_baseTypeIR(baseTypeIR)
@@ -318,7 +318,7 @@ def $lift_typeDefIR_as_typeName(typeDefIR) = eps
 ;;; typeParameterIR
 
 dec $lift_typeParameterIR(typeParameterIR) : typeParameter?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeParameterIR(typeId) = typeName
   -- if typeName = $lift_nameIR_as_typeName(typeId)
@@ -326,15 +326,15 @@ def $lift_typeParameterIR(typeId) = typeName
 ;;; typeParameterListIR
 
 dec $lift_typeParameterListIR(typeParameterIR*) : typeParameterListOpt?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_typeParameterListOpt(typeParameter*) : typeParameterListOpt
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_typeParameterList(typeParameter*) : typeParameterList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_typeParameterList'(typeParameterList, typeParameter*)
   : typeParameterList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_typeParameterListOpt(eps) = _EMPTY
 def $unflatten_typeParameterListOpt(typeParameter_h :: typeParameter_t*)
@@ -364,10 +364,10 @@ def $lift_typeParameterListIR(typeParameterIR*)
 
 dec $lift_constantInitializerOptIR_as_initializerOpt(constantInitializerIR?)
   : initializerOpt?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_parameterIR(parameterIR) : parameter?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parameterIR(
     annotationList direction typeIR nameIR constantInitializerIR?
@@ -381,15 +381,15 @@ def $lift_parameterIR(
 ;;; parameterListIR
 
 dec $lift_parameterListIR(parameterIR*) : parameterList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_parameterList(parameter*) : parameterList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_nonEmptyParameterList(parameter*) : nonEmptyParameterList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_nonEmptyParameterList'(nonEmptyParameterList, parameter*)
   : nonEmptyParameterList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_parameterList(eps) = _EMPTY
 def $unflatten_parameterList(parameter_h :: parameter_t*)
@@ -417,7 +417,7 @@ def $lift_parameterListIR(parameterIR*) = parameterList
 
 dec $lift_constructorParameterIR(constructorParameterIR)
   : constructorParameter?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_constructorParameterIR(constructorParameterIR)
   = $lift_parameterIR(constructorParameterIR)
@@ -426,11 +426,11 @@ def $lift_constructorParameterIR(constructorParameterIR)
 
 dec $lift_constructorParameterListIR(constructorParameterIR*)
   : constructorParameterListOpt?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_constructorParameterList(constructorParameter*)
   : constructorParameterListOpt
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_constructorParameterList(eps) = _EMPTY
 def $unflatten_constructorParameterList(constructorParameter*)
@@ -451,10 +451,10 @@ def $lift_constructorParameterListIR(constructorParameterIR*)
 ;;; initializerIR
 
 dec $lift_typedExpressionIR(typedExpressionIR) : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_initializerIR(initializerIR) : initializer?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_initializerIR('=' typedExpressionIR)
   = '=' expression
@@ -463,7 +463,7 @@ def $lift_initializerIR('=' typedExpressionIR)
 ;;; initializerOptIR
 
 dec $lift_initializerOptIR(initializerIR?) : initializerOpt?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_initializerOptIR(eps) = _EMPTY
 def $lift_initializerOptIR(initializerIR)
@@ -473,7 +473,7 @@ def $lift_initializerOptIR(initializerIR)
 
 dec $lift_constantInitializerIR_as_initializer(constantInitializerIR)
   : initializer?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_constantInitializerIR_as_initializer('=' _VALUE value)
   = '=' expression
@@ -492,7 +492,7 @@ def $lift_constantInitializerOptIR_as_initializerOpt(constantInitializerIR)
 ;;; namedExpressionIR
 
 dec $lift_namedExpressionIR(namedExpressionIR) : namedExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_namedExpressionIR(
     nameIR '=' typedExpressionIR)
@@ -503,13 +503,13 @@ def $lift_namedExpressionIR(
 ;;; namedExpressionListIR
 
 dec $lift_namedExpressionListIR(namedExpressionIR*) : namedExpressionList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_namedExpressionList(namedExpression*) : namedExpressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_namedExpressionList'(namedExpressionList, namedExpression*)
   : namedExpressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_namedExpressionList(namedExpression*)
   = $unflatten_namedExpressionList'(
@@ -532,7 +532,7 @@ def $lift_namedExpressionListIR(namedExpressionIR*)
 ;;; namedValueIR
 
 dec $lift_namedValueIR(namedValueIR) : namedExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_namedValueIR(
     nameIR '=' value)
@@ -543,7 +543,7 @@ def $lift_namedValueIR(
 ;;; namedValueListIR
 
 dec $lift_namedValueListIR(namedValueIR*) : namedExpressionList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_namedValueListIR(namedValueIR*)
   = namedExpressionList
@@ -556,7 +556,7 @@ def $lift_namedValueListIR(namedValueIR*)
 ;;
 
 dec $lift_typedExpressionListIR(typedExpressionIR*) : expressionList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;
 ;;;; Literal expressions
@@ -565,7 +565,7 @@ dec $lift_typedExpressionListIR(typedExpressionIR*) : expressionList?
 ;;; literalExpressionIR
 
 dec $lift_literalExpressionIR(literalExpressionIR) : literalExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_literalExpressionIR(literalExpression) = literalExpression
 
@@ -576,7 +576,7 @@ def $lift_literalExpressionIR(literalExpression) = literalExpression
 ;;; referenceExpressionIR
 
 dec $lift_referenceExpressionIR(referenceExpressionIR) : referenceExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_referenceExpressionIR(_BARE nameIR) = THIS
   -- if nameIR = "this"
@@ -593,7 +593,7 @@ def $lift_referenceExpressionIR('.' nameIR) = _ID '.' nonTypeName
 ;;; defaultExpressionIR
 
 dec $lift_defaultExpressionIR(defaultExpressionIR) : defaultExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_defaultExpressionIR('...') = '...'
 
@@ -604,7 +604,7 @@ def $lift_defaultExpressionIR('...') = '...'
 ;;; unaryExpressionIR
 
 dec $lift_unaryExpressionIR(unaryExpressionIR) : unaryExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_unaryExpressionIR(unop typedExpressionIR)
   = unop expression
@@ -613,7 +613,7 @@ def $lift_unaryExpressionIR(unop typedExpressionIR)
 ;;; binaryExpressionIR
 
 dec $lift_binaryExpressionIR(binaryExpressionIR) : binaryExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_binaryExpressionIR(
     typedExpressionIR_l binop typedExpressionIR_r)
@@ -624,7 +624,7 @@ def $lift_binaryExpressionIR(
 ;;; ternaryExpressionIR
 
 dec $lift_ternaryExpressionIR(ternaryExpressionIR) : ternaryExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_ternaryExpressionIR(
     typedExpressionIR_cond '?' typedExpressionIR_then ':' typedExpressionIR_else)
@@ -641,7 +641,7 @@ def $lift_ternaryExpressionIR(
 ;;; castExpressionIR
 
 dec $lift_castExpressionIR(castExpressionIR) : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_castExpressionIR(`( typeIR `) typedExpressionIR)
   = expression
@@ -664,7 +664,7 @@ def $lift_castExpressionIR(`( typeIR `) typedExpressionIR)
 
 dec $unflatten_recordElementExpression(namedExpression*)
   : recordElementExpression
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_recordElementExpression(namedExpression_h)
   = name_h '=' expression_h
@@ -679,7 +679,7 @@ def $unflatten_recordElementExpression(
 
 dec $unflatten_recordElementExpression_with_default(namedExpression*)
   : recordElementExpression
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_recordElementExpression_with_default(namedExpression_h)
   = name_h '=' expression_h ',' '...'
@@ -695,7 +695,7 @@ def $unflatten_recordElementExpression_with_default(
 ;;; dataExpressionIR
 
 dec $lift_dataExpressionIR(dataExpressionIR) : dataExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_dataExpressionIR('{#}') = '{#}'
 
@@ -732,7 +732,7 @@ def $lift_dataExpressionIR(RECORD `{ namedExpressionIR* ',' '...' `})
 
 dec $lift_errorAccessExpressionIR(errorAccessExpressionIR)
   : errorAccessExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_errorAccessExpressionIR(ERROR '.' nameIR)
   = ERROR '.' member
@@ -741,7 +741,7 @@ def $lift_errorAccessExpressionIR(ERROR '.' nameIR)
 ;;; memberAccessBaseIR
 
 dec $lift_memberAccessBaseIR(memberAccessBaseIR) : memberAccessBase?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_memberAccessBaseIR(TYPE prefixedNameIR)
   = $lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)
@@ -753,7 +753,7 @@ def $lift_memberAccessBaseIR(typedExpressionIR)
 
 dec $lift_memberAccessExpressionIR(memberAccessExpressionIR)
   : memberAccessExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_memberAccessExpressionIR(memberAccessBaseIR '.' nameIR)
   = memberAccessBase '.' member
@@ -765,7 +765,7 @@ def $lift_memberAccessExpressionIR(memberAccessBaseIR '.' nameIR)
 
 dec $lift_indexAccessExpressionIR(indexAccessExpressionIR)
   : indexAccessExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_indexAccessExpressionIR(
     typedExpressionIR_base `[ typedExpressionIR_index `])
@@ -777,7 +777,7 @@ def $lift_indexAccessExpressionIR(
 
 dec $lift_sliceAccessExpressionIR(sliceAccessExpressionIR)
   : sliceAccessExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_sliceAccessExpressionIR(
     typedExpressionIR_base `[ typedExpressionIR_hi
@@ -790,7 +790,7 @@ def $lift_sliceAccessExpressionIR(
 ;;; accessExpressionIR
 
 dec $lift_accessExpressionIR(accessExpressionIR) : accessExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_accessExpressionIR(errorAccessExpressionIR)
   = $lift_errorAccessExpressionIR(errorAccessExpressionIR)
@@ -806,15 +806,15 @@ def $lift_accessExpressionIR(sliceAccessExpressionIR)
 ;;
 
 dec $lift_argumentListIR(argumentIR*) : argumentList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_callableTargetIR_as_expression(callableTargetIR) : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_typeArgumentListIR_as_realTypeArgumentList(typeArgumentIR*)
   : realTypeArgumentList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_callExpressionIR(callExpressionIR) : callExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_callExpressionIR(
     constructorTargetIR `( argumentIR* `))
@@ -859,7 +859,7 @@ def $lift_callExpressionIR(
 
 dec $lift_parenthesizedExpressionIR(parenthesizedExpressionIR)
   : parenthesizedExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parenthesizedExpressionIR(`( typedExpressionIR `))
   = `( expression `)
@@ -872,7 +872,7 @@ def $lift_parenthesizedExpressionIR(`( typedExpressionIR `))
 ;;; expressionIR
 
 dec $lift_expressionIR(expressionIR) : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_expressionIR(literalExpressionIR)
   = $lift_literalExpressionIR(literalExpressionIR)
@@ -905,9 +905,9 @@ def $lift_typedExpressionIR(expressionIR '#' _)
 ;;; typedExpressionListIR
 
 dec $unflatten_expressionList(expression*) : expressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_expressionList'(expressionList, expression*) : expressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_expressionList(eps) = _EMPTY
 def $unflatten_expressionList(expression_h :: expression_t*)
@@ -931,7 +931,7 @@ def $lift_typedExpressionListIR(typedExpressionIR*)
 
 dec $lift_simpleKeysetExpressionIR(simpleKeysetExpressionIR)
   : simpleKeysetExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_simpleKeysetExpressionIR(typedExpressionIR)
   = expression
@@ -957,15 +957,15 @@ def $lift_simpleKeysetExpressionIR('_') = '_'
 
 dec $lift_simpleKeysetExpressionListIR(simpleKeysetExpressionIR*)
   : simpleKeysetExpressionList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_simpleKeysetExpressionList(simpleKeysetExpression*)
   : simpleKeysetExpressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_simpleKeysetExpressionList'(
     simpleKeysetExpressionList, simpleKeysetExpression*)
   : simpleKeysetExpressionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_simpleKeysetExpressionList(simpleKeysetExpression*)
   = $unflatten_simpleKeysetExpressionList'(
@@ -991,7 +991,7 @@ def $lift_simpleKeysetExpressionListIR(simpleKeysetExpressionIR*)
 
 dec $lift_tupleKeysetExpressionIR(tupleKeysetExpressionIR)
   : tupleKeysetExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tupleKeysetExpressionIR(
     `( (typedExpressionIR_base '&&&' typedExpressionIR_mask) `))
@@ -1024,7 +1024,7 @@ def $lift_tupleKeysetExpressionIR(`( simpleKeysetExpressionIR* `))
 ;;; keysetExpressionIR
 
 dec $lift_keysetExpressionIR(keysetExpressionIR) : keysetExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_keysetExpressionIR(simpleKeysetExpressionIR)
   = $lift_simpleKeysetExpressionIR(simpleKeysetExpressionIR)
@@ -1038,7 +1038,7 @@ def $lift_keysetExpressionIR(tupleKeysetExpressionIR)
 ;;; typeArgumentIR
 
 dec $lift_typeArgumentIR_as_realTypeArgument(typeArgumentIR) : realTypeArgument?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeArgumentIR_as_realTypeArgument(VOID) = VOID
 def $lift_typeArgumentIR_as_realTypeArgument(typeIR) = $lift_typeIR(typeIR)
@@ -1048,18 +1048,18 @@ def $lift_typeArgumentIR(typeIR)
   = $lift_typeArgumentIR_as_realTypeArgument(typeIR)
 
 dec $unflatten_realTypeArgumentList(realTypeArgument*) : realTypeArgumentList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_realTypeArgumentList'(realTypeArgumentList, realTypeArgument*)
   : realTypeArgumentList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;; typeArgumentListIR
 
 dec $unflatten_typeArgumentList(typeArgument*) : typeArgumentList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_typeArgumentList'(typeArgumentList, typeArgument*)
   : typeArgumentList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_typeArgumentList(eps) = _EMPTY
 def $unflatten_typeArgumentList(typeArgument_h :: typeArgument_t*)
@@ -1098,7 +1098,7 @@ def $lift_typeArgumentListIR_as_realTypeArgumentList(typeArgumentIR*)
 ;;; argumentIR
 
 dec $lift_argumentIR(argumentIR) : argument?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_argumentIR(typedExpressionIR)
   = expression
@@ -1118,12 +1118,12 @@ def $lift_argumentIR('_') = '_'
 ;;; argumentListIR
 
 dec $unflatten_argumentList(argument*) : argumentList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_argumentListNonEmpty(argument*) : argumentListNonEmpty
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_argumentListNonEmpty'(argumentListNonEmpty, argument*)
   : argumentListNonEmpty
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_argumentList(eps) = _EMPTY
 def $unflatten_argumentList(argument_h :: argument_t*)
@@ -1148,7 +1148,7 @@ def $lift_argumentListIR(argumentIR*) = argumentList
 ;;
 
 dec $lift_statementIR(statementIR) : statement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;
 ;;;; Empty statements
@@ -1157,7 +1157,7 @@ dec $lift_statementIR(statementIR) : statement?
 ;;; emptyStatementIR
 
 dec $lift_emptyStatementIR(emptyStatementIR) : emptyStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_emptyStatementIR(';') = ';'
 
@@ -1168,11 +1168,11 @@ def $lift_emptyStatementIR(';') = ';'
 ;;; assignmentStatementIR
 
 dec $lift_typedLvalueIR(typedLvalueIR) : lvalue?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_assignmentStatementIR(assignmentStatementIR)
   : assignmentStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_assignmentStatementIR(
     typedLvalueIR assignop typedExpressionIR ';')
@@ -1187,10 +1187,10 @@ def $lift_assignmentStatementIR(
 ;;; callStatementIR
 
 dec $lift_callableTargetIR_as_lvalue(callableTargetIR) : lvalue?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_callStatementIR(callStatementIR) : callStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_callStatementIR(
     callableTargetIR `< eps `> `( argumentIR* `) ';')
@@ -1215,7 +1215,7 @@ def $lift_callStatementIR(
 dec $lift_directApplicationStatementIR(
     directApplicationStatementIR)
   : directApplicationStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_directApplicationStatementIR(
     constructorTargetIR '.' APPLY `( argumentIR* `) ';')
@@ -1243,7 +1243,7 @@ def $lift_directApplicationStatementIR(
 ;;; returnStatementIR
 
 dec $lift_returnStatementIR(returnStatementIR) : returnStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_returnStatementIR(RETURN ';') = RETURN ';'
 def $lift_returnStatementIR(RETURN typedExpressionIR ';')
@@ -1255,7 +1255,7 @@ def $lift_returnStatementIR(RETURN typedExpressionIR ';')
 ;;
 
 dec $lift_exitStatementIR(exitStatementIR) : exitStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_exitStatementIR(EXIT ';') = EXIT ';'
 
@@ -1267,14 +1267,14 @@ def $lift_exitStatementIR(EXIT ';') = EXIT ';'
 
 dec $lift_constantDeclarationIR(constantDeclarationIR)
   : constantDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_variableDeclarationIR(variableDeclarationIR)
   : variableDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $lift_blockElementStatementIR(blockElementStatementIR)
   : blockElementStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_blockElementStatementIR(constantDeclarationIR)
   = $lift_constantDeclarationIR(constantDeclarationIR)
@@ -1287,15 +1287,15 @@ def $lift_blockElementStatementIR(statementIR)
 
 dec $lift_blockElementStatementListIR(blockElementStatementIR*)
   : blockElementStatementList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_blockElementStatementList(blockElementStatement*)
   : blockElementStatementList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_blockElementStatementList'(
     blockElementStatementList, blockElementStatement*)
   : blockElementStatementList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_blockElementStatementList(blockElementStatement*)
   = $unflatten_blockElementStatementList'(
@@ -1319,7 +1319,7 @@ def $lift_blockElementStatementListIR(blockElementStatementIR*)
 ;;; blockStatementIR
 
 dec $lift_blockStatementIR(blockStatementIR) : blockStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_blockStatementIR(
     annotationList `{ blockElementStatementIR* `})
@@ -1337,7 +1337,7 @@ def $lift_blockStatementIR(
 
 dec $lift_conditionalStatementIR(conditionalStatementIR)
   : conditionalStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_conditionalStatementIR(
     IF `( typedExpressionIR_cond `) statementIR_then)
@@ -1363,7 +1363,7 @@ def $lift_conditionalStatementIR(
 ;;; switchLabelIR
 
 dec $lift_switchLabelIR(switchLabelIR) : switchLabel?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_switchLabelIR(DEFAULT) = DEFAULT
 
@@ -1376,7 +1376,7 @@ def $lift_switchLabelIR(typedExpressionIR)
 ;;; switchCaseIR
 
 dec $lift_switchCaseIR(switchCaseIR) : switchCase?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_switchCaseIR(switchLabelIR ':' blockStatementIR)
   = switchLabel ':' blockStatement
@@ -1390,13 +1390,13 @@ def $lift_switchCaseIR(switchLabelIR ':')
 ;;; switchCaseListIR
 
 dec $lift_switchCaseListIR(switchCaseIR*) : switchCaseList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_switchCaseList(switchCase*) : switchCaseList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_switchCaseList'(switchCaseList, switchCase*)
   : switchCaseList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_switchCaseList(switchCase*)
   = $unflatten_switchCaseList'(_EMPTY, switchCase*)
@@ -1416,7 +1416,7 @@ def $lift_switchCaseListIR(switchCaseIR*)
 ;;; switchStatementIR
 
 dec $lift_switchStatementIR(switchStatementIR) : switchStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_switchStatementIR(
     SWITCH `( typedExpressionIR `) `{ switchCaseIR* `})
@@ -1433,9 +1433,9 @@ def $lift_switchStatementIR(
 ;;; continueStatementIR
 
 dec $lift_breakStatementIR(breakStatementIR) : breakStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_continueStatementIR(continueStatementIR) : continueStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_breakStatementIR(BREAK ';') = BREAK ';'
 def $lift_continueStatementIR(CONTINUE ';') = CONTINUE ';'
@@ -1602,7 +1602,7 @@ def $lift_variableDeclarationIR(
 ;;; functionPrototypeIR
 
 dec $lift_functionPrototypeIR(functionPrototypeIR) : functionPrototype?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_functionPrototypeIR(
     typeIR nameIR
@@ -1619,7 +1619,7 @@ def $lift_functionPrototypeIR(
 ;;; functionDeclarationIR
 
 dec $lift_functionDeclarationIR(functionDeclarationIR) : functionDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_functionDeclarationIR(
     annotationList functionPrototypeIR blockStatementIR)
@@ -1634,7 +1634,7 @@ def $lift_functionDeclarationIR(
 ;;
 
 dec $lift_actionDeclarationIR(actionDeclarationIR) : actionDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_actionDeclarationIR(
     annotationList ACTION nameIR `( parameterIR* `) blockStatementIR)
@@ -1648,11 +1648,11 @@ def $lift_actionDeclarationIR(
 ;;
 
 dec $lift_objectDeclarationIR(objectDeclarationIR) : objectDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_objectDeclarationListIR(objectDeclarationIR*) : objectDeclarationList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_instantiationIR(instantiationIR) : instantiation?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;; objectDeclarationIR
 
@@ -1664,10 +1664,10 @@ def $lift_objectDeclarationIR(instantiationIR)
 ;;; objectDeclarationListIR
 
 dec $unflatten_objectDeclarationList(objectDeclaration*) : objectDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_objectDeclarationList'(objectDeclarationList, objectDeclaration*)
   : objectDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_objectDeclarationList(objectDeclaration*)
   = $unflatten_objectDeclarationList'(
@@ -1751,7 +1751,7 @@ def $lift_instantiationIR(
 ;;
 
 dec $lift_errorDeclarationIR(errorDeclarationIR) : errorDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_errorDeclarationIR(ERROR `{ nameIR* `})
   = ERROR `{ nameList `}
@@ -1764,7 +1764,7 @@ def $lift_errorDeclarationIR(ERROR `{ nameIR* `})
 
 dec $lift_matchKindDeclarationIR(matchKindDeclarationIR)
   : matchKindDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_matchKindDeclarationIR(MATCH_KIND `{ nameIR* `})
   = MATCH_KIND `{ nameList _EMPTY `}
@@ -1781,7 +1781,7 @@ def $lift_matchKindDeclarationIR(MATCH_KIND `{ nameIR* `})
 
 dec $lift_enumTypeDeclarationIR(enumTypeDeclarationIR)
   : enumTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_enumTypeDeclarationIR(
     annotationList ENUM nameIR `{ nameIR_field* `})
@@ -1805,7 +1805,7 @@ def $lift_enumTypeDeclarationIR(
 ;;; typeFieldIR
 
 dec $lift_typeFieldIR(typeFieldIR) : typeField?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeFieldIR(annotationList typeIR nameIR ';')
   = annotationList type nonTypeName ';'
@@ -1815,12 +1815,12 @@ def $lift_typeFieldIR(annotationList typeIR nameIR ';')
 ;;; typeFieldListIR
 
 dec $lift_typeFieldListIR(typeFieldIR*) : typeFieldList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_typeFieldList(typeField*) : typeFieldList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_typeFieldList'(typeFieldList, typeField*) : typeFieldList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_typeFieldList(typeField*)
   = $unflatten_typeFieldList'(_EMPTY, typeField*)
@@ -1837,7 +1837,7 @@ def $lift_typeFieldListIR(typeFieldIR*)
 
 dec $lift_structTypeDeclarationIR(structTypeDeclarationIR)
   : structTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_structTypeDeclarationIR(
     annotationList STRUCT nameIR
@@ -1852,7 +1852,7 @@ def $lift_structTypeDeclarationIR(
 
 dec $lift_headerTypeDeclarationIR(headerTypeDeclarationIR)
   : headerTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_headerTypeDeclarationIR(
     annotationList HEADER nameIR
@@ -1867,7 +1867,7 @@ def $lift_headerTypeDeclarationIR(
 
 dec $lift_headerUnionTypeDeclarationIR(headerUnionTypeDeclarationIR)
   : headerUnionTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_headerUnionTypeDeclarationIR(
     annotationList HEADER_UNION nameIR
@@ -1882,7 +1882,7 @@ def $lift_headerUnionTypeDeclarationIR(
 
 dec $lift_derivedTypeDeclarationIR(derivedTypeDeclarationIR)
   : derivedTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_derivedTypeDeclarationIR(enumTypeDeclarationIR)
   = $lift_enumTypeDeclarationIR(enumTypeDeclarationIR)
@@ -1900,7 +1900,7 @@ def $lift_derivedTypeDeclarationIR(headerUnionTypeDeclarationIR)
 ;;; typedefIR
 
 dec $lift_typedefIR(typedefIR) : typedef?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typedefIR(typeIR) = $lift_typeIR(typeIR)
 def $lift_typedefIR(derivedTypeDeclarationIR)
@@ -1910,7 +1910,7 @@ def $lift_typedefIR(derivedTypeDeclarationIR)
 
 dec $lift_typedefDeclarationIR(typedefDeclarationIR)
   : typedefDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typedefDeclarationIR(
     annotationList TYPEDEF typeIR nameIR ';')
@@ -1939,7 +1939,7 @@ def $lift_typedefDeclarationIR(
 
 dec $lift_externFunctionDeclarationIR(externFunctionDeclarationIR)
   : externFunctionDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_externFunctionDeclarationIR(
     annotationList EXTERN functionPrototypeIR ';')
@@ -1950,7 +1950,7 @@ def $lift_externFunctionDeclarationIR(
 
 dec $lift_externConstructorPrototypeIR(externConstructorPrototypeIR)
   : externConstructorPrototype?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;; (TODO) Handle implicit type parameter
 def $lift_externConstructorPrototypeIR(
@@ -1963,7 +1963,7 @@ def $lift_externConstructorPrototypeIR(
 
 dec $lift_externMethodPrototypeIR(externMethodPrototypeIR)
   : externMethodPrototype?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_externMethodPrototypeIR(
     annotationList functionPrototypeIR ';')
@@ -1980,11 +1980,11 @@ def $lift_externMethodPrototypeIR(
 dec $unflatten_externConstructorOrMethodPrototypeList(
     externConstructorOrMethodPrototype*)
   : externConstructorOrMethodPrototypeList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_externConstructorOrMethodPrototypeList'(
     externConstructorOrMethodPrototypeList, externConstructorOrMethodPrototype*)
   : externConstructorOrMethodPrototypeList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_externConstructorOrMethodPrototypeList(
     externConstructorOrMethodPrototype*)
@@ -2004,7 +2004,7 @@ def $unflatten_externConstructorOrMethodPrototypeList'(
 
 dec $lift_externObjectDeclarationIR(externObjectDeclarationIR)
   : externObjectDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_externObjectDeclarationIR(
     annotationList EXTERN nameIR `< typeParameterIR* ',' `>
@@ -2028,7 +2028,7 @@ def $lift_externObjectDeclarationIR(
 ;;; externDeclarationIR
 
 dec $lift_externDeclarationIR(externDeclarationIR) : externDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_externDeclarationIR(externFunctionDeclarationIR)
   = $lift_externFunctionDeclarationIR(externFunctionDeclarationIR)
@@ -2046,7 +2046,7 @@ def $lift_externDeclarationIR(externObjectDeclarationIR)
 ;;; selectCase
 
 dec $lift_selectCaseIR(selectCaseIR) : selectCase?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_selectCaseIR(keysetExpressionIR ':' nameIR ';')
   = keysetExpression ':' nonTypeName ';'
@@ -2058,13 +2058,13 @@ def $lift_selectCaseIR(keysetExpressionIR ':' nameIR ';')
 ;;; selectCaseListIR
 
 dec $lift_selectCaseListIR(selectCaseIR*) : selectCaseList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_selectCaseList(selectCase*) : selectCaseList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_selectCaseList'(selectCaseList, selectCase*)
   : selectCaseList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_selectCaseList(selectCase*)
   = $unflatten_selectCaseList'(_EMPTY, selectCase*)
@@ -2083,7 +2083,7 @@ def $lift_selectCaseListIR(selectCaseIR*)
 ;;; selectExpressionIR
 
 dec $lift_selectExpressionIR(selectExpressionIR) : selectExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_selectExpressionIR(
     SELECT `( typedExpressionListIR `) `{ selectCaseIR* `})
@@ -2100,7 +2100,7 @@ def $lift_selectExpressionIR(
 ;;; stateExpressionIR
 
 dec $lift_stateExpressionIR(stateExpressionIR) : stateExpression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_stateExpressionIR(nameIR ';') = nonTypeName ';'
   -- if nonTypeName = $lift_nameIR_as_nonTypeName(nameIR)
@@ -2110,7 +2110,7 @@ def $lift_stateExpressionIR(selectExpressionIR)
 ;;; transitionStatementIR
 
 dec $lift_transitionStatementIR(transitionStatementIR) : transitionStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_transitionStatementIR(TRANSITION stateExpressionIR)
   = TRANSITION stateExpression
@@ -2124,7 +2124,7 @@ def $lift_transitionStatementIR(TRANSITION stateExpressionIR)
 ;;; valueSetTypeIR (is instead modelled as typeIR)
 
 dec $lift_typeIR_as_valueSetType(typeIR) : valueSetType?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeIR_as_valueSetType(typeIR) = baseType
   -- if baseType = $lift_typeIR(typeIR)
@@ -2137,7 +2137,7 @@ def $lift_typeIR_as_valueSetType(typeIR) = prefixedTypeName
 
 dec $lift_valueSetDeclarationIR(valueSetDeclarationIR)
   : valueSetDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_valueSetDeclarationIR(
     annotationList VALUE_SET `< typeIR `> `( typedExpressionIR `) nameIR ';')
@@ -2152,7 +2152,7 @@ def $lift_valueSetDeclarationIR(
 
 dec $lift_parserTypeDeclarationIR(parserTypeDeclarationIR)
   : parserTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserTypeDeclarationIR(
     annotationList PARSER nameIR
@@ -2170,13 +2170,13 @@ def $lift_parserTypeDeclarationIR(
 ;;
 
 dec $lift_parserStatementIR(parserStatementIR) : parserStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 ;;; paresrBlockStatementIR
 
 dec $lift_parserBlockElementStatementIR(parserBlockElementStatementIR)
   : parserBlockElementStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserBlockElementStatementIR(constantDeclarationIR)
   = $lift_constantDeclarationIR(constantDeclarationIR)
@@ -2187,16 +2187,16 @@ def $lift_parserBlockElementStatementIR(parserStatementIR)
 
 dec $lift_parserBlockElementStatementListIR(parserBlockElementStatementIR*)
   : parserBlockElementStatementList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_parserBlockElementStatementList(parserBlockElementStatement*)
   : parserBlockElementStatementList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_parserBlockElementStatementList'(
     parserBlockElementStatementList, parserBlockElementStatement*
   )
   : parserBlockElementStatementList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_parserBlockElementStatementList(parserBlockElementStatement*)
   = $unflatten_parserBlockElementStatementList'(
@@ -2222,7 +2222,7 @@ def $lift_parserBlockElementStatementListIR(parserBlockElementStatementIR*)
 
 dec $lift_parserBlockStatementIR(parserBlockStatementIR)
   : parserBlockStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserBlockStatementIR(
     annotationList `{ parserBlockElementStatementIR* `})
@@ -2234,7 +2234,7 @@ def $lift_parserBlockStatementIR(
 
 dec $lift_parserConditionalStatementIR(parserConditionalStatementIR)
   : parserConditionalStatement?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserConditionalStatementIR(
     IF `( typedExpressionIR_cond `) parserStatementIR_then)
@@ -2268,7 +2268,7 @@ def $lift_parserStatementIR(parserConditionalStatementIR)
 ;;; parserStateIR
 
 dec $lift_parserStateIR(parserStateIR) : parserState?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserStateIR(
     annotationList STATE nameIR
@@ -2283,13 +2283,13 @@ def $lift_parserStateIR(
 ;;; parserStateListIR
 
 dec $lift_parserStateListIR(parserStateIR*) : parserStateList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_parserStateList(parserState*) : parserStateList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_parserStateList'(parserStateList, parserState*)
   : parserStateList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_parserStateList(parserState_h :: parserState_t*)
   = $unflatten_parserStateList'(parserState_h, parserState_t*)
@@ -2311,7 +2311,7 @@ def $lift_parserStateListIR(parserStateIR*)
 
 dec $lift_parserLocalDeclarationIR(parserLocalDeclarationIR)
   : parserLocalDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserLocalDeclarationIR(constantDeclarationIR)
   = $lift_constantDeclarationIR(constantDeclarationIR)
@@ -2326,14 +2326,14 @@ def $lift_parserLocalDeclarationIR(valueSetDeclarationIR)
 
 dec $lift_parserLocalDeclarationListIR(parserLocalDeclarationIR*)
   : parserLocalDeclarationList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_parserLocalDeclarationList(parserLocalDeclaration*)
   : parserLocalDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_parserLocalDeclarationList'(parserLocalDeclarationList, parserLocalDeclaration*)
   : parserLocalDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_parserLocalDeclarationList(parserLocalDeclaration*)
   = $unflatten_parserLocalDeclarationList'(
@@ -2357,7 +2357,7 @@ def $lift_parserLocalDeclarationListIR(parserLocalDeclarationIR*)
 ;;; parserDeclarationIR
 
 dec $lift_parserDeclarationIR(parserDeclarationIR) : parserDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_parserDeclarationIR(
     annotationList PARSER nameIR
@@ -2391,7 +2391,7 @@ def $lift_parserDeclarationIR(
 ;;; constOptIR
 
 dec $lift_constOptIR(constOptIR) : constOpt?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_constOptIR(eps) = _EMPTY
 def $lift_constOptIR(CONST) = CONST
@@ -2403,7 +2403,7 @@ def $lift_constOptIR(CONST) = CONST
 ;;; tableKeyIR
 
 dec $lift_tableKeyIR(tableKeyIR) : tableKey?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableKeyIR(
     typedExpressionIR '#' _ ':' nameIR annotationList ';')
@@ -2414,12 +2414,12 @@ def $lift_tableKeyIR(
 ;;; tableKeyListIR
 
 dec $lift_tableKeyListIR(tableKeyIR*) : tableKeyList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_tableKeyList(tableKey*) : tableKeyList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_tableKeyList'(tableKeyList, tableKey*) : tableKeyList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_tableKeyList(tableKey*)
   = $unflatten_tableKeyList'(_EMPTY, tableKey*)
@@ -2443,10 +2443,10 @@ def $lift_tableKeyListIR(tableKeyIR*) = tableKeyList
 
 dec $lift_tableActionReferenceIR(tableActionReferenceIR)
   : tableActionReference?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $lift_tableActionReferenceIR_as_expression(tableActionReferenceIR)
   : expression?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableActionReferenceIR(prefixedNameIR _ `( argumentIR* `))
   = prefixedNonTypeName `( argumentList `)
@@ -2466,7 +2466,7 @@ def $lift_tableActionReferenceIR_as_expression(
 ;;; tableActionIR
 
 dec $lift_tableActionIR(tableActionIR) : tableAction?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableActionIR(
     annotationList tableActionReferenceIR '#' `( _ ',' _ `) ';')
@@ -2477,13 +2477,13 @@ def $lift_tableActionIR(
 ;;; tableActionListIR
 
 dec $lift_tableActionListIR(tableActionIR*) : tableActionList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_tableActionList(tableAction*) : tableActionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_tableActionList'(tableActionList, tableAction*)
   : tableActionList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_tableActionList(tableAction*)
   = $unflatten_tableActionList'(_EMPTY, tableAction*)
@@ -2507,7 +2507,7 @@ def $lift_tableActionListIR(tableActionIR*) = tableActionList
 ;;; tableEntryPriorityIR
 
 dec $lift_tableEntryPriorityIR(tableEntryPriorityIR) : tableEntryPriority?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableEntryPriorityIR(
     PRIORITY '=' integerLiteral ':')
@@ -2516,7 +2516,7 @@ def $lift_tableEntryPriorityIR(
 ;;; tableEntryIR
 
 dec $lift_tableEntryIR(tableEntryIR) : tableEntry?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableEntryIR(
     constOptIR eps
@@ -2544,13 +2544,13 @@ def $lift_tableEntryIR(
 ;;; tableEntryListIR
 
 dec $lift_tableEntryListIR(tableEntryIR*) : tableEntryList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_tableEntryList(tableEntry*) : tableEntryList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_tableEntryList'(tableEntryList, tableEntry*)
   : tableEntryList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_tableEntryList(tableEntry*)
   = $unflatten_tableEntryList'(_EMPTY, tableEntry*)
@@ -2575,7 +2575,7 @@ def $lift_tableEntryListIR(tableEntryIR*)
 
 dec $lift_tableCustomPropertyIR(tableCustomPropertyIR)
   : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableCustomPropertyIR(
     annotationList constOptIR CUSTOM nameIR initializerIR ';')
@@ -2592,7 +2592,7 @@ def $lift_tableCustomPropertyIR(
 
 dec $lift_tableKeysPropertyIR(tableKeysPropertyIR)
   : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableKeysPropertyIR(KEY '=' `{ tableKeyIR* `})
   = KEY '=' `{ tableKeyList `}
@@ -2602,7 +2602,7 @@ def $lift_tableKeysPropertyIR(KEY '=' `{ tableKeyIR* `})
 
 dec $lift_tableActionsPropertyIR(tableActionsPropertyIR)
   : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableActionsPropertyIR(ACTIONS '=' `{ tableActionIR* `})
   = ACTIONS '=' `{ tableActionList `}
@@ -2612,7 +2612,7 @@ def $lift_tableActionsPropertyIR(ACTIONS '=' `{ tableActionIR* `})
 
 dec $lift_tableDefaultActionPropertyIR(tableDefaultActionPropertyIR)
   : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableDefaultActionPropertyIR(
     annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';')
@@ -2625,7 +2625,7 @@ def $lift_tableDefaultActionPropertyIR(
 
 dec $lift_tableEntriesPropertyIR(tableEntriesPropertyIR)
   : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableEntriesPropertyIR(
     annotationList constOptIR ENTRIES '=' `{ tableEntryIR* `})
@@ -2637,7 +2637,7 @@ def $lift_tableEntriesPropertyIR(
 ;;; tablePropertyIR
 
 dec $lift_tablePropertyIR(tablePropertyIR) : tableProperty?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tablePropertyIR(tableKeysPropertyIR)
   = $lift_tableKeysPropertyIR(tableKeysPropertyIR)
@@ -2653,13 +2653,13 @@ def $lift_tablePropertyIR(tableCustomPropertyIR)
 ;;; tablePropertyListIR
 
 dec $lift_tablePropertyListIR(tablePropertyIR*) : tablePropertyList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_tablePropertyList(tableProperty*) : tablePropertyList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_tablePropertyList'(tablePropertyList, tableProperty*)
   : tablePropertyList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_tablePropertyList(tableProperty*)
   = $unflatten_tablePropertyList'(_EMPTY, tableProperty*)
@@ -2682,7 +2682,7 @@ def $lift_tablePropertyListIR(tablePropertyIR*)
 
 dec $lift_tableDeclarationIR(tableDeclarationIR)
   : tableDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_tableDeclarationIR(
     annotationList TABLE typeIR nameIR `{ tablePropertyIR* `})
@@ -2698,7 +2698,7 @@ def $lift_tableDeclarationIR(
 ;;; controlTypeDeclarationIR
 
 dec $lift_controlTypeDeclarationIR(controlTypeDeclarationIR) : controlTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_controlTypeDeclarationIR(
     annotationList CONTROL nameIR
@@ -2718,7 +2718,7 @@ def $lift_controlTypeDeclarationIR(
 ;;; controlBodyIR
 
 dec $lift_controlBodyIR(controlBodyIR) : controlBody?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_controlBodyIR(controlBodyIR)
   = $lift_blockStatementIR(controlBodyIR)
@@ -2727,7 +2727,7 @@ def $lift_controlBodyIR(controlBodyIR)
 
 dec $lift_controlLocalDeclarationIR(controlLocalDeclarationIR)
   : controlLocalDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_controlLocalDeclarationIR(constantDeclarationIR)
   = $lift_constantDeclarationIR(constantDeclarationIR)
@@ -2744,15 +2744,15 @@ def $lift_controlLocalDeclarationIR(tableDeclarationIR)
 
 dec $lift_controlLocalDeclarationListIR(controlLocalDeclarationIR*)
   : controlLocalDeclarationList?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_controlLocalDeclarationList(controlLocalDeclaration*)
   : controlLocalDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_controlLocalDeclarationList'(
     controlLocalDeclarationList, controlLocalDeclaration*)
   : controlLocalDeclarationList
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_controlLocalDeclarationList(
     controlLocalDeclaration*)
@@ -2778,7 +2778,7 @@ def $lift_controlLocalDeclarationListIR(controlLocalDeclarationIR*)
 ;;; controlDeclarationIR
 
 dec $lift_controlDeclarationIR(controlDeclarationIR) : controlDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_controlDeclarationIR(
     annotationList CONTROL nameIR
@@ -2807,7 +2807,7 @@ def $lift_controlDeclarationIR(
 
 dec $lift_packageTypeDeclarationIR(packageTypeDeclarationIR)
   : packageTypeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_packageTypeDeclarationIR(
     annotationList PACKAGE nameIR
@@ -2825,7 +2825,7 @@ def $lift_packageTypeDeclarationIR(
 ;;
 
 dec $lift_typeDeclarationIR(typeDeclarationIR) : typeDeclaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_typeDeclarationIR(derivedTypeDeclarationIR)
   = $lift_derivedTypeDeclarationIR(derivedTypeDeclarationIR)
@@ -2843,7 +2843,7 @@ def $lift_typeDeclarationIR(packageTypeDeclarationIR)
 ;;
 
 dec $lift_declarationIR(declarationIR) : declaration?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $lift_declarationIR(constantDeclarationIR)
   = $lift_constantDeclarationIR(constantDeclarationIR)
@@ -2876,12 +2876,12 @@ def $lift_declarationIR(declarationIR) = eps
 ;;; p4programIR
 
 dec $lift_p4programIR(p4programIR) : p4program?
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 dec $unflatten_p4program(declaration*) : p4program
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 dec $unflatten_p4program'(p4program, declaration*) : p4program
-  hint(testgen_ignore)
+  hint(testgen_ignore) hint(prop) hint(itree)
 
 def $unflatten_p4program(declaration*)
   = $unflatten_p4program'(_EMPTY, declaration*)

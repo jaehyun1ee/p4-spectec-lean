@@ -60,7 +60,7 @@ relation Copy_out_inner:
   hint(prose_in "copy-out from" %3 "at" %1 "of" %2
                 "to" %6 "at" %4 "of" %5@
                 ", under state" %0)
-  hint(prose_out "caller's context" %7)
+  hint(prose_out "caller's context" %7) hint(itree)
 
 rulegroup Copy_out_inner {
 

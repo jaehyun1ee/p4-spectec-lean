@@ -15,27 +15,27 @@ syntax castResult =
 relation Expl: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be explicitly cast to" %1)
-  hint(prose_out "casts" %2)
+  hint(prose_out "casts" %2) hint(prop) hint(itree)
 relation Expl_neq: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be explicitly cast to" %1 "(when unequal)")
-  hint(prose_out "casts" %2)
+  hint(prose_out "casts" %2) hint(prop) hint(itree)
 
 relation Impl: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be implicitly cast to" %1)
-  hint(prose_out "casts" %2)
+  hint(prose_out "casts" %2) hint(prop) hint(itree)
 relation Impl_neq: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be implicitly cast to" %1 "(when unequal)")
-  hint(prose_out "casts" %2)
+  hint(prose_out "casts" %2) hint(prop) hint(itree)
 
 ;;
 ;; Cast chaining
 ;;
 
-dec $chain_casts(typeIR*, (typeIR*)*) : (typeIR*)*
-dec $chain_casts'(typeIR, typeIR*) : (typeIR, typeIR*)
+dec $chain_casts(typeIR*, (typeIR*)*) : (typeIR*)* hint(prop) hint(itree)
+dec $chain_casts'(typeIR, typeIR*) : (typeIR, typeIR*) hint(prop) hint(itree)
 def $chain_casts(typeIR_cur*, (typeIR_chain*)*) = eps
   -- if eps = $concat_<typeIR>((typeIR_chain*)*)
 def $chain_casts(typeIR_cur*, (typeIR_chain*)*)
@@ -46,21 +46,21 @@ def $chain_casts(typeIR_cur*, (typeIR_chain*)*)
 def $chain_casts'(typeIR_cur, eps) = (typeIR_cur, eps)
 def $chain_casts'(typeIR_cur, typeIR_h :: typeIR_t*) = (typeIR_h, typeIR_t*)
 
-dec $chain_casts_sequenceTypeIR(typeIR*, typeIR**, typeIR) : typeIR*
+dec $chain_casts_sequenceTypeIR(typeIR*, typeIR**, typeIR) : typeIR* hint(prop) hint(itree)
 def $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast_elem**, typeIR_b)
   = typeIR_cast_agg* ++ [ typeIR_b ]
   -- if typeIR_cast_step**
       = $chain_casts(typeIR_a*, typeIR_cast_elem**)
   -- if (typeIR_cast_agg = SEQ `< typeIR_cast_step* `>)*
 
-dec $chain_casts_sequenceTypeIR_default(typeIR*, typeIR**, typeIR) : typeIR*
+dec $chain_casts_sequenceTypeIR_default(typeIR*, typeIR**, typeIR) : typeIR* hint(prop) hint(itree)
 def $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast_elem**, typeIR_b)
   = typeIR_cast_agg* ++ [ typeIR_b ]
   -- if typeIR_cast_step**
       = $chain_casts(typeIR_a*, typeIR_cast_elem**)
   -- if (typeIR_cast_agg = SEQ `< typeIR_cast_step* ',' '...' `>)*
 
-dec $chain_casts_recordTypeIR(fieldTypeIR*, typeIR**, typeIR) : typeIR*
+dec $chain_casts_recordTypeIR(fieldTypeIR*, typeIR**, typeIR) : typeIR* hint(prop) hint(itree)
 def $chain_casts_recordTypeIR(
     (annotationList_a typeIR_a id_a ';')*, typeIR_cast_elem**, typeIR_b)
   = typeIR_cast_agg* ++ [ typeIR_b ]
@@ -69,7 +69,7 @@ def $chain_casts_recordTypeIR(
   -- if (typeIR_cast_agg
       = RECORD `{ (annotationList_a typeIR_cast_step id_a ';')* `})*
 
-dec $chain_casts_recordTypeIR_default(fieldTypeIR*, typeIR**, typeIR) : typeIR*
+dec $chain_casts_recordTypeIR_default(fieldTypeIR*, typeIR**, typeIR) : typeIR* hint(prop) hint(itree)
 def $chain_casts_recordTypeIR_default(
     (annotationList_a typeIR_a id_a ';')*, typeIR_cast_elem**, typeIR_b)
   = typeIR_cast_agg* ++ [ typeIR_b ]
@@ -661,7 +661,7 @@ rule Impl_neq/fail:
 ;;
 
 dec $reduce_serenum(typedExpressionIR) : typedExpressionIR
-  hint(prose_in %0 "with surrounding serializable enums reduced")
+  hint(prose_in %0 "with surrounding serializable enums reduced") hint(prop) hint(itree)
 
 def $reduce_serenum(typedExpressionIR) = typedExpressionIR_reduced
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -678,7 +678,7 @@ dec $reduce_serenum_unary(
     typedExpressionIR,
     def $check(typeIR) : bool)
   : typedExpressionIR?
-  hint(prose_in "the result of reducing serializable enums in" %0 "until" %1 "is satisfied")
+  hint(prose_in "the result of reducing serializable enums in" %0 "until" %1 "is satisfied") hint(prop) hint(itree)
 
 def $reduce_serenum_unary(typedExpressionIR, def $check)
   = typedExpressionIR
@@ -703,7 +703,7 @@ dec $reduce_serenum_binary(
     typedExpressionIR,
     def $check(typeIR, typeIR) : bool)
   : (typedExpressionIR, typedExpressionIR)?
-  hint(prose_in "the result of reducing serializable enums in" %0 "and" %1 "until" %2 "is satisfied")
+  hint(prose_in "the result of reducing serializable enums in" %0 "and" %1 "until" %2 "is satisfied") hint(prop) hint(itree)
 
 def $reduce_serenum_binary(typedExpressionIR_l, typedExpressionIR_r, def $check)
   = (typedExpressionIR_l, typedExpressionIR_r)
@@ -745,7 +745,7 @@ def $reduce_serenum_binary(typedExpressionIR_l, typedExpressionIR_r, def $check)
 ;;; Chain of casts
 
 dec $apply_cast(typedExpressionIR, typeIR*) : typedExpressionIR
-  hint(prose_in %0 "cast through" %1)
+  hint(prose_in %0 "cast through" %1) hint(prop) hint(itree)
 
 def $apply_cast(typedExpressionIR, eps) = typedExpressionIR
 def $apply_cast(typedExpressionIR, typeIR_h :: typeIR_t*)
@@ -757,7 +757,7 @@ def $apply_cast(typedExpressionIR, typeIR_h :: typeIR_t*)
 ;;; Unary
 
 dec $cast_unary(typedExpressionIR, typeIR) : typedExpressionIR?
-  hint(prose_in %0 "implicitly cast to" %1)
+  hint(prose_in %0 "implicitly cast to" %1) hint(prop) hint(itree)
 
 def $cast_unary(typedExpressionIR, typeIR_to) = typedExpressionIR_cast
   -- if _ '#' `( typeIR _ `) = typedExpressionIR
@@ -772,7 +772,7 @@ def $cast_unary(typedExpressionIR, typeIR_to) = eps
 
 dec $cast_binary(typedExpressionIR, typedExpressionIR)
   : (typedExpressionIR, typedExpressionIR)?
-  hint(prose_in %0 "and" %1 "implicitly cast to equal types")
+  hint(prose_in %0 "and" %1 "implicitly cast to equal types") hint(prop) hint(itree)
 
 def $cast_binary(typedExpressionIR_l, typedExpressionIR_r)
   = (typedExpressionIR_l_cast, typedExpressionIR_r)

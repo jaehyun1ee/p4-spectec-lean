@@ -321,7 +321,7 @@ relation ForUpdateStmt:
   typingContext |- forUpdateStatement : forUpdateStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out %2)
+  hint(prose_out %2) hint(prop) hint(itree)
 
 ;;;;;; lvalue `( argumentList )
 ;;;;;; lvalue `< typeArgumentList > `( argumentList )
@@ -359,7 +359,7 @@ relation ForUpdateStmtList:
   typingContext |- forUpdateStatementList : forUpdateStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 rule ForUpdateStmtList:
   TC |- forUpdateStatementList : forUpdateStatementIR*
@@ -374,7 +374,7 @@ relation ForInitStmt:
   typingContext |- forInitStatement : typingContext forInitStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3)
+  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
 
 ;;;;;; annotationList type name initializerOpt
 ;;;;;; forUpdateStatement
@@ -423,7 +423,7 @@ relation ForInitStmts:
   typingContext |- forInitStatement* : typingContext forInitStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3)
+  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
 
 rulegroup ForInitStmts {
 
@@ -444,7 +444,7 @@ relation ForInitStmtList:
   typingContext |- forInitStatementList : typingContext forInitStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3)
+  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
 
 rule ForInitStmtList:
   TC_0 |- forInitStatementList : TC_1 forInitStatementIR*
@@ -494,11 +494,11 @@ relation ForCollectionExpr:
   typingContext typeIR |- forCollectionExpression : forCollectionExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with iterator type" %1)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 dec $compat_range(typeIR, typeIR) : bool
   hint(prose_true %0 "and" %1 "can be used as range bounds")
-  hint(prose_false %0 "and" %1 "cannot be used as range bounds")
+  hint(prose_false %0 "and" %1 "cannot be used as range bounds") hint(prop) hint(itree)
 def $compat_range(INT, INT) = true
 def $compat_range(INT `< w_l `>, INT `< w_r `>) = $(w_l = w_r)
 def $compat_range(BIT `< w_l `>, BIT `< w_r `>) = $(w_l = w_r)
@@ -624,7 +624,7 @@ rule Stmt/continueStatement:
 
 dec $check_switchLabelIR_default(switchLabelIR*) : bool
   hint(prose_true "default label is only in the last position of" %0)
-  hint(prose_false "default label is not in the last position of" %0)
+  hint(prose_false "default label is not in the last position of" %0) hint(prop) hint(itree)
 
 def $check_switchLabelIR_default(eps) = true
 def $check_switchLabelIR_default(switchLabelIR_h :: switchLabelIR_t*)
@@ -642,7 +642,7 @@ relation SwitchLabel_table:
   typingContext typeId |- switchLabel : switchLabelIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "for table" %1@", under context" %0)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 ;;;;;;  DEFAULT
 ;;;;;; expressionNonBrace
@@ -675,7 +675,7 @@ relation SwitchCase_table:
   typingContext typeId |- switchCase : typingContext switchCaseIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "for table" %1 "under context" %0)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 ;;;;;; switchLabel `: blockStatement
 ;;;;;; switchLabel `: 
@@ -712,7 +712,7 @@ relation SwitchCases_table:
                         : typingContext switchCaseListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "for table" %1 "under context" %0)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rulegroup SwitchCases_table {
 
@@ -734,7 +734,7 @@ relation SwitchCaseList_table:
                         : typingContext switchCaseListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "for table" %1 "under context" %0)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rule SwitchCaseList_table:
   TC_0 typeId_table |- switchCaseList
@@ -750,7 +750,7 @@ relation Switch_table:
                  : typingContext switchCaseIR*
   hint(input %0 %1 %2)
   hint(prose_in "typing" SWITCH `( %1 `) `{ %2 `} "under context" %0)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rule Switch_table:
   TC_0 |- SWITCH `( typeId_table_enum `) `{ switchCaseList `}
@@ -771,7 +771,7 @@ relation SwitchLabel_general:
   typingContext typeIR |- switchLabel : switchLabelIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with switch key type" %1)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 ;;;;;;  DEFAULT
 ;;;;;; expressionNonBrace
@@ -802,7 +802,7 @@ relation SwitchCase_general:
                         : typingContext switchCaseIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with switch key type" %1)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 ;;;;;; switchLabel `: blockStatement
 ;;;;;; switchLabel `: 
@@ -839,7 +839,7 @@ relation SwitchCases_general:
                         : typingContext switchCaseListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with switch key type" %1)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rulegroup SwitchCases_general {
 
@@ -863,7 +863,7 @@ relation SwitchCaseList_general:
                         : typingContext switchCaseListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %0 "with switch key type" %1)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rule SwitchCaseList_general:
   TC_0 typeIR_switch |- switchCaseList
@@ -875,7 +875,7 @@ rule SwitchCaseList_general:
 
 tbl dec $compat_switch(typeIR) : bool
   hint(prose_true %0 "is a valid switch key type")
-  hint(prose_false %0 "is an invalid switch key type")
+  hint(prose_false %0 "is an invalid switch key type") hint(prop) hint(itree)
 tbl def $compat_switch =
   | ERROR => true
   | INT `< _ `> => true
@@ -889,7 +889,7 @@ relation Switch_general:
                  : typingContext switchCaseIR*
   hint(input %0 %1 %2)
   hint(prose_in "typing" SWITCH `( %1 `) `{ %2 `} "under context" %0)
-  hint(prose_out "context" %3 "and" %4)
+  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
 
 rule Switch_general:
   TC_0 |- SWITCH `( typedExpressionIR_switch `) `{ switchCaseList `}
@@ -989,7 +989,7 @@ relation BlockElementStmts:
                  : typingContext blockElementStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3)
+  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
 
 
 rulegroup BlockElementStmts {

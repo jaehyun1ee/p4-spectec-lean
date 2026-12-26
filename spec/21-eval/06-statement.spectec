@@ -264,7 +264,7 @@ relation ForUpdateStmt:
   hint(prose_in "runtime evaluation of" %2@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 ;;;;;; callableTargetIR `< typeArgumentListIR > `( argumentListIR )
 ;;;;;; typedLvalueIR assignop typedExpressionIR
@@ -295,7 +295,7 @@ relation ForUpdateStmts:
   hint(prose_in "runtime evaluation of" %2@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 rulegroup ForUpdateStmts {
 
@@ -327,7 +327,7 @@ relation ForInitStmt:
   hint(prose_in "runtime evaluation of" %2@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 ;;;;;; annotationList typeIR nameIR initializerOptIR
 
@@ -380,7 +380,7 @@ relation ForInitStmts:
   hint(prose_in "runtime evaluation of" %2@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 rulegroup ForInitStmts {
 
@@ -414,7 +414,7 @@ relation ForThreeClauseStmt:
   hint(prose_in "looping" %3 "with condition" %2 "and updates" %4@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %5@
-                 ", state" %6@", and" %7)
+                 ", state" %6@", and" %7) hint(itree)
 
 rulegroup ForThreeClauseStmt {
 
@@ -544,7 +544,7 @@ relation ForCollectionExpr:
   hint(prose_in "runtime evaluation of" %2@
                 ", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 ;;;;;; typedExpressionIR
 
@@ -586,7 +586,7 @@ rulegroup ForCollectionExpr/typedExpressionIR {
 ;;;;;; typedExpressionIR `.. typedExpressionIR
 
 dec $values_of_setValue(setTypeIR, setValue) : value*
-  hint(prose_in "the values in" %1 "of type" %0)
+  hint(prose_in "the values in" %1 "of type" %0) hint(itree)
 
 def $values_of_setValue(SET `< typeIR `>, SET `{ value_l '..' value_r `})
   = value_l :: $values_of_setValue(SET `< typeIR `>,
@@ -640,7 +640,7 @@ relation ForInStmt:
   hint(prose_in "looping over" %3 "with loop variable" %2
                 "and body" %4@", under evaluation context" %0 "and state" %1)
   hint(prose_out "context" %5@
-                 ", state" %6@", and" %7)
+                 ", state" %6@", and" %7) hint(itree)
 
 rulegroup ForInStmt {
 
@@ -755,7 +755,7 @@ relation Switch_table:
   hint(input %0 %1 %2 %3)
   hint(prose_in "runtime evaluation of" %3 "on the action run" %2@
                 ", under context" %0 "and state" %1)
-  hint(prose_out "context" %4@", state" %5@", and" %6)
+  hint(prose_out "context" %4@", state" %5@", and" %6) hint(itree)
 
 ;;;;; syntax switchLabelIR
 ;;;;;; DEFAULT
@@ -763,7 +763,7 @@ relation Switch_table:
 
 dec $match_switchLabelIR_table(id, switchLabelIR) : bool
   hint(prose_true %0 "matches" %1)
-  hint(prose_false %0 "does not match" %1)
+  hint(prose_false %0 "does not match" %1) hint(itree)
 def $match_switchLabelIR_table(id, DEFAULT) = true
 def $match_switchLabelIR_table(id, (_BARE id) '#' _) = true
 def $match_switchLabelIR_table(id, _) = false
@@ -777,10 +777,10 @@ relation SwitchCases_table:
   id |- switchCaseListIR : blockStatementIR?
   hint(input %0 %1)
   hint(prose_in "runtime evaluation of" %1 "for invocation of table" %0)
-  hint(prose_out "the matched block" %2)
+  hint(prose_out "the matched block" %2) hint(itree)
 
 dec $first_block_switchCaseIR(switchCaseIR*) : blockStatementIR?
-  hint(prose_in "the first block in" %0)
+  hint(prose_in "the first block in" %0) hint(itree)
 def $first_block_switchCaseIR(eps) = eps
 def $first_block_switchCaseIR((_ ':' blockStatementIR) :: _) = blockStatementIR
 def $first_block_switchCaseIR((_ ':') :: switchCaseIR_t*)
@@ -838,7 +838,7 @@ relation Switch_general:
   hint(input %0 %1 %2 %3)
   hint(prose_in "runtime evaluation of" %3 "on the switch value" %2@
                 ", under context" %0 "and state" %1)
-  hint(prose_out "context" %4@", state" %5@", and" %6)
+  hint(prose_out "context" %4@", state" %5@", and" %6) hint(itree)
 
 ;;;;; syntax switchLabelIR
 ;;;;;; DEFAULT
@@ -850,7 +850,7 @@ relation SwitchLabel_general:
   hint(input %0 %1 %2 %3)
   hint(prose_in "runtime evaluation of" %3@
                 ", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and" %6)
+  hint(prose_out "context" %4@", state" %5@", and" %6) hint(itree)
 
 rulegroup SwitchLabel_general {
 
@@ -869,7 +869,7 @@ rulegroup SwitchLabel_general {
 
 dec $match_switchLabelIR_general(value, value) : bool
   hint(prose_true %0 "matches" %1)
-  hint(prose_false %0 "does not match" %1)
+  hint(prose_false %0 "does not match" %1) hint(itree)
 def $match_switchLabelIR_general(value, DEFAULT) = true
 def $match_switchLabelIR_general(value_a, value_b) = $bin_eq(value_a, value_b)
   -- if value_b =/= DEFAULT
@@ -880,7 +880,7 @@ relation SwitchCases_general:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "runtime evaluation of" %4 "with switch key" %3@
                 ", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %5@", state" %6@", and" %7)
+  hint(prose_out "context" %5@", state" %6@", and" %7) hint(itree)
 
 rulegroup SwitchCases_general {
 

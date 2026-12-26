@@ -7,7 +7,7 @@ use IR
 ;;
 
 dec $unroll_typeIR(typeIR) : typeIR
-  hint(prose_in %0 "with typedefs unrolled")
+  hint(prose_in %0 "with typedefs unrolled") hint(prop) hint(itree)
 def $unroll_typeIR(TYPEDEF _ typeIR) = $unroll_typeIR(typeIR)
 def $unroll_typeIR(typeIR) = typeIR
   -- otherwise
@@ -17,7 +17,7 @@ def $unroll_typeIR(typeIR) = typeIR
 ;;
 
 dec $unroll_aliasTypeIR(typeIR) : typeIR
-  hint(prose_in %0 "with aliases unrolled")
+  hint(prose_in %0 "with aliases unrolled") hint(prop) hint(itree)
 def $unroll_aliasTypeIR(TYPE _ typeIR) = $unroll_aliasTypeIR(typeIR)
 def $unroll_aliasTypeIR(TYPEDEF _ typeIR) = $unroll_aliasTypeIR(typeIR)
 def $unroll_aliasTypeIR(typeIR) = typeIR
@@ -28,7 +28,7 @@ def $unroll_aliasTypeIR(typeIR) = typeIR
 ;;
 
 dec $width_of_integerTypeIR(integerTypeIR) : nat?
-  hint(prose_in "width of integer type" %0)
+  hint(prose_in "width of integer type" %0) hint(prop) hint(itree)
 def $width_of_integerTypeIR(INT) = eps
 def $width_of_integerTypeIR(INT `< n `>) = n
 def $width_of_integerTypeIR(BIT `< n `>) = n
@@ -42,7 +42,7 @@ def $width_of_integerTypeIR(VARBIT `< n `>) = n
 
 tbl dec $is_defaultable_typeIR(typeIR) : bool
   hint(prose_true %0 "can be default-initialized")
-  hint(prose_false %0 "cannot be default-initialized")
+  hint(prose_false %0 "cannot be default-initialized") hint(prop) hint(itree)
 tbl def $is_defaultable_typeIR =
   | BOOL => true
   | ERROR => true
@@ -64,7 +64,7 @@ tbl def $is_defaultable_typeIR =
 
 tbl dec $is_equalable_typeIR(typeIR) : bool
   hint(prose_true %0 "supports equality comparison")
-  hint(prose_false %0 "does not support equality comparison")
+  hint(prose_false %0 "does not support equality comparison") hint(prop) hint(itree)
 tbl def $is_equalable_typeIR =
   | VOID => false
   | _NAME typeId => false
@@ -86,7 +86,7 @@ tbl def $is_equalable_typeIR =
 
 tbl dec $is_assignable_typeIR(typeIR) : bool
   hint(prose_true %0 "supports assignment")
-  hint(prose_false %0 "does not support assignment")
+  hint(prose_false %0 "does not support assignment") hint(prop) hint(itree)
 tbl def $is_assignable_typeIR =
   | VOID => false
   | STRING => false
@@ -100,7 +100,7 @@ tbl def $is_assignable_typeIR =
 
 tbl dec $is_castable_typeIR(typeIR) : bool
   hint(prose_true %0 "can be the target type of an explicit cast")
-  hint(prose_false %0 "cannot be the target type of an explicit cast")
+  hint(prose_false %0 "cannot be the target type of an explicit cast") hint(prop) hint(itree)
 tbl def $is_castable_typeIR =
   | BOOL => true
   | INT => true
@@ -121,7 +121,7 @@ tbl def $is_castable_typeIR =
 
 tbl dec $is_serializable_typeIR(typeIR) : bool
   hint(prose_true %0 "has a defined size")
-  hint(prose_false %0 "has no defined size")
+  hint(prose_false %0 "has no defined size") hint(prop) hint(itree)
 tbl def $is_serializable_typeIR =
   | BOOL => true
   | INT `< _ `> => true

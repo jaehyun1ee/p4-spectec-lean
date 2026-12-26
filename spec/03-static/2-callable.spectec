@@ -45,7 +45,7 @@ syntax builtinMethodTypeIR =
   | builtinSizeMethodTypeIR
 
 ;; the parameter list and return type of each builtin method
-dec $signature_of_builtinMethodTypeIR(builtinMethodTypeIR) : (parameterIR*, typeIR)
+dec $signature_of_builtinMethodTypeIR(builtinMethodTypeIR) : (parameterIR*, typeIR) hint(prop) hint(itree)
 def $signature_of_builtinMethodTypeIR(BUILTIN_IS_VALID) = (eps, BOOL)
 def $signature_of_builtinMethodTypeIR(BUILTIN_SET_VALID) = (eps, VOID)
 def $signature_of_builtinMethodTypeIR(BUILTIN_SET_INVALID) = (eps, VOID)

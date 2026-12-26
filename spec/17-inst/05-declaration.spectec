@@ -39,7 +39,7 @@ rule Decl/constantDeclarationIR:
 ;; Merge value environments
 
 dec $merge_frames(frame, frame) : frame
-  hint(prose_in "the merged frame of" %0 "and" %1)
+  hint(prose_in "the merged frame of" %0 "and" %1) hint(itree)
 
 def $merge_frames(frame, `{ (id ':' value)* `})
   = $adds_map<id, value>(frame, id*, value*)
@@ -49,7 +49,7 @@ def $merge_frames(frame, `{ (id ':' value)* `})
 dec $merge_externMethodDefEnvs(externMethodDefEnv, callableDefEnv)
   : externMethodDefEnv
   hint(prose_in "the merged extern method definition environment of"
-                %0 "and" %1)
+                %0 "and" %1) hint(itree)
 
 def $merge_externMethodDefEnvs(externMethodDefEnv, `{ eps `})
   = externMethodDefEnv
@@ -73,7 +73,7 @@ relation ObjectDecl:
   instContext store |- objectDeclarationIR : instContext store
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2 "under instantiation context" %0 "and store" %1)
-  hint(prose_out "the updated instantiation context" %3 "and store" %4)
+  hint(prose_out "the updated instantiation context" %3 "and store" %4) hint(itree)
 
 rulegroup ObjectDecl {
 
@@ -95,7 +95,7 @@ relation ObjectDecls:
   instContext store |- objectDeclarationListIR : instContext store
   hint(input %0 %1 %2)
   hint(prose_in "loading" %2 "under instantiation context" %0 "and store" %1)
-  hint(prose_out "the updated instantiation context" %3 "and store" %4)
+  hint(prose_out "the updated instantiation context" %3 "and store" %4) hint(itree)
 
 rulegroup ObjectDecls {
 
@@ -217,7 +217,7 @@ rule Decl/functionDeclarationIR:
 ;;; syntax actionDeclarationIR =
 ;;;   annotationList ACTION nameIR `( parameterListIR ) blockStatementIR
 
-dec $controlPlaneName_of_action(objectId, annotationList, nameIR) : nameIR
+dec $controlPlaneName_of_action(objectId, annotationList, nameIR) : nameIR hint(itree)
 
 def $controlPlaneName_of_action(objectId, annotationList, nameIR)
   = $join_text($qualify_objectId(objectId, nameIR_local), ".")
@@ -283,7 +283,7 @@ rule Decl/externFunctionDeclarationIR:
 dec $callableId_of_externMethodPrototypeIR(
     externMethodPrototypeIR)
   : callableId
-  hint(prose_in "the callable id of " %0)
+  hint(prose_in "the callable id of " %0) hint(itree)
 
 def $callableId_of_externMethodPrototypeIR(
     _ (_ nameIR `< _ ',' _ `> `( parameterListIR `)) ';')
@@ -295,7 +295,7 @@ def $callableId_of_externMethodPrototypeIR(
 dec $callableId_of_externConstructorPrototypeIR(
     externConstructorPrototypeIR)
   : callableId
-  hint(prose_in "the constructor id of " %0)
+  hint(prose_in "the constructor id of " %0) hint(itree)
 
 def $callableId_of_externConstructorPrototypeIR(
     _ nameIR `< ',' _ `> `( parameterIR* `) ';')
@@ -307,7 +307,7 @@ dec $constructor_of_externConstructorPrototypeIR(
     externConstructorPrototypeIR)
   : constructorDef
   hint(prose_in "the constructor definition of " %2
-                "with type parameters " %0 " and methods " %1)
+                "with type parameters " %0 " and methods " %1) hint(itree)
 
 def $constructor_of_externConstructorPrototypeIR(
     typeParameterListIR_expl,

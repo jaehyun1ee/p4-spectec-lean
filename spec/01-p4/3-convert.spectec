@@ -10,7 +10,7 @@ use Stdlib
 ;;
 
 dec $expressionNonBrace_as_expression(expressionNonBrace) : expression
-  hint(prose_in "the expression corresponding to" %0)
+  hint(prose_in "the expression corresponding to" %0) hint(prop) hint(itree)
 def $expressionNonBrace_as_expression(literalExpression) = literalExpression
 def $expressionNonBrace_as_expression(referenceExpression) = referenceExpression
 def $expressionNonBrace_as_expression(unaryExpression) = unaryExpression
@@ -63,7 +63,7 @@ def $expressionNonBrace_as_expression(parenthesizedExpression)
   = parenthesizedExpression
 
 dec $expression_as_expressionNonBrace(expression) : expressionNonBrace
-  hint(prose_in "the non-brace expression corresponding to" %0)
+  hint(prose_in "the non-brace expression corresponding to" %0) hint(prop) hint(itree)
 def $expression_as_expressionNonBrace(literalExpression) = literalExpression
 def $expression_as_expressionNonBrace(referenceExpression) = referenceExpression
 def $expression_as_expressionNonBrace(unaryExpression) = unaryExpression
@@ -108,7 +108,7 @@ def $expression_as_expressionNonBrace(parenthesizedExpression) = parenthesizedEx
 ;;
 
 dec $lvalue_as_expression(lvalue) : expression
-  hint(prose_in "the expression corresponding to" %0)
+  hint(prose_in "the expression corresponding to" %0) hint(prop) hint(itree)
 def $lvalue_as_expression(referenceExpression) = referenceExpression
 def $lvalue_as_expression(lvalue_base '.' member)
   = expression_base '.' member
@@ -126,7 +126,7 @@ def $lvalue_as_expression(`( lvalue `)) = `( expression `)
   -- if expression = $lvalue_as_expression(lvalue)
 
 dec $expression_as_lvalue(expression) : lvalue?
-  hint(prose_in "the l-value corresponding to" %0)
+  hint(prose_in "the l-value corresponding to" %0) hint(prop) hint(itree)
 def $expression_as_lvalue(referenceExpression) = referenceExpression
 def $expression_as_lvalue(expression '.' member) = lvalue '.' member
   -- if lvalue = $expression_as_lvalue(expression)
@@ -151,7 +151,7 @@ def $expression_as_lvalue(`( expression `)) = `( lvalue `)
 ;;
 
 dec $assignop_as_binop(assignop) : binop?
-  hint(prose_in "the binary operator corresponding to" %0)
+  hint(prose_in "the binary operator corresponding to" %0) hint(prop) hint(itree)
 def $assignop_as_binop('+=') = '+'
 def $assignop_as_binop('-=') = '-'
 def $assignop_as_binop('|+|=') = '|+|'

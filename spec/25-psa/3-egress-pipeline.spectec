@@ -15,7 +15,7 @@ use Arch
 
 relation Egress_init_packet_in:
   evalContext arch |- objectState : evalContext arch
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Egress_init_packet_in:
   EC_0 ARCH_0 |- objectState_packet_in : EC_1 ARCH_2
@@ -33,7 +33,7 @@ rule Egress_init_packet_in:
 
 relation Egress_init_packet_out:
   evalContext arch |- objectState : evalContext arch
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Egress_init_packet_out:
   EC_0 ARCH_0 |- objectState_packet_out : EC_1 ARCH_2
@@ -55,7 +55,7 @@ rule Egress_init_packet_out:
 
 relation Egress_init_parser_input_metadata:
   evalContext arch |- int text : evalContext
-  hint(input %0 %1 %2 %3)
+  hint(input %0 %1 %2 %3) hint(itree)
 
 rule Egress_init_parser_input_metadata:
   EC_0 ARCH |- i_port t_path : EC_2
@@ -74,7 +74,7 @@ rule Egress_init_parser_input_metadata:
 
 relation Egress_init_input_metadata:
   evalContext arch |- int text int int : evalContext
-  hint(input %0 %1 %2 %3 %4 %5)
+  hint(input %0 %1 %2 %3 %4 %5) hint(itree)
 
 rule Egress_init_input_metadata:
   EC_0 ARCH |- i_port t_path i_cos i_inst : EC_5
@@ -112,7 +112,7 @@ rule Egress_init_input_metadata:
 
 relation Egress_init_output_metadata:
   evalContext arch |- evalContext
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rule Egress_init_output_metadata:
   EC_0 ARCH |- EC_2
@@ -131,7 +131,7 @@ rule Egress_init_output_metadata:
 
 relation Egress_init_deparser_input_metadata:
   evalContext arch |- int : evalContext
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Egress_init_deparser_input_metadata:
   EC_0 ARCH |- i_port : EC_1
@@ -144,7 +144,7 @@ rule Egress_init_deparser_input_metadata:
 
 relation Egress_init_metadata:
   evalContext arch |- int text int int : evalContext
-  hint(input %0 %1 %2 %3 %4 %5)
+  hint(input %0 %1 %2 %3 %4 %5) hint(itree)
 
 rule Egress_init_metadata:
   EC_0 ARCH |- i_port t_path i_cos i_inst : EC_4
@@ -159,7 +159,7 @@ rule Egress_init_metadata:
 
 relation Egress_init_globals:
   evalContext arch |- int : evalContext
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Egress_init_globals:
   EC_0 ARCH |- i_port : EC_8
@@ -220,7 +220,7 @@ rule Egress_init_globals:
 ;; Setup helpers
 ;;
 
-dec $setup_egress_packet_in_argument(evalContext) : argumentIR
+dec $setup_egress_packet_in_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_packet_in_argument(EC) = argumentIR_packet_in
   -- if typeDefIR_packet_in
       = $find_typeDef(GLOBAL, EC, _BARE "packet_in")
@@ -229,7 +229,7 @@ def $setup_egress_packet_in_argument(EC) = argumentIR_packet_in
   -- if argumentIR_packet_in
       = ('.' "$egress_packet_in") '#' `( typeIR_packet_in CTK `)
 
-dec $setup_egress_packet_out_argument(evalContext) : argumentIR
+dec $setup_egress_packet_out_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_packet_out_argument(EC) = argumentIR_packet_out
   -- if typeDefIR_packet_out
       = $find_typeDef(GLOBAL, EC, _BARE "packet_out")
@@ -238,7 +238,7 @@ def $setup_egress_packet_out_argument(EC) = argumentIR_packet_out
   -- if argumentIR_packet_out
       = ('.' "$egress_packet_out") '#' `( typeIR_packet_out CTK `)
 
-dec $setup_egress_hdr_argument(arch) : argumentIR
+dec $setup_egress_hdr_argument(arch) : argumentIR hint(itree)
 def $setup_egress_hdr_argument(ARCH) = argumentIR_hdr
   -- if PACKAGE `< theta `> `{ _ `}
       = $find_object(ARCH, [ "main" ])
@@ -246,7 +246,7 @@ def $setup_egress_hdr_argument(ARCH) = argumentIR_hdr
   -- if argumentIR_hdr
       = ('.' "$egress_hdr") '#' `( typeIR_hdr DYN `)
 
-dec $setup_egress_user_meta_argument(arch) : argumentIR
+dec $setup_egress_user_meta_argument(arch) : argumentIR hint(itree)
 def $setup_egress_user_meta_argument(ARCH) = argumentIR_user_meta
   -- if PACKAGE `< theta `> `{ _ `}
       = $find_object(ARCH, [ "main" ])
@@ -254,7 +254,7 @@ def $setup_egress_user_meta_argument(ARCH) = argumentIR_user_meta
   -- if argumentIR_user_meta
       = ('.' "$egress_user_meta") '#' `( typeIR_user_meta DYN `)
 
-dec $setup_egress_parser_input_metadata_argument(evalContext) : argumentIR
+dec $setup_egress_parser_input_metadata_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_parser_input_metadata_argument(EC)
   = argumentIR_parser_input_metadata
   -- if typeDefIR_parser_input_metadata
@@ -264,7 +264,7 @@ def $setup_egress_parser_input_metadata_argument(EC)
   -- if argumentIR_parser_input_metadata
       = ('.' "$egress_parser_input_metadata") '#' `( typeIR_parser_input_metadata DYN `)
 
-dec $setup_egress_input_metadata_argument(evalContext) : argumentIR
+dec $setup_egress_input_metadata_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_input_metadata_argument(EC)
   = argumentIR_input_metadata
   -- if typeDefIR_input_metadata
@@ -274,7 +274,7 @@ def $setup_egress_input_metadata_argument(EC)
   -- if argumentIR_input_metadata
       = ('.' "$egress_input_metadata") '#' `( typeIR_input_metadata DYN `)
 
-dec $setup_egress_output_metadata_argument(evalContext) : argumentIR
+dec $setup_egress_output_metadata_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_output_metadata_argument(EC)
   = argumentIR_output_metadata
   -- if typeDefIR_output_metadata
@@ -284,7 +284,7 @@ def $setup_egress_output_metadata_argument(EC)
   -- if argumentIR_output_metadata
       = ('.' "$egress_output_metadata") '#' `( typeIR_output_metadata DYN `)
 
-dec $setup_egress_deparser_input_metadata_argument(evalContext) : argumentIR
+dec $setup_egress_deparser_input_metadata_argument(evalContext) : argumentIR hint(itree)
 def $setup_egress_deparser_input_metadata_argument(EC)
   = argumentIR_deparser_input_metadata
   -- if typeDefIR_deparser_input_metadata
@@ -297,7 +297,7 @@ def $setup_egress_deparser_input_metadata_argument(EC)
 dec $setup_egress_pipeline_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_egress_pipeline_callee(
     EC, ARCH, typedExpressionIR_main
   )
@@ -326,7 +326,7 @@ def $setup_egress_pipeline_callee(
 dec $setup_egress_parser_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_egress_parser_callee(
     EC, ARCH, typedExpressionIR_egress_pipeline
   )
@@ -355,7 +355,7 @@ def $setup_egress_parser_callee(
 dec $setup_egress_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_egress_callee(
     EC, ARCH, typedExpressionIR_egress_pipeline
   )
@@ -378,7 +378,7 @@ def $setup_egress_callee(
 dec $setup_egress_deparser_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_egress_deparser_callee(
     EC, ARCH, typedExpressionIR_egress_pipeline
   )
@@ -408,7 +408,7 @@ def $setup_egress_deparser_callee(
 
 relation Egress_parser:
   evalContext arch |- evalContext arch transitionResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Egress_parser {
 
@@ -494,7 +494,7 @@ rulegroup Egress_parser {
 
 relation Egress:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Egress {
 
@@ -563,7 +563,7 @@ rulegroup Egress {
 
 relation Egress_deparser:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Egress_deparser {
 

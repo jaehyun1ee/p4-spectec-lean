@@ -20,7 +20,7 @@ relation Init:
   hint(input %0)
   hint(prose_in "initializing the evaluation context and state for"
                 %0 "in the V1Model architecture")
-  hint(prose_out "the resulting evaluation context" %1@" and state" %2)
+  hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(itree)
 
 rule Init:
   |- p4program : EC ARCH
@@ -35,7 +35,7 @@ rule Init:
 
 relation Init_packet_in:
   evalContext arch |- objectState : evalContext arch
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Init_packet_in:
   EC_0 ARCH_0 |- objectState_packet_in : EC_1 ARCH_2
@@ -54,7 +54,7 @@ rule Init_packet_in:
 
 relation Init_packet_out:
   evalContext arch |- objectState : evalContext arch
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Init_packet_out:
   EC_0 ARCH_0 |- objectState_packet_out : EC_1 ARCH_2
@@ -73,7 +73,7 @@ rule Init_packet_out:
 
 relation Init_globals:
   evalContext arch |- int : evalContext
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Init_globals:
   EC_0 ARCH |- i_port : EC_4
@@ -100,7 +100,7 @@ rule Init_globals:
 ;; Setup helpers
 ;;
 
-dec $setup_packet_in_argument(evalContext) : argumentIR
+dec $setup_packet_in_argument(evalContext) : argumentIR hint(itree)
 def $setup_packet_in_argument(EC) = argumentIR_packet_in
   -- if typeDefIR_packet_in
       = $find_typeDef(GLOBAL, EC, _BARE "packet_in")
@@ -109,7 +109,7 @@ def $setup_packet_in_argument(EC) = argumentIR_packet_in
   -- if argumentIR_packet_in
       = ('.' "$packet_in") '#' `( typeIR_packet_in CTK `)
 
-dec $setup_packet_out_argument(evalContext) : argumentIR
+dec $setup_packet_out_argument(evalContext) : argumentIR hint(itree)
 def $setup_packet_out_argument(EC) = argumentIR_packet_out
   -- if typeDefIR_packet_out
       = $find_typeDef(GLOBAL, EC, _BARE "packet_out")
@@ -118,7 +118,7 @@ def $setup_packet_out_argument(EC) = argumentIR_packet_out
   -- if argumentIR_packet_out
       = ('.' "$packet_out") '#' `( typeIR_packet_out CTK `)
 
-dec $setup_hdr_argument(arch) : argumentIR
+dec $setup_hdr_argument(arch) : argumentIR hint(itree)
 def $setup_hdr_argument(ARCH) = argumentIR_hdr
   -- if PACKAGE `< theta `> `{ _ `}
       = $find_object(ARCH, [ "main" ])
@@ -126,7 +126,7 @@ def $setup_hdr_argument(ARCH) = argumentIR_hdr
   -- if argumentIR_hdr
       = ('.' "$hdr") '#' `( typeIR_hdr DYN `)
 
-dec $setup_meta_argument(arch) : argumentIR
+dec $setup_meta_argument(arch) : argumentIR hint(itree)
 def $setup_meta_argument(ARCH) = argumentIR_meta
   -- if PACKAGE `< theta `> `{ _ `}
       = $find_object(ARCH, [ "main" ])
@@ -134,7 +134,7 @@ def $setup_meta_argument(ARCH) = argumentIR_meta
   -- if argumentIR_meta
       = ('.' "$meta") '#' `( typeIR_meta DYN `)
 
-dec $setup_standard_metadata_argument(evalContext) : argumentIR
+dec $setup_standard_metadata_argument(evalContext) : argumentIR hint(itree)
 def $setup_standard_metadata_argument(EC) = argumentIR_standard_metadata
   -- if typeDefIR_standard_metadata
       = $find_typeDef(GLOBAL, EC, _BARE "standard_metadata_t")
@@ -143,7 +143,7 @@ def $setup_standard_metadata_argument(EC) = argumentIR_standard_metadata
   -- if argumentIR_standard_metadata
       = ('.' "$standard_metadata") '#' `( typeIR_std_meta DYN `)
 
-dec $setup_main_callee(evalContext, arch) : typedExpressionIR
+dec $setup_main_callee(evalContext, arch) : typedExpressionIR hint(itree)
 def $setup_main_callee(EC, ARCH) = typedExpressionIR_main
   ---- ;; get package type definition
   -- if typeDefIR_package
@@ -161,7 +161,7 @@ def $setup_main_callee(EC, ARCH) = typedExpressionIR_main
 
 dec $setup_parser_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_parser_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_parser
@@ -180,7 +180,7 @@ def $setup_parser_callee(
 
 dec $setup_verify_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_verify_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_verify
@@ -200,7 +200,7 @@ def $setup_verify_callee(
 
 dec $setup_ingress_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_ingress_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_ingress
@@ -220,7 +220,7 @@ def $setup_ingress_callee(
 
 dec $setup_egress_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_egress_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_egress
@@ -240,7 +240,7 @@ def $setup_egress_callee(
 
 dec $setup_check_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_check_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_check
@@ -260,7 +260,7 @@ def $setup_check_callee(
 
 dec $setup_deparse_callee(
     evalContext, arch, typedExpressionIR)
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_deparse_callee(
     EC, ARCH, typedExpressionIR_main)
   = typedExpressionIR_deparse
@@ -283,7 +283,7 @@ def $setup_deparse_callee(
 
 relation Parser:
   evalContext arch |- evalContext arch transitionResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Parser {
 
@@ -343,7 +343,7 @@ rulegroup Parser {
 
 relation Verify:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Verify {
 
@@ -391,7 +391,7 @@ rulegroup Verify {
 
 relation Ingress:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Ingress {
 
@@ -444,7 +444,7 @@ rulegroup Ingress {
 
 relation Egress:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Egress {
 
@@ -498,7 +498,7 @@ rulegroup Egress {
 
 relation Check:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Check {
 
@@ -546,7 +546,7 @@ rulegroup Check {
 
 relation Deparse:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Deparse {
 
@@ -592,8 +592,8 @@ rulegroup Deparse {
 ;; V1Model specific annotations
 ;;
 
-dec $field_list_annotation_index(annotationList) : integerLiteral?
-dec $field_list_annotation_index'(annotation) : integerLiteral?
+dec $field_list_annotation_index(annotationList) : integerLiteral? hint(itree)
+dec $field_list_annotation_index'(annotation) : integerLiteral? hint(itree)
 
 def $field_list_annotation_index(annotationList) = integerLiteral_fixbit
   -- if annotation* = $flatten_annotationList(annotationList)
@@ -610,8 +610,8 @@ def $field_list_annotation_index'('@' name `( annotationBody `)) = integerLitera
 def $field_list_annotation_index'(annotation) = eps
   -- otherwise
 
-dec $fields_with_field_list_index(fieldTypeIR*, integerLiteral) : fieldTypeIR*
-dec $field_has_field_list_index(fieldTypeIR, integerLiteral) : bool
+dec $fields_with_field_list_index(fieldTypeIR*, integerLiteral) : fieldTypeIR* hint(itree)
+dec $field_has_field_list_index(fieldTypeIR, integerLiteral) : bool hint(itree)
 
 def $fields_with_field_list_index(fieldTypeIR_h :: fieldTypeIR_t*, integerLiteral) = fieldTypeIR*
   -- if $field_has_field_list_index(fieldTypeIR_h, integerLiteral)
@@ -631,7 +631,7 @@ def $field_has_field_list_index(_, _) = false
 ;; Metadata setup after field-preserving extern calls
 ;;
 
-dec $meta_fields_of_index(arch, integerLiteral) : nameIR*
+dec $meta_fields_of_index(arch, integerLiteral) : nameIR* hint(itree)
 def $meta_fields_of_index(ARCH, integerLiteral_index) = nameIR_field*
   -- if PACKAGE `< theta `> `{ _ `} = $find_object(ARCH, [ "main" ])
   -- if typeIR_meta = $find_map<typeId, typeIR>(theta, "M")
@@ -641,7 +641,7 @@ def $meta_fields_of_index(ARCH, integerLiteral_index) = nameIR_field*
 
 relation Copy_meta_fields:
   evalContext evalContext arch |- nameIR* : evalContext
-  hint(input %0 %1 %2 %3)
+  hint(input %0 %1 %2 %3) hint(itree)
 
 rulegroup Copy_meta_fields {
 
@@ -662,7 +662,7 @@ rulegroup Copy_meta_fields {
 
 relation Setup_preserved_meta_fields:
   evalContext arch |- integerLiteral : evalContext
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Setup_preserved_meta_fields:
   EC_0 ARCH |- integerLiteral_index : EC_2

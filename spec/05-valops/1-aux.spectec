@@ -35,7 +35,7 @@ builtin dec $int_to_bits_signed(nat, int) : bits
 ;;
 
 dec $int_of_integerValue(integerValue) : int
-  hint(prose_in "the integer representation of " %0)
+  hint(prose_in "the integer representation of " %0) hint(prop) hint(itree)
 
 def $int_of_integerValue(D i) = i
 def $int_of_integerValue(w S i) = $bitstr_to_int(w, i)
@@ -43,7 +43,7 @@ def $int_of_integerValue(w W i) = i
 def $int_of_integerValue(_ '.' _ V i) = i
 
 dec $nat_of_integerValue(integerValue) : nat?
-  hint(prose_in "the natural number representation of " %0)
+  hint(prose_in "the natural number representation of " %0) hint(prop) hint(itree)
 
 def $nat_of_integerValue(integerValue) = n
   -- if n = $int_of_integerValue(integerValue)
@@ -54,7 +54,7 @@ def $nat_of_integerValue(integerValue) = eps
 ;; Update a field value
 ;;
 
-dec $update_fieldValue(fieldValue*, nameIR, value) : fieldValue*
+dec $update_fieldValue(fieldValue*, nameIR, value) : fieldValue* hint(itree)
 
 def $update_fieldValue(eps, nameIR, value) = eps
 
@@ -75,7 +75,7 @@ def $update_fieldValue(
 ;;;; Update a header union
 ;;
 
-dec $update_headerUnion(fieldValue*, nameIR) : fieldValue*
+dec $update_headerUnion(fieldValue*, nameIR) : fieldValue* hint(itree)
 
 def $update_headerUnion(eps, nameIR) = eps
 def $update_headerUnion(
@@ -99,7 +99,7 @@ def $update_headerUnion(
 ;;;; Check if a header is valid
 ;;
 
-dec $isValid_header(value) : bool
+dec $isValid_header(value) : bool hint(itree)
 def $isValid_header(headerValue) = b_valid
   -- if HEADER _ `{ b_valid ';' _ `} = headerValue
 
@@ -107,9 +107,9 @@ def $isValid_header(headerValue) = b_valid
 ;;;; Invalidate
 ;;
 
-dec $invalidate_value(value) : value
-dec $invalidate_header(headerValue) : headerValue
-dec $invalidate_headerUnion(headerUnionValue) : headerUnionValue
+dec $invalidate_value(value) : value hint(itree)
+dec $invalidate_header(headerValue) : headerValue hint(itree)
+dec $invalidate_headerUnion(headerUnionValue) : headerUnionValue hint(itree)
 
 def $invalidate_header(HEADER typeId `{ _ ';' fieldValue* `})
   = HEADER typeId `{ false ';' fieldValue* `}
@@ -126,11 +126,11 @@ def $invalidate_value(headerUnionValue)
 ;; Write bits to a value
 ;;
 
-dec $write_value_from_bits(value, nat, bool*) : value
-dec $write_value_from_bits'(value, nat, bool*) : (value, bool*)
-dec $write_values_from_bits'(value*, nat, bool*) : (value*, bool*)
-dec $write_value_fields_from_bits'(fieldValue*, nat, bool*) : (fieldValue*, bool*)
-dec $write_value_field_from_bits'(fieldValue, nat, bool*) : (fieldValue, bool*)
+dec $write_value_from_bits(value, nat, bool*) : value hint(prop) hint(itree)
+dec $write_value_from_bits'(value, nat, bool*) : (value, bool*) hint(prop) hint(itree)
+dec $write_values_from_bits'(value*, nat, bool*) : (value*, bool*) hint(prop) hint(itree)
+dec $write_value_fields_from_bits'(fieldValue*, nat, bool*) : (fieldValue*, bool*) hint(prop) hint(itree)
+dec $write_value_field_from_bits'(fieldValue, nat, bool*) : (fieldValue, bool*) hint(prop) hint(itree)
 
 def $write_value_from_bits(value, n_var, b*) = value_updated
   -- if (value_updated, eps)
@@ -209,7 +209,7 @@ def $write_value_from_bits'(
 ;; Write bits from a value
 ;;
 
-dec $write_bits_from_value(value) : bool*
+dec $write_bits_from_value(value) : bool* hint(prop) hint(itree)
 
 def $write_bits_from_value(_B b) = [ b ]
 def $write_bits_from_value(w S i)

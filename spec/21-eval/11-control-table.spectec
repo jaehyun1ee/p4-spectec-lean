@@ -23,7 +23,7 @@ relation TableKey:
                     : evalContext arch tableKeyResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2 "under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4@", and result" %5)
+  hint(prose_out "context" %3@", state" %4@", and result" %5) hint(itree)
 
 rulegroup TableKey {
 
@@ -53,7 +53,7 @@ relation TableKeys:
                     : evalContext arch tableKeysResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2 "under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4@", and result" %5)
+  hint(prose_out "context" %3@", state" %4@", and result" %5) hint(itree)
 
 rulegroup TableKeys {
 
@@ -94,7 +94,7 @@ rulegroup TableKeys {
 ;;
 
 dec $get_tableEntryPriority(tableEntryPriorityIR?) : nat?
-  hint(prose_in "the priority of" %0)
+  hint(prose_in "the priority of" %0) hint(itree)
 def $get_tableEntryPriority(eps) = eps
 def $get_tableEntryPriority(PRIORITY '=' integerLiteral ':' ) = n
   -- if n = $nat_of_integerValue(integerLiteral)
@@ -110,7 +110,7 @@ relation TableMatch:
                     : evalContext arch tableMatchResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating table match for keys" %2 "against" %3@", under context" %0 "and state" %1)
-  hint(prose_out "context" %4@", state" %5@", and result" %6)
+  hint(prose_out "context" %4@", state" %5@", and result" %6) hint(itree)
 
 rulegroup TableMatch {
 
@@ -174,7 +174,7 @@ relation TableMatches:
                     : evalContext arch tableMatchesResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating table matches for keys" %2 "against" %3@", under context" %0 "and state" %1)
-  hint(prose_out "context" %4@", state" %5@", and result" %6)
+  hint(prose_out "context" %4@", state" %5@", and result" %6) hint(itree)
 
 rulegroup TableMatches {
 
@@ -219,8 +219,8 @@ rulegroup TableMatches {
 
 dec $largest_priority_wins(tableObjectProperty) : bool
   hint(prose_true %0 "has largest_priority_wins property")
-  hint(prose_false %0 "does not have largest_priority_wins property")
-dec $is_largest_priority_wins(tableCustomPropertyIR) : bool
+  hint(prose_false %0 "does not have largest_priority_wins property") hint(itree)
+dec $is_largest_priority_wins(tableCustomPropertyIR) : bool hint(itree)
 
 def $is_largest_priority_wins(
     _ _ CUSTOM_CONST "largest_priority_wins" _ ';')
@@ -243,7 +243,7 @@ def $largest_priority_wins(TBL) = true
 
 dec $select_action(tableObjectProperty, tableMatch*)
   : tableActionReferenceIR
-  hint(prose_in "tie-breaking among matches" %1 "for table object" %0)
+  hint(prose_in "tie-breaking among matches" %1 "for table object" %0) hint(itree)
 
 def $select_action(TBL, eps) = tableActionReferenceIR
   -- if _ _ DEFAULT_ACTION '=' tableActionReferenceIR ';'

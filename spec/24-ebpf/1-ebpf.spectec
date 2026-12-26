@@ -19,7 +19,7 @@ relation Init:
   hint(input %0)
   hint(prose_in "initializing the evaluation context and state for"
                 %0 "in the eBPF architecture")
-  hint(prose_out "the resulting evaluation context" %1@" and state" %2)
+  hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(itree)
 
 rule Init:
   |- p4program : EC ARCH
@@ -35,7 +35,7 @@ rule Init:
 
 relation Init_packet_in:
   evalContext arch |- objectState : evalContext arch
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule Init_packet_in:
   EC_0 ARCH_0 |- objectState_packet_in : EC_1 ARCH_2
@@ -54,7 +54,7 @@ rule Init_packet_in:
 
 relation Init_globals:
   evalContext arch |- evalContext
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rule Init_globals:
   EC_0 ARCH |- EC_2
@@ -70,7 +70,7 @@ rule Init_globals:
 ;; Setup helpers
 ;;
 
-dec $setup_packet_in_argument(evalContext) : argumentIR
+dec $setup_packet_in_argument(evalContext) : argumentIR hint(itree)
 def $setup_packet_in_argument(EC) = argumentIR_packet_in
   -- if typeDefIR_packet_in
       = $find_typeDef(GLOBAL, EC, _BARE "packet_in")
@@ -79,7 +79,7 @@ def $setup_packet_in_argument(EC) = argumentIR_packet_in
   -- if argumentIR_packet_in
       = ('.' "$packet_in") '#' `( typeIR_packet_in CTK `)
 
-dec $setup_headers_argument(arch) : argumentIR
+dec $setup_headers_argument(arch) : argumentIR hint(itree)
 def $setup_headers_argument(ARCH) = argumentIR_headers
   -- if PACKAGE `< theta `> `{ _ `}
       = $find_object(ARCH, [ "main" ])
@@ -87,7 +87,7 @@ def $setup_headers_argument(ARCH) = argumentIR_headers
   -- if argumentIR_headers
       = ('.' "$headers") '#' `( typeIR_headers DYN `)
 
-dec $setup_main_callee(evalContext, arch) : typedExpressionIR
+dec $setup_main_callee(evalContext, arch) : typedExpressionIR hint(itree)
 def $setup_main_callee(EC, ARCH) = typedExpressionIR_main
   ---- ;; get package type definition
   -- if typeDefIR_package
@@ -105,7 +105,7 @@ def $setup_main_callee(EC, ARCH) = typedExpressionIR_main
 dec $setup_parse_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_parse_callee(
     EC, ARCH, typedExpressionIR_main
   )
@@ -125,7 +125,7 @@ def $setup_parse_callee(
 dec $setup_filter_callee(
     evalContext, arch, typedExpressionIR
   )
-  : typedExpressionIR
+  : typedExpressionIR hint(itree)
 def $setup_filter_callee(
     EC, ARCH, typedExpressionIR_main
   )
@@ -149,7 +149,7 @@ def $setup_filter_callee(
 
 relation Parse:
   evalContext arch |- evalContext arch transitionResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Parse {
 
@@ -197,7 +197,7 @@ rulegroup Parse {
 
 relation Filter:
   evalContext arch |- evalContext arch callResult
-  hint(input %0 %1)
+  hint(input %0 %1) hint(itree)
 
 rulegroup Filter {
 

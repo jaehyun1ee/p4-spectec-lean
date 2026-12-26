@@ -26,14 +26,14 @@ relation Expr:
   hint(input %0 %1 %2)
   hint(testgen_ignore)
   hint(prose_in "local compile-time evaluation of" %2@", under context" %1 "at" %0)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 relation Argument:
   cursor typingContext |- argumentIR ~> value
   hint(input %0 %1 %2)
   hint(testgen_ignore)
   hint(prose_in "local compile-time evaluation of" %2@", under context" %1 "at" %0)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(prop) hint(itree)
 
 ;;
 ;; Static evaluation of expression

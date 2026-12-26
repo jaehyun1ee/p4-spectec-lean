@@ -10,38 +10,38 @@ use Static
 
 syntax theta = map<typeId, typeIR>
 
-dec $empty_theta : theta
+dec $empty_theta : theta hint(itree)
 def $empty_theta = $empty_map<typeId, typeIR>
 
 dec $capture_avoiding_(theta, typeParameterIR*, bound)
-  : (theta, typeParameterIR*)
+  : (theta, typeParameterIR*) hint(prop) hint(itree)
 dec $capture_avoiding(theta, typeId*, typeId*, bound)
-  : (theta, typeId*, typeId*)
+  : (theta, typeId*, typeId*) hint(prop) hint(itree)
 
 dec $subst_typeIR(theta, typeIR) : typeIR
-  hint(prose_in %1 "substituted by" %0)
+  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
 dec $subst_typeIR'(theta, typeIR) : typeIR
-  hint(prose_in %1 "substituted by a non-empty" %0)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_parameterIR(theta, parameterIR) : parameterIR
-  hint(prose_in %1 "substituted by" %0)
+  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
 dec $subst_parameterIR'(theta, parameterIR) : parameterIR
-  hint(prose_in %1 "substituted by a non-empty" %0)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_callableTypeIR(theta, callableTypeIR) : callableTypeIR
-  hint(prose_in %1 "substituted by" %0)
+  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
 dec $subst_callableTypeIR'(theta, callableTypeIR) : callableTypeIR
-  hint(prose_in %1 "substituted by a non-empty" %0)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_callableTypeDefIR(theta, callableTypeDefIR) : callableTypeDefIR
-  hint(prose_in %1 "substituted by" %0)
+  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
 dec $subst_callableTypeDefIR'(theta, callableTypeDefIR) : callableTypeDefIR
-  hint(prose_in %1 "substituted by a non-empty" %0)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_constructorTypeIR(theta, constructorTypeIR) : constructorTypeIR
-  hint(prose_in %1 "substituted by" %0)
+  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
 dec $subst_constructorTypeIR'(theta, constructorTypeIR) : constructorTypeIR
-  hint(prose_in %1 "substituted by a non-empty" %0)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 ;;
 ;;;; Capture avoidance

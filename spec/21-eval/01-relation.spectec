@@ -45,7 +45,7 @@ relation Expr:
                            : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@" and" %6)
+  hint(prose_out "context" %4@", state" %5@" and" %6) hint(itree)
 
 syntax expressionListResult =
   | continueResult<value*>
@@ -56,7 +56,7 @@ relation Exprs:
                            : evalContext arch expressionListResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@" and" %6)
+  hint(prose_out "context" %4@", state" %5@" and" %6) hint(itree)
 
 syntax keysetExpressionResult =
   | continueResult<setValue*>
@@ -67,7 +67,7 @@ relation Eval_keyset:
                     : evalContext arch keysetExpressionResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %0 "and state" %1)
-  hint(prose_out "context" %3@", state" %4@", and result" %5)
+  hint(prose_out "context" %3@", state" %4@", and result" %5) hint(itree)
 
 ;;
 ;;;; Argument evaluation
@@ -78,7 +78,7 @@ relation Argument:
                            : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and" %6)
+  hint(prose_out "context" %4@", state" %5@", and" %6) hint(itree)
 
 syntax storageReferenceResult =
   | continueResult<storageReference?>
@@ -90,7 +90,7 @@ relation Argument_eval_lvalue:
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3 "as an l-value"@", under context" %1
                 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and result" %6)
+  hint(prose_out "context" %4@", state" %5@", and result" %6) hint(itree)
 
 ;;
 ;;;; L-value evaluation
@@ -101,20 +101,20 @@ relation Lvalue:
                            : evalContext arch storageReferenceResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and result" %6)
+  hint(prose_out "context" %4@", state" %5@", and result" %6) hint(itree)
 
 relation Lvalue_read:
   cursor evalContext arch |- storageReference : value
   hint(input %0 %1 %2 %3)
   hint(prose_in "reading from" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "value" %4)
+  hint(prose_out "value" %4) hint(itree)
 
 relation Lvalue_write:
   cursor evalContext arch |- storageReference := value
                            : evalContext
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "writing" %4@" to" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %5)
+  hint(prose_out "context" %5) hint(itree)
 
 ;;
 ;;;; Statement evaluation
@@ -142,7 +142,7 @@ relation Stmt:
   hint(input %0 %1 %2 %3)
   hint(prose_in "runtime evaluation of" %3@
                 ", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and" %6)
+  hint(prose_out "context" %4@", state" %5@", and" %6) hint(itree)
 
 relation BlockElementStmt:
   evalContext arch |- blockElementStatementIR
@@ -151,7 +151,7 @@ relation BlockElementStmt:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation BlockElementStmtList:
   evalContext arch |- blockElementStatementListIR
@@ -160,7 +160,7 @@ relation BlockElementStmtList:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation Block:
   evalContext arch |- blockStatementIR
@@ -169,7 +169,7 @@ relation Block:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 ;;
 ;;;; Parser evaluation
@@ -186,7 +186,7 @@ relation ParserStmt:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserBlockElementStmt:
   evalContext arch |- parserBlockElementStatementIR
@@ -195,7 +195,7 @@ relation ParserBlockElementStmt:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserBlockElementStmtList:
   evalContext arch |- parserBlockElementStatementListIR
@@ -204,7 +204,7 @@ relation ParserBlockElementStmtList:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserBlock:
   evalContext arch |- parserBlockStatementIR
@@ -213,7 +213,7 @@ relation ParserBlock:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 syntax transitionResult =
   | acceptTransitionResult
@@ -227,7 +227,7 @@ relation ParserSelect:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserTransition:
   evalContext arch |- transitionStatementIR 
@@ -236,7 +236,7 @@ relation ParserTransition:
   hint(prose_in "runtime evaluation of" %2@
                 ", under context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserState:
   evalContext arch |- parserStateIR
@@ -245,7 +245,7 @@ relation ParserState:
   hint(prose_in "evaluating parser state" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 relation ParserState_trans:
   evalContext arch |- TRANSITION nameIR
@@ -254,7 +254,7 @@ relation ParserState_trans:
   hint(prose_in "runtime evaluation of parser transition" %2@
                 ", under context" %0 "and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and" %5)
+                 ", state" %4@", and" %5) hint(itree)
 
 syntax parserDeclarationResult = parserStatementResult
 
@@ -265,7 +265,7 @@ relation ParserLocalDecl:
   hint(prose_in "evaluating parser local declaration" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and result" %5)
+                 ", state" %4@", and result" %5) hint(itree)
 
 relation ParserLocalDecls:
   evalContext arch |- parserLocalDeclarationIR*
@@ -274,7 +274,7 @@ relation ParserLocalDecls:
   hint(prose_in "evaluating parser local declarations" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and result" %5)
+                 ", state" %4@", and result" %5) hint(itree)
 
 ;;
 ;;;; Control evaluation
@@ -290,7 +290,7 @@ relation Table:
   hint(input %0 %1 %2 %3)
   hint(prose_in "applying table" %3 "of type" %2@", under context" %0
                 "and state" %1)
-  hint(prose_out "context" %4@", state" %5@", and table result" %6)
+  hint(prose_out "context" %4@", state" %5@", and table result" %6) hint(itree)
 
 syntax controlBodyResult =
   | exitResult
@@ -303,7 +303,7 @@ relation ControlBody:
   hint(prose_in "evaluating" %2@
                 ", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and result" %5)
+                 ", state" %4@", and result" %5) hint(itree)
 
 syntax controlLocalDeclarationResult =
   | continueEmptyResult
@@ -315,7 +315,7 @@ relation ControlLocalDecl:
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and result" %5)
+                 ", state" %4@", and result" %5) hint(itree)
 
 relation ControlLocalDecls:
   evalContext arch |- controlLocalDeclarationIR*
@@ -323,7 +323,7 @@ relation ControlLocalDecls:
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %0@", and state" %1)
   hint(prose_out "context" %3@
-                 ", state" %4@", and result" %5)
+                 ", state" %4@", and result" %5) hint(itree)
 
 ;;
 ;;;; Declaration evaluation
@@ -338,14 +338,14 @@ relation VarDecl:
                            : evalContext arch declarationResult
   hint(input %0 %1 %2 %3)
   hint(prose_in "evaluating" %3@", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %4@", state" %5@", and result" %6)
+  hint(prose_out "context" %4@", state" %5@", and result" %6) hint(itree)
 
 relation ConstDecl:
   cursor evalContext |- constantDeclarationIR
                       : evalContext
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3)
+  hint(prose_out "context" %3) hint(itree)
 
 ;;
 ;;;; Call evaluation
@@ -361,7 +361,7 @@ relation Callee:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "finding callee" %3 `( %4 `)@
                 ", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %5@", state" %6@", and callee" %7)
+  hint(prose_out "context" %5@", state" %6@", and callee" %7) hint(itree)
 
 syntax copyInArgumentResult =
   | continueResult<storageReference?>
@@ -377,7 +377,7 @@ relation Copy_in_arg:
                 "to" %3 "in" %1 "at" %2@
                 ", under state" %0)
   hint(prose_out "state" %7@", caller's context" %8@
-                 ", callee's context" %9@", and copy-in result" %10)
+                 ", callee's context" %9@", and copy-in result" %10) hint(itree)
   
 syntax copyInResult =
   | continueResult<storageReference?*>
@@ -393,7 +393,7 @@ relation Copy_in:
                 "to" %4 "in" %2 "at" %3@
                 ", under state" %1 "at shared" %0)
   hint(prose_out "state" %8@", caller's context" %9@
-                 ", callee's context" %10@", and copy-in result" %11)
+                 ", callee's context" %10@", and copy-in result" %11) hint(itree)
 
 relation Copy_in_default:
   parameterListIR '@' cursor evalContext
@@ -401,7 +401,7 @@ relation Copy_in_default:
   hint(input %0 %1 %2)
   hint(prose_in "copying defaults for" %0@
                 ", under context" %1 "and context" %2)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(itree)
 
 relation Copy_in_optional:
   parameterListIR '@' cursor evalContext
@@ -409,7 +409,7 @@ relation Copy_in_optional:
   hint(input %0 %1 %2)
   hint(prose_in "copying optionals for" %0@
                 ", under context" %1 "and context" %2)
-  hint(prose_out %3)
+  hint(prose_out %3) hint(itree)
 
 relation Copy_out_argument:
   arch |-
@@ -420,7 +420,7 @@ relation Copy_out_argument:
   hint(prose_in "copy-out from" %3 "at" %1 "of" %2
                 "to" %6 "at" %4 "of" %5@
                 ", under state" %0)
-  hint(prose_out "context" %7)
+  hint(prose_out "context" %7) hint(itree)
 
 relation Copy_out:
   cursor arch |-
@@ -431,7 +431,7 @@ relation Copy_out:
   hint(prose_in "copy-out from" %4 "at" %2 "of" %3
                 "to" %7 "at" %5 "of" %6@
                 ", under state" %1 "at shared" %0)
-  hint(prose_out %8)
+  hint(prose_out %8) hint(itree)
 
 relation Call:
   cursor evalContext arch |- callee '@' `< typeArgumentListIR `>
@@ -439,7 +439,7 @@ relation Call:
                            : evalContext arch callResult
   hint(input %0 %1 %2 %3 %4 %5)
   hint(prose_in "calling" %3 `< %4 `> `( %5 `) @", under context" %1 "and state" %2 "at" %0)
-  hint(prose_out "context" %6@", state" %7@", and call result" %8)
+  hint(prose_out "context" %6@", state" %7@", and call result" %8) hint(itree)
 
 extern relation ExternFunctionCall:
   evalContext arch |- nameIR `( nameIR* `)

@@ -8,7 +8,7 @@ use Static
 ;;
 
 dec $typeId_of_typeDefIR(typeDefIR) : typeId
-  hint(prose_in "the name of" %0)
+  hint(prose_in "the name of" %0) hint(prop) hint(itree)
 
 ;;; Name type definitions
 
@@ -40,7 +40,7 @@ def $typeId_of_typeDefIR(TABLE typeId `{ _ `}) = typeId
 ;;
 
 dec $typeIR_of_typeDefIR(typeDefIR) : typeIR
-  hint(prose_in "the underlying type of" %0)
+  hint(prose_in "the underlying type of" %0) hint(prop) hint(itree)
 
 ;;; Name type definitions
 
@@ -97,7 +97,7 @@ def $typeIR_of_typeDefIR(tableObjectTypeDefIR) = tableObjectTypeDefIR
 
 dec $typeParameterListIR_of_typeDefIR(typeDefIR)
   : (typeParameterIR* , typeParameterIR*)
-  hint(prose_in "the type parameters of" %0)
+  hint(prose_in "the type parameters of" %0) hint(prop) hint(itree)
 
 ;;; Name type definitions
 
@@ -149,10 +149,10 @@ def $typeParameterListIR_of_typeDefIR(tableObjectTypeDefIR) = (eps, eps)
 
 dec $is_monomorphic_typeDefIR(typeDefIR) : bool
   hint(prose_true %0 "is monomorphic")
-  hint(prose_false %0 "is not monomorphic")
+  hint(prose_false %0 "is not monomorphic") hint(prop) hint(itree)
 dec $is_polymorphic_typeDefIR(typeDefIR) : bool
   hint(prose_true %0 "is polymorphic")
-  hint(prose_false %0 "is not polymorphic")
+  hint(prose_false %0 "is not polymorphic") hint(prop) hint(itree)
 
 def $is_monomorphic_typeDefIR(nameTypeDefIR) = true
 def $is_monomorphic_typeDefIR(aliasTypeDefIR) = true

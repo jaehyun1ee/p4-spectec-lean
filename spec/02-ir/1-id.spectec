@@ -9,11 +9,11 @@ use P4
 syntax nameIR = text
 
 dec $name(name) : nameIR
-  hint(prose_in "the name of" %0)
+  hint(prose_in "the name of" %0) hint(prop) hint(itree)
 def $name(name) = $print_<name>(name)
 
 dec $tableCustomName(tableCustomName) : nameIR
-  hint(prose_in "the name of" %0)
+  hint(prose_in "the name of" %0) hint(prop) hint(itree)
 def $tableCustomName(tableCustomName)
   = $print_<tableCustomName>(tableCustomName)
 
@@ -37,7 +37,7 @@ builtin dec $fresh_typeId(bound) : typeId
   hint(prose_in "a fresh type variable not in" %0)
 
 dec $fresh_typeIds(bound, nat) : typeId*
-  hint(prose_in %1 "fresh type variables not in" %0)
+  hint(prose_in %1 "fresh type variables not in" %0) hint(prop) hint(itree)
 def $fresh_typeIds(B, 0) = eps
 def $fresh_typeIds(B, n) = typeId_h :: typeId_t*
   -- if n =/= 0
@@ -57,11 +57,11 @@ syntax callableId = callTargetId
 syntax constructorId = callTargetId
 
 dec $callableId(name, parameterList) : callableId
-  hint(prose_in "the callable identifier for" %0 `( %1 `))
-dec $callableId'(parameterList) : id*
+  hint(prose_in "the callable identifier for" %0 `( %1 `)) hint(prop) hint(itree)
+dec $callableId'(parameterList) : id* hint(prop) hint(itree)
 
 dec $constructorId(name, constructorParameterListOpt) : constructorId
-  hint(prose_in "the constructor identifier for" %0 %1)
+  hint(prose_in "the constructor identifier for" %0 %1) hint(prop) hint(itree)
 
 def $callableId(name, parameterList)
   = $name(name) `( $callableId'(parameterList) `)
@@ -82,7 +82,7 @@ syntax objectId = nameIR*
 
 dec $objectId_ends_with(objectId, nameIR) : bool
   hint(prose_true %0 "is an object name that ends with" %1)
-  hint(prose_false %0 "is an object name that does not end with" %1)
+  hint(prose_false %0 "is an object name that does not end with" %1) hint(itree)
 
 def $objectId_ends_with(objectId, nameIR) = true
   -- if nameIR :: _ = $rev_<id>(objectId)

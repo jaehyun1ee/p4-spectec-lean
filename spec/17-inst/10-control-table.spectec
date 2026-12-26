@@ -125,7 +125,7 @@ rulegroup TableProperties {
 ;; Table object identifier
 ;;
 
-dec $objectId_of_table(objectId, annotationList, nameIR) : objectId
+dec $objectId_of_table(objectId, annotationList, nameIR) : objectId hint(itree)
 
 def $objectId_of_table(objectId, annotationList, nameIR)
   = $qualify_objectId(objectId, nameIR_local)
@@ -135,9 +135,9 @@ def $objectId_of_table(objectId, annotationList, nameIR)
 ;; Create runtime representation of table
 ;;
 
-dec $init_table(tablePropertyListIR) : tableObjectProperty
-dec $init_tableKeys(tablePropertyListIR) : tableKeysPropertyIR
-dec $init_tableEntries(tablePropertyListIR) : tableEntriesPropertyIR
+dec $init_table(tablePropertyListIR) : tableObjectProperty hint(itree)
+dec $init_tableKeys(tablePropertyListIR) : tableKeysPropertyIR hint(itree)
+dec $init_tableEntries(tablePropertyListIR) : tableEntriesPropertyIR hint(itree)
 
 def $init_tableKeys(tablePropertyIR*) = tableKeysPropertyIR
   -- if [ tableKeysPropertyIR ]

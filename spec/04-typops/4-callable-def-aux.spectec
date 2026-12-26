@@ -9,7 +9,7 @@ use Static
 
 dec $callableTypeIR_of_callableTypeDefIR(callableTypeDefIR)
   : callableTypeIR
-  hint(prose_in "the underlying type of" %0)
+  hint(prose_in "the underlying type of" %0) hint(prop) hint(itree)
 
 ;;; Action type definitions
 
@@ -50,7 +50,7 @@ def $callableTypeIR_of_callableTypeDefIR(
 
 dec $typeParameterListIR_of_callableTypeDefIR(callableTypeDefIR)
   : (typeParameterIR*, typeParameterIR*)
-  hint(prose_in "the type parameters of" %0)
+  hint(prose_in "the type parameters of" %0) hint(prop) hint(itree)
 
 ;;; Action type definitions
 
@@ -91,12 +91,12 @@ def $typeParameterListIR_of_callableTypeDefIR(
 
 dec $parameterListIR_of_callableTypeDefIR(callableTypeDefIR)
   : parameterIR*
-  hint(prose_in "the parameters of" %0)
+  hint(prose_in "the parameters of" %0) hint(prop) hint(itree)
 
 ;;; Action type definitions
 
 dec $parameterListIR_of_actionTypeDefIR(actionTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_actionTypeDefIR(_ ACTION _ `( parameterIR* `))
   = parameterIR*
 
@@ -106,16 +106,16 @@ def $parameterListIR_of_callableTypeDefIR(actionTypeDefIR)
 ;;; Function type definitions
 
 dec $parameterListIR_of_functionTypeDefIR(functionTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 
 dec $parameterListIR_of_definedFunctionTypeDefIR(definedFunctionTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_definedFunctionTypeDefIR(
     FUNCTION _ `< _ ',' _ `> `( parameterIR* `) ':' _)
   = parameterIR*
 
 dec $parameterListIR_of_externFunctionTypeDefIR(externFunctionTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_externFunctionTypeDefIR(
     EXTERN_FUNCTION _ `< _ ',' _ `> `( parameterIR* `) ':' _)
   = parameterIR*
@@ -131,10 +131,10 @@ def $parameterListIR_of_callableTypeDefIR(functionTypeDefIR)
 ;;; Method type definitions
 
 dec $parameterListIR_of_methodTypeDefIR(methodTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 
 dec $parameterListIR_of_externMethodTypeDefIR(externMethodTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_externMethodTypeDefIR(
     EXTERN_METHOD _ `< _ ',' _ `> `( parameterIR* `) ':' _)
   = parameterIR*
@@ -143,19 +143,19 @@ def $parameterListIR_of_externMethodTypeDefIR(
   = parameterIR*
 
 dec $parameterListIR_of_parserApplyMethodTypeIR(parserApplyMethodTypeIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_parserApplyMethodTypeIR(
     PARSER_APPLY `( parameterIR* `))
   = parameterIR*
 
 dec $parameterListIR_of_controlApplyMethodTypeIR(controlApplyMethodTypeIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_controlApplyMethodTypeIR(
     CONTROL_APPLY `( parameterIR* `))
   = parameterIR*
 
 dec $parameterListIR_of_tableApplyMethodTypeDefIR(tableApplyMethodTypeDefIR)
-  : parameterIR*
+  : parameterIR* hint(prop) hint(itree)
 def $parameterListIR_of_tableApplyMethodTypeDefIR(tableApplyMethodTypeIR)
   = eps
 

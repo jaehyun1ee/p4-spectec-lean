@@ -14,7 +14,7 @@ syntax store = map<objectId, object>
 var STO : store
 
 dec $empty_store : store
-  hint(prose_in "an empty store")
+  hint(prose_in "an empty store") hint(itree)
 def $empty_store = store
   -- if store = $empty_map<objectId, object>
 
@@ -23,7 +23,7 @@ def $empty_store = store
 ;;
 
 dec $add_store(store, objectId, object) : store
-  hint(prose_in %0 "where" %1 "to" %2 "is added")
+  hint(prose_in %0 "where" %1 "to" %2 "is added") hint(itree)
 def $add_store(store, objectId, object)
   = store'
   -- if ~$in_set<objectId>(objectId, $dom_map<objectId, object>(store))
@@ -34,6 +34,6 @@ def $add_store(store, objectId, object)
 ;;
 
 dec $find_store(store, objectId) : object
-  hint(prose_in "the object" %1 "in" %0)
+  hint(prose_in "the object" %1 "in" %0) hint(itree)
 def $find_store(store, objectId) = object
   -- if object = $find_map<objectId, object>(store, objectId)

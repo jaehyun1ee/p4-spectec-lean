@@ -14,7 +14,7 @@ use Static
 ;;
 
 dec $specialize_typeDefIR(typeDefIR, typeIR*) : typeIR
-  hint(prose_in %0 "specialized by" %1)
+  hint(prose_in %0 "specialized by" %1) hint(prop) hint(itree)
 
 def $specialize_typeDefIR(typeDefIR_base, typeArgumentIR*)
   = typeIR_spec
@@ -34,7 +34,7 @@ def $specialize_typeDefIR(typeDefIR_base, typeArgumentIR*)
 
 dec $specialize_callableTypeDefIR(bound, callableTypeDefIR, typeIR*)
   : (callableTypeIR, typeId*)
-  hint(prose_in %1 "specialized by" %2 "with fresh type variables not in" %0)
+  hint(prose_in %1 "specialized by" %2 "with fresh type variables not in" %0) hint(prop) hint(itree)
 
 def $specialize_callableTypeDefIR(B, callableTypeDefIR_base, typeArgumentIR*)
   = (callableTypeIR_spec, typeId_fresh*)
@@ -81,7 +81,7 @@ def $specialize_callableTypeDefIR(B, callableTypeDefIR_base, typeArgumentIR*)
 
 dec $specialize_constructorTypeDefIR(bound, constructorTypeDefIR, typeIR*)
   : (constructorTypeIR, typeId*)
-  hint(prose_in %1 "specialized by" %2 "with fresh type variables not in" %0)
+  hint(prose_in %1 "specialized by" %2 "with fresh type variables not in" %0) hint(prop) hint(itree)
 
 def $specialize_constructorTypeDefIR(
     B,

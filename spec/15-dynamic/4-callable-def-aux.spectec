@@ -8,11 +8,11 @@ use IR
 ;;
 
 dec $parameterListIR_of_callableDef(callableDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 
 ;;; Action definitions
 
-dec $parameterListIR_of_actionDef(actionDef) : parameterIR*
+dec $parameterListIR_of_actionDef(actionDef) : parameterIR* hint(itree)
 def $parameterListIR_of_actionDef(
     annotationList ACTION _ _ `( parameterListIR `) _)
   = parameterListIR
@@ -23,16 +23,16 @@ def $parameterListIR_of_callableDef(actionDef)
 ;;; Function definitions
 
 dec $parameterListIR_of_functionDef(functionDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 
 dec $parameterListIR_of_definedFunctionDef(definedFunctionDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_definedFunctionDef(
     FUNCTION _ `< _ `> `( parameterListIR `) _)
   = parameterListIR
 
 dec $parameterListIR_of_externFunctionDef(externFunctionDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_externFunctionDef(
     EXTERN_FUNCTION _ `< _ `> `( parameterListIR `))
   = parameterListIR
@@ -48,28 +48,28 @@ def $parameterListIR_of_callableDef(functionDef)
 ;;; Method definitions
 
 dec $parameterListIR_of_methodDef(methodDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 
 dec $parameterListIR_of_externMethodDef(externMethodDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_externMethodDef(
     EXTERN_METHOD _ `< _ `> `( parameterListIR `) _)
   = parameterListIR
 
 dec $parameterListIR_of_parserApplyMethodDef(parserApplyMethodDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_parserApplyMethodDef(
     PARSER_APPLY `( parameterListIR `) `{ _ ';' _ `})
   = parameterListIR
 
 dec $parameterListIR_of_controlApplyMethodDef(controlApplyMethodDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_controlApplyMethodDef(
     CONTROL_APPLY `( parameterListIR `) `{ _ ';' _ ';' _ `})
   = parameterListIR
 
 dec $parameterListIR_of_tableApplyMethodDef(tableApplyMethodDef)
-  : parameterIR*
+  : parameterIR* hint(itree)
 def $parameterListIR_of_tableApplyMethodDef(TABLE_APPLY `{ _ `})
   = eps
 

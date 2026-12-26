@@ -14,7 +14,7 @@ use TypCtx
 ;;
 
 dec $cast_control_plane(evalContext, typedExpressionIR, typeIR) : typedExpressionIR?
-  hint(prose_in %1 "from control plane cast to" %2 "in" %0)
+  hint(prose_in %1 "from control plane cast to" %2 "in" %0) hint(itree)
 
 def $cast_control_plane(EC, typedExpressionIR, typeIR_to) = typedExpressionIR_cast
   -- if typedExpressionIR_cast = $cast_unary(typedExpressionIR, typeIR_to)
@@ -68,8 +68,8 @@ def $cast_control_plane(EC, typedExpressionIR, typeIR_to) = eps
 ;; Bitstring helpers
 ;;
 
-dec $reverse_bytes_of_hex(text) : text
-dec $reverse_bytes_of_hex'(text) : text
+dec $reverse_bytes_of_hex(text) : text hint(itree)
+dec $reverse_bytes_of_hex'(text) : text hint(itree)
 
 def $reverse_bytes_of_hex(t)
   = "0x" ++ $reverse_bytes_of_hex'(t[2 : n_len_bytes])
@@ -103,7 +103,7 @@ syntax tableKeysetInterface = tableKeyInterface*
 syntax tableActionArgumentInterface = (nameIR, int)
 syntax tableActionInterface = (nameIR, tableActionArgumentInterface*)
 
-dec $text_of_number_tableKeyValueInterface(tableKeyValueInterface) : text?
+dec $text_of_number_tableKeyValueInterface(tableKeyValueInterface) : text? hint(itree)
 def $text_of_number_tableKeyValueInterface(_BIN t) = "0b" ++ t
 def $text_of_number_tableKeyValueInterface(_HEX t) = "0x" ++ t
 def $text_of_number_tableKeyValueInterface(_DEC t) = t
@@ -113,7 +113,7 @@ def $text_of_number_tableKeyValueInterface(_ _SLASH _) = eps
 
 dec $tableObject_create_entry_priority(
     bool, tableEntryState, tableEntryPriorityInterface)
-  : tableEntryPriorityOptIR
+  : tableEntryPriorityOptIR hint(itree)
 
 ;; a key requires a priority: the given priority
 def $tableObject_create_entry_priority(true, _, eps) = eps
@@ -132,7 +132,7 @@ def $tableObject_create_entry_priority(false, NON_LPM, _) = eps
 relation TableObject_create_entry_key:
   evalContext |- (nameIR, nameIR, typeIR) '@' tableKeysetInterface
                : tableEntryState simpleKeysetExpressionIR
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule TableObject_create_entry_key/exact:
   EC |- (nameIR_key, "exact", typeIR) '@' tableKeyInterface*
@@ -311,7 +311,7 @@ rule TableObject_create_entry_key/selector:
 relation TableObject_create_entry_keys:
   evalContext |- (nameIR, nameIR, typeIR)* '@' tableKeysetInterface
                : tableEntryState simpleKeysetExpressionIR*
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule TableObject_create_entry_keys/nil:
   _ |- eps '@' _ : NON_LPM eps
@@ -330,14 +330,14 @@ rule TableObject_create_entry_keys/cons:
 
 ;;;; Table key interface extraction
 
-dec $interface_of_tableKeyIR(tableKeyIR) : (nameIR, nameIR, typeIR)
+dec $interface_of_tableKeyIR(tableKeyIR) : (nameIR, nameIR, typeIR) hint(itree)
 
 def $interface_of_tableKeyIR(
     typedExpressionIR '#' nameIR_key ':' nameIR_matchKind annotationList ';')
   = (nameIR_key, nameIR_matchKind, typeIR)
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
 
-dec $key_interface_of_tableObject(tableObject) : (nameIR, nameIR, typeIR)*
+dec $key_interface_of_tableObject(tableObject) : (nameIR, nameIR, typeIR)* hint(itree)
 
 def $key_interface_of_tableObject(TABLE typeId `{ frame TBL `})
   = (nameIR_key, nameIR_matchKind, typeIR)*
@@ -348,7 +348,7 @@ def $key_interface_of_tableObject(TABLE typeId `{ frame TBL `})
 relation TableObject_create_entry_keyset:
   evalContext |- tableKeysPropertyIR '@' tableKeysetInterface
                : tableEntryState keysetExpressionIR
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule TableObject_create_entry_keyset:
   EC |- (KEY '=' `{ tableKeyIR* `}) '@' tableKeyInterface*
@@ -365,7 +365,7 @@ rule TableObject_create_entry_keyset:
       EC |- (nameIR_key, nameIR_matchKind, typeIR)* '@' tableKeyInterface*
       : TBLS simpleKeysetExpressionIR*
 
-dec $alias_to_original_lookup_map(parameterIR*) : map<nameIR, nameIR>
+dec $alias_to_original_lookup_map(parameterIR*) : map<nameIR, nameIR> hint(itree)
 def $alias_to_original_lookup_map(parameterIR*)
   = $extend_map<nameIR, nameIR>(`{ (nameIR_alias ':' nameIR_original)* `}, `{ (id ':' id)* `})
   -- if (annotationList _ _ id _ = parameterIR)*
@@ -381,10 +381,10 @@ def $alias_to_original_lookup_map(parameterIR*)
 
 dec $align_tableActionArgumentInterfaces(
     parameterIR*, tableActionArgumentInterface*)
-  : int*
+  : int* hint(itree)
 dec $align_tableActionArgumentInterfaces'(
     map<id, int>, parameterIR)
-  : int
+  : int hint(itree)
 
 def $align_tableActionArgumentInterfaces(
     parameterIR*, (nameIR_arg, i_arg)*)
@@ -413,7 +413,7 @@ def $align_tableActionArgumentInterfaces'(
 ;;; Find table action by qualified name
 
 dec $find_tableActionIR_qualified(tableActionIR*, nameIR)
-  : (nameIR, tableActionIR)?
+  : (nameIR, tableActionIR)? hint(itree)
 
 def $find_tableActionIR_qualified(eps, nameIR) = eps
 def $find_tableActionIR_qualified(
@@ -440,9 +440,9 @@ def $find_tableActionIR_qualified(
 ;;; NOTE: performs greedy search
 
 dec $find_tableActionIR_unqualified(tableActionIR*, nameIR)
-  : (nameIR, tableActionIR)?
+  : (nameIR, tableActionIR)? hint(itree)
 dec $find_tableActionIR_unqualified'(tableActionIR*, nameIR)
-  : (nameIR, tableActionIR)?
+  : (nameIR, tableActionIR)? hint(itree)
 
 def $find_tableActionIR_unqualified(tableActionIR*, nameIR)
   = $find_tableActionIR_unqualified'(tableActionIR*, nameIR_action)
@@ -479,7 +479,7 @@ def $find_tableActionIR_unqualified'(
 relation TableObject_create_entry_action:
   evalContext |- tableActionsPropertyIR '@' tableActionInterface
                : tableActionReferenceIR
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule TableObject_create_entry_action/qualified:
   EC |- (ACTIONS '=' `{ tableActionIR* `})
@@ -531,7 +531,7 @@ relation TableObject_add_entry:
   evalContext |- tableObject '@' tableEntryPriorityInterface ','
                  tableKeysetInterface ',' tableActionInterface
                : tableObject?
-  hint(input %0 %1 %2 %3 %4)
+  hint(input %0 %1 %2 %3 %4) hint(itree)
 
 rule TableObject_add_entry/ok:
   EC |- (TABLE typeId `{ frame TBL `})
@@ -569,7 +569,7 @@ rule TableObject_add_entry/fail:
 
 relation TableObject_add_default_action:
   evalContext |- tableObject '@' tableActionInterface : tableObject
-  hint(input %0 %1 %2)
+  hint(input %0 %1 %2) hint(itree)
 
 rule TableObject_add_default_action:
   EC |- (TABLE typeId `{ frame TBL `}) '@' tableActionInterface

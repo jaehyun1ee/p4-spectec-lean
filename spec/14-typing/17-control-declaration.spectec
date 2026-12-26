@@ -77,7 +77,7 @@ relation ControlLocalDecls:
                  : typingContext controlLocalDeclarationIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "the updated context" %2 "and the typed control local declarations" %3)
+  hint(prose_out "the updated context" %2 "and the typed control local declarations" %3) hint(prop) hint(itree)
 
 rulegroup ControlLocalDecls {
 

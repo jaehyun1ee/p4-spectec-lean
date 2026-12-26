@@ -10,7 +10,7 @@ use IR
 ;; of equal priority unspecified; the first argument is
 ;; whether the table has the largest_priority_wins property
 dec $break_tie(bool, tableActionReferenceIR*) : tableActionReferenceIR
-  hint(prose_in "breaking the tie among" %1)
+  hint(prose_in "breaking the tie among" %1) hint(itree)
 
 def $break_tie(true, tableActionReferenceIR*) = tableActionReferenceIR_last
   -- if tableActionReferenceIR_last :: _

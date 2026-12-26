@@ -40,12 +40,12 @@ var EC : evalContext
 ;;
 
 dec $enter(evalContext) : evalContext
-  hint(prose_in %0 "with a new local frame")
+  hint(prose_in %0 "with a new local frame") hint(itree)
 
 def $enter(EC) = EC[ .LOCAL.FRAMES = $empty_frame :: EC.LOCAL.FRAMES ]
 
 dec $exit(evalContext) : evalContext
-  hint(prose_in %0 "with the innermost frame removed")
+  hint(prose_in %0 "with the innermost frame removed") hint(itree)
 
 def $exit(EC) = EC[ .LOCAL.FRAMES = frame_t* ]
   -- if EC.LOCAL.FRAMES = frame_h :: frame_t*
@@ -55,7 +55,7 @@ def $exit(EC) = EC[ .LOCAL.FRAMES = frame_t* ]
 ;;
 
 dec $inherit(cursor, evalContext) : evalContext
-  hint(prose_in "copy of" %1 "from the" %0 "layer")
+  hint(prose_in "copy of" %1 "from the" %0 "layer") hint(itree)
 
 def $inherit(GLOBAL, EC)
   = EC[ .BLOCK = blockEvalLayer ][ .LOCAL = localEvalLayer ]
@@ -74,7 +74,7 @@ def $inherit(LOCAL, EC) = EC
 ;; Context copy
 ;;
 
-dec $copy(cursor, evalContext, evalContext) : evalContext
+dec $copy(cursor, evalContext, evalContext) : evalContext hint(itree)
 
 def $copy(GLOBAL, EC_from, EC_to)
   = EC_to[ .GLOBAL = EC_from.GLOBAL ]
@@ -93,8 +93,8 @@ def $copy(LOCAL, EC_from, EC_to)
 ;;; Adder for values
 
 dec $add_var(cursor, evalContext, prefixedNameIR, value): evalContext
-  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer")
-dec $add_vars(cursor, evalContext, prefixedNameIR*, value*): evalContext
+  hint(prose_in %1 "where" %2 "to" %3 "is added to the" %0 "layer") hint(itree)
+dec $add_vars(cursor, evalContext, prefixedNameIR*, value*): evalContext hint(itree)
 
 def $add_var(GLOBAL, EC, '.' id, value) = EC[ .GLOBAL.FRAME = frame ]
   -- if frame = $add_map<id, value>(EC.GLOBAL.FRAME, id, value)
@@ -120,7 +120,7 @@ def $add_vars(
 ;;
 
 dec $update_var(cursor, evalContext, prefixedNameIR, value) : evalContext
-  hint(prose_in %1 "where" %2 "is updated to" %3 "from the" %0 "layer")
+  hint(prose_in %1 "where" %2 "is updated to" %3 "from the" %0 "layer") hint(itree)
 
 def $update_var(p, EC, '.' id, value) = EC[ .GLOBAL.FRAME = frame ]
   -- if frame = $update_map<id, value>(EC.GLOBAL.FRAME, id, value)
@@ -158,7 +158,7 @@ def $update_var(LOCAL, EC, _BARE id, value)
 ;;; Finder for values
 
 dec $find_var(prefixedNameIR, cursor, evalContext) : value
-  hint(prose_in "the value of" %0 "from the" %1 "layer of" %2)
+  hint(prose_in "the value of" %0 "from the" %1 "layer of" %2) hint(itree)
 
 def $find_var('.' id, p, EC) = value
   -- if value = $find_map<id, value>(EC.GLOBAL.FRAME, id)
@@ -177,7 +177,7 @@ def $find_var(_BARE id, LOCAL, EC)
 
 ;;; Finder for type definitions
 
-dec $find_typeDef(cursor, evalContext, prefixedNameIR) : typeDefIR?
+dec $find_typeDef(cursor, evalContext, prefixedNameIR) : typeDefIR? hint(itree)
 
 def $find_typeDef(_, EC, _BARE nameIR)
   = $find_map<typeId, typeDefIR>(EC.GLOBAL.TYPE, nameIR)
@@ -186,7 +186,7 @@ def $find_typeDef(_, EC, '.' nameIR)
 
 ;;; Finder for types
 
-dec $find_type(cursor, evalContext, nameIR) : typeIR?
+dec $find_type(cursor, evalContext, nameIR) : typeIR? hint(itree)
 
 def $find_type(BLOCK, EC, nameIR)
   = $find_map<typeId, typeIR>(EC.BLOCK.TYPE, nameIR)
@@ -200,7 +200,7 @@ def $find_type(LOCAL, EC, nameIR)
 
 dec $find_callableDef_overloaded(cursor, evalContext, prefixedNameIR, argumentIR*)
   : callResolution<(cursor, callableDef)>?
-  hint(prose_in "the overloaded callable definition of" %2@"("@%3@")" "in the" %0 "layer of" %1)
+  hint(prose_in "the overloaded callable definition of" %2@"("@%3@")" "in the" %0 "layer of" %1) hint(itree)
 
 def $find_callableDef_overloaded(GLOBAL, EC, _BARE nameIR, argumentIR*)
   = callableId ':' (GLOBAL, callableDef) '#' id_default* '#' id_optional*
@@ -260,7 +260,7 @@ def $find_callableDef_overloaded(LOCAL, EC, '.' nameIR, argumentIR*)
 ;;; Finder for constructors 
 
 dec $find_constructorDef(evalContext, prefixedNameIR, argumentIR*)
-  : callResolution<constructorDef>?
+  : callResolution<constructorDef>? hint(itree)
 
 def $find_constructorDef(EC, _BARE nameIR, argumentIR*)
   = $find_overloaded<constructorDef>(
@@ -278,7 +278,7 @@ def $find_constructorDef(EC, '.' nameIR, argumentIR*)
 ;;; Finder for parser states
 
 dec $find_parserState(evalContext, nameIR) : parserStateIR?
-  hint(prose_in "the parser state of" %1 "in" %0)
+  hint(prose_in "the parser state of" %1 "in" %0) hint(itree)
 
 def $find_parserState(EC, nameIR)
   = $find_map<nameIR, parserStateIR>(EC.BLOCK.STATE, nameIR)
@@ -288,7 +288,7 @@ def $find_parserState(EC, nameIR)
 ;;
 
 dec $subst_type(cursor, evalContext, typeIR) : typeIR
-  hint(prose_in %2 "substituted by bound type variables in" %1 "from the" %0 "layer")
+  hint(prose_in %2 "substituted by bound type variables in" %1 "from the" %0 "layer") hint(itree)
 
 def $subst_type(GLOBAL, EC, typeIR) = typeIR
 def $subst_type(BLOCK, EC, typeIR) = typeIR_subst

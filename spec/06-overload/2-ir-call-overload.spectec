@@ -23,8 +23,8 @@ syntax callResolution<V> =
   hint(prose_fields "call target id" "call target" "defaults" "optionals")
 
 dec $callTargetKey(nameIR, argumentListIR) : callTargetKey
-  hint(prose_in "the call target key for" %0 `( %1 `))
-dec $callTargetKey'(argumentIR) : id?
+  hint(prose_in "the call target key for" %0 `( %1 `)) hint(prop) hint(itree)
+dec $callTargetKey'(argumentIR) : id? hint(prop) hint(itree)
 
 def $callTargetKey(nameIR_f, argumentIR*)
   = nameIR_f `( id_arg?* `)
@@ -44,7 +44,7 @@ dec $match_overloaded_named<V>(
     namedCallTargetKey,
     def $get_parameterListIR(V) : parameterListIR)
   : callTargetMatch
-  hint(prose_in "matching" %0 "against named key" %1 "using parameter getter" %2)
+  hint(prose_in "matching" %0 "against named key" %1 "using parameter getter" %2) hint(prop) hint(itree)
 
 ;;; When call target names and arity match on named arguments,
 ;;; i.e., no default parameters used
@@ -106,7 +106,7 @@ dec $match_overloaded_unnamed<V>(
     unnamedCallTargetKey,
     def $get_parameterListIR(V) : parameterListIR)
   : callTargetMatch
-  hint(prose_in "matching" %0 "against unnamed key" %1 "using parameter getter" %2)
+  hint(prose_in "matching" %0 "against unnamed key" %1 "using parameter getter" %2) hint(prop) hint(itree)
 
 ;;; When call target names and arity match on unnamed arguments,
 ;;; i.e., no default parameters used and no omitted optional parameters
@@ -194,7 +194,7 @@ dec $find_overloadeds_named<V>(
     namedCallTargetKey,
     def $get_parameterListIR(V) : parameterListIR)
   : callResolution<V>*
-  hint(prose_in "finding all items in" %0 "matching named key" %1 "using parameter getter" %2)
+  hint(prose_in "finding all items in" %0 "matching named key" %1 "using parameter getter" %2) hint(prop) hint(itree)
 
 def $find_overloadeds_named<V>(
     `{ eps `},
@@ -242,7 +242,7 @@ dec $find_overloadeds_unnamed<V>(
     unnamedCallTargetKey,
     def $get_parameterListIR(V) : parameterListIR)
   : callResolution<V>*
-  hint(prose_in "finding all items in" %0 "matching unnamed key" %1 "using parameter getter" %2)
+  hint(prose_in "finding all items in" %0 "matching unnamed key" %1 "using parameter getter" %2) hint(prop) hint(itree)
 
 def $find_overloadeds_unnamed<V>(
     `{ eps `},
@@ -290,7 +290,7 @@ dec $find_overloaded<V>(
     callTargetKey,
     def $get_parameterListIR(V) : parameterListIR)
   : callResolution<V>?
-  hint(prose_in "finding the item in" %0 "matching" %1 "using parameter getter" %2)
+  hint(prose_in "finding the item in" %0 "matching" %1 "using parameter getter" %2) hint(prop) hint(itree)
 
 ;;; When all arguments are named
 
@@ -355,9 +355,9 @@ def $find_overloaded<V>(
 ;;
 
 dec $find_non_overloaded<V>(map<callableId, V>, nameIR)
-  : (callableId, V)?
+  : (callableId, V)? hint(prop) hint(itree)
 dec $find_non_overloadeds<V>(map<callableId, V>, nameIR)
-  : (callableId, V)*
+  : (callableId, V)* hint(prop) hint(itree)
 
 def $find_non_overloaded<V>(
     `{ (callableId ':' V)* `}, nameIR_f)

@@ -13,55 +13,55 @@ relation Type:
   bound |- typeIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed type, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed type, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed type, with bound type variables" %0) hint(prop) hint(itree)
 
 relation TypeDef:
   bound |- typeDefIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed type definition, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed type definition, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed type definition, with bound type variables" %0) hint(prop) hint(itree)
 
 relation ParameterType:
   bound |- parameterIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed parameter, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed parameter, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed parameter, with bound type variables" %0) hint(prop) hint(itree)
 
 relation ReturnType:
   bound |- typeIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed return type, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed return type, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed return type, with bound type variables" %0) hint(prop) hint(itree)
 
 relation CallableType:
   bound |- callableTypeIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed callable type, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed callable type, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed callable type, with bound type variables" %0) hint(prop) hint(itree)
 
 relation CallableTypeDef:
   bound |- callableTypeDefIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed callable type definition, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed callable type definition, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed callable type definition, with bound type variables" %0) hint(prop) hint(itree)
 
 relation ConstructorParameterType:
   bound |- parameterIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed constructor parameter, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed constructor parameter, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed constructor parameter, with bound type variables" %0) hint(prop) hint(itree)
 
 relation ConstructorType:
   bound |- constructorTypeIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed constructor type, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed constructor type, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed constructor type, with bound type variables" %0) hint(prop) hint(itree)
 
 relation ConstructorTypeDef:
   bound |- constructorTypeDefIR
   hint(input %0 %1)
   hint(prose_true %1 "is a well-formed constructor type definition, with bound type variables" %0)
-  hint(prose_false %1 "is not a well-formed constructor type definition, with bound type variables" %0)
+  hint(prose_false %1 "is not a well-formed constructor type definition, with bound type variables" %0) hint(prop) hint(itree)
 
 ;;
 ;;;; Well-formedness of types
@@ -82,7 +82,7 @@ rule Type/nameTypeIR:
 
 tbl dec $nestable_typedef(typeIR) : bool
   hint(prose_true %0 "can be used in a typedef")
-  hint(prose_false %0 "cannot be used in a typedef")
+  hint(prose_false %0 "cannot be used in a typedef") hint(prop) hint(itree)
 
 tbl def $nestable_typedef =
   | BOOL => true
@@ -106,7 +106,7 @@ rule Type/typedefTypeIR:
 
 tbl dec $nestable_new(typeIR) : bool
   hint(prose_true %0 "can be used in a new type")
-  hint(prose_false %0 "cannot be used in a new type")
+  hint(prose_false %0 "cannot be used in a new type") hint(prop) hint(itree)
 
 tbl def $nestable_new =
   | BOOL => true
@@ -126,7 +126,7 @@ rule Type/newTypeIR:
 
 tbl dec $nestable_list(typeIR) : bool
   hint(prose_true %0 "can be nested in a list type")
-  hint(prose_false %0 "cannot be nested in a list type")
+  hint(prose_false %0 "cannot be nested in a list type") hint(prop) hint(itree)
 
 tbl def $nestable_list =
   | BOOL => true
@@ -153,10 +153,10 @@ rule Type/listTypeIR:
 
 tbl dec $nestable_tuple(typeIR) : bool
   hint(prose_true %0 "can be nested in a tuple type")
-  hint(prose_false %0 "cannot be nested in a tuple type")
+  hint(prose_false %0 "cannot be nested in a tuple type") hint(prop) hint(itree)
 tbl dec $nestable_array_in_tuple(typeIR) : bool
   hint(prose_true %0 "can be used in an array nested in a tuple type")
-  hint(prose_false %0 "cannot be used in an array nested in a tuple type")
+  hint(prose_false %0 "cannot be used in an array nested in a tuple type") hint(prop) hint(itree)
 
 tbl def $nestable_tuple =
   | BOOL => true
@@ -196,7 +196,7 @@ rule Type/tupleTypeIR:
   
 tbl dec $nestable_array(typeIR) : bool
   hint(prose_true %0 "can be nested in an array type")
-  hint(prose_false %0 "cannot be nested in an array type")
+  hint(prose_false %0 "cannot be nested in an array type") hint(prop) hint(itree)
 
 tbl def $nestable_array =
   | BOOL => true
@@ -219,7 +219,7 @@ rule Type/arrayTypeIR:
 
 tbl dec $nestable_headerStack(typeIR) : bool
   hint(prose_true %0 "can be nested in a header stack type")
-  hint(prose_false %0 "cannot be nested in a header stack type")
+  hint(prose_false %0 "cannot be nested in a header stack type") hint(prop) hint(itree)
 
 tbl def $nestable_headerStack =
   | nameTypeIR => true
@@ -235,7 +235,7 @@ rule Type/headerStackTypeIR:
 
 dec $nestable_struct(typeIR) : bool
   hint(prose_true %0 "can be nested in a struct type")
-  hint(prose_false %0 "cannot be nested in a struct type")
+  hint(prose_false %0 "cannot be nested in a struct type") hint(prop) hint(itree)
 
 def $nestable_struct(typeIR) = $nestable_tuple(typeIR)
 
@@ -247,13 +247,13 @@ rule Type/structTypeIR:
 
 tbl dec $nestable_header(typeIR) : bool
   hint(prose_true %0 "can be used in a header type")
-  hint(prose_false %0 "cannot be used in a header type")
+  hint(prose_false %0 "cannot be used in a header type") hint(prop) hint(itree)
 tbl dec $nestable_struct_in_header(typeIR) : bool
   hint(prose_true %0 "can be used in a struct nested in a header type")
-  hint(prose_false %0 "cannot be used in a struct nested in a header type")
+  hint(prose_false %0 "cannot be used in a struct nested in a header type") hint(prop) hint(itree)
 tbl dec $nestable_array_in_header(typeIR) : bool
   hint(prose_true %0 "can be used in an array nested in a header type")
-  hint(prose_false %0 "cannot be used in an array nested in a header type")
+  hint(prose_false %0 "cannot be used in an array nested in a header type") hint(prop) hint(itree)
 
 tbl def $nestable_header =
   | BOOL => true
@@ -302,7 +302,7 @@ rule Type/headerTypeIR:
 
 tbl dec $nestable_headerUnion(typeIR) : bool
   hint(prose_true %0 "can be used in a header union type")
-  hint(prose_false %0 "cannot be used in a header union type")
+  hint(prose_false %0 "cannot be used in a header union type") hint(prop) hint(itree)
 
 tbl def $nestable_headerUnion =
   | nameTypeIR => true
@@ -318,10 +318,10 @@ rule Type/headerUnionTypeIR:
 
 tbl dec $nestable_enum_serializable(typeIR) : bool
   hint(prose_true %0 "can be used in a serializable enum type")
-  hint(prose_false %0 "cannot be used in a serializable enum type")
+  hint(prose_false %0 "cannot be used in a serializable enum type") hint(prop) hint(itree)
 tbl dec $nestable_new_in_enum_serializable(typeIR) : bool
   hint(prose_true %0 "can be used in a new type nested in a serializable enum type")
-  hint(prose_false %0 "cannot be used in a new type nested in a serializable enum type")
+  hint(prose_false %0 "cannot be used in a new type nested in a serializable enum type") hint(prop) hint(itree)
 
 tbl def $nestable_enum_serializable =
   | INT `< _ `> => true
@@ -411,13 +411,13 @@ rulegroup Type/recordTypeIR {
 
 tbl dec $nestable_set(typeIR) : bool
   hint(prose_true %0 "can be used in a set type")
-  hint(prose_false %0 "cannot be used in a set type")
+  hint(prose_false %0 "cannot be used in a set type") hint(prop) hint(itree)
 tbl dec $nestable_tuple_in_set(typeIR) : bool
   hint(prose_true %0 "can be used in a tuple nested in a set type")
-  hint(prose_false %0 "cannot be used in a tuple nested in a set type")
+  hint(prose_false %0 "cannot be used in a tuple nested in a set type") hint(prop) hint(itree)
 tbl dec $nestable_sequence_in_set(typeIR) : bool
   hint(prose_true %0 "can be used in a sequence nested in a set type")
-  hint(prose_false %0 "cannot be used in a sequence nested in a set type")
+  hint(prose_false %0 "cannot be used in a sequence nested in a set type") hint(prop) hint(itree)
 
 tbl def $nestable_set =
   | BOOL => true
@@ -540,8 +540,8 @@ rule ReturnType:
 
 dec $directionless_trailing(direction*) : bool
   hint(prose_true "directionless parameters in" %0 "only appear at the end")
-  hint(prose_false "directionless parameters in" %0 "do not only appear at the end")
-dec $directionless_trailing'(bool, direction*) : bool
+  hint(prose_false "directionless parameters in" %0 "do not only appear at the end") hint(prop) hint(itree)
+dec $directionless_trailing'(bool, direction*) : bool hint(prop) hint(itree)
 
 def $directionless_trailing(direction*)
   = $directionless_trailing'(true, $rev_<direction>(direction*))
@@ -556,7 +556,7 @@ def $directionless_trailing'(_, direction_h :: direction_t*)
 
 tbl dec $nestable_action(typeIR) : bool
   hint(prose_true %0 "can be used in an action type")
-  hint(prose_false %0 "cannot be used in an action type")
+  hint(prose_false %0 "cannot be used in an action type") hint(prop) hint(itree)
 
 tbl def $nestable_action =
   | INT => false
@@ -577,7 +577,7 @@ rule CallableType/actionTypeIR:
 
 tbl dec $nestable_definedFunction(typeIR) : bool
   hint(prose_true %0 "can be used in a defined function type")
-  hint(prose_false %0 "cannot be used in a defined function type")
+  hint(prose_false %0 "cannot be used in a defined function type") hint(prop) hint(itree)
 
 tbl def $nestable_definedFunction =
   | TYPEDEF _ typeIR => $nestable_definedFunction(typeIR)
@@ -595,7 +595,7 @@ rule CallableType/definedFunctionTypeIR:
 
 tbl dec $nestable_externFunction(typeIR) : bool
   hint(prose_true %0 "can be used in an extern function type")
-  hint(prose_false %0 "cannot be used in an extern function type")
+  hint(prose_false %0 "cannot be used in an extern function type") hint(prop) hint(itree)
 
 tbl def $nestable_externFunction =
   | TYPEDEF _ typeIR => $nestable_externFunction(typeIR)
@@ -619,7 +619,7 @@ rule CallableType/builtinMethodTypeIR:
 
 tbl dec $nestable_externMethod(typeIR) : bool
   hint(prose_true %0 "can be used in an extern method type")
-  hint(prose_false %0 "cannot be used in an extern method type")
+  hint(prose_false %0 "cannot be used in an extern method type") hint(prop) hint(itree)
 
 tbl def $nestable_externMethod =
   | TYPEDEF _ typeIR => $nestable_externMethod(typeIR)
@@ -650,7 +650,7 @@ rulegroup CallableType/externMethodTypeIR {
 
 tbl dec $nestable_parserApplyMethod(typeIR) : bool
   hint(prose_true %0 "can be used in a parser apply method type")
-  hint(prose_false %0 "cannot be used in a parser apply method type")
+  hint(prose_false %0 "cannot be used in a parser apply method type") hint(prop) hint(itree)
 
 tbl def $nestable_parserApplyMethod =
   | TYPEDEF _ typeIR => $nestable_parserApplyMethod(typeIR)
@@ -669,7 +669,7 @@ rule CallableType/parserApplyMethodTypeIR:
 
 tbl dec $nestable_controlApplyMethod(typeIR) : bool
   hint(prose_true %0 "can be used in a control apply method type")
-  hint(prose_false %0 "cannot be used in a control apply method type")
+  hint(prose_false %0 "cannot be used in a control apply method type") hint(prop) hint(itree)
 
 tbl def $nestable_controlApplyMethod =
   | TYPEDEF _ typeIR => $nestable_controlApplyMethod(typeIR)
@@ -720,7 +720,7 @@ rule ConstructorParameterType:
 
 tbl dec $nestable_constructor_extern(typeIR) : bool
   hint(prose_true %0 "can be used in an extern constructor type")
-  hint(prose_false %0 "cannot be used in an extern constructor type")
+  hint(prose_false %0 "cannot be used in an extern constructor type") hint(prop) hint(itree)
 
 tbl def $nestable_constructor_extern =
   | TYPEDEF _ typeIR => $nestable_constructor_extern(typeIR)
@@ -740,7 +740,7 @@ rule ConstructorType/externObjectTypeIR:
 
 tbl dec $nestable_constructor_parser(typeIR) : bool
   hint(prose_true %0 "can be used in a parser constructor type")
-  hint(prose_false %0 "cannot be used in a parser constructor type")
+  hint(prose_false %0 "cannot be used in a parser constructor type") hint(prop) hint(itree)
 
 tbl def $nestable_constructor_parser =
   | TYPEDEF _ typeIR => $nestable_constructor_parser(typeIR)
@@ -760,7 +760,7 @@ rule ConstructorType/parserObjectTypeIR:
 
 tbl dec $nestable_constructor_control(typeIR) : bool
   hint(prose_true %0 "can be used in a control constructor type")
-  hint(prose_false %0 "cannot be used in a control constructor type")
+  hint(prose_false %0 "cannot be used in a control constructor type") hint(prop) hint(itree)
 tbl def $nestable_constructor_control =
   | TYPEDEF _ typeIR => $nestable_constructor_control(typeIR)
   | parserObjectTypeIR => false
@@ -784,7 +784,7 @@ rule ConstructorType/tableObjectTypeIR:
 
 tbl dec $nestable_constructor_package(typeIR) : bool
   hint(prose_true %0 "can be used in a package constructor type")
-  hint(prose_false %0 "cannot be used in a package constructor type")
+  hint(prose_false %0 "cannot be used in a package constructor type") hint(prop) hint(itree)
 tbl def $nestable_constructor_package =
   | TYPEDEF _ typeIR => $nestable_constructor_package(typeIR)
   | tableObjectTypeIR => false
@@ -804,7 +804,7 @@ rule ConstructorType/packageObjectTypeIR:
 
 tbl dec $definable_constructor(typeIR) : bool
   hint(prose_true %0 "can be constructed")
-  hint(prose_false %0 "cannot be constructed")
+  hint(prose_false %0 "cannot be constructed") hint(prop) hint(itree)
 
 tbl def $definable_constructor =
   | TYPEDEF _ typeIR => $definable_constructor(typeIR)
