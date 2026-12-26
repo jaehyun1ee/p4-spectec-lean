@@ -111,8 +111,8 @@ Run `./bin/p4spectec <command> --help` for command-specific arguments.
 
 ## Running P4 programs
 
-`run` evaluates a relation on a P4 program. Use `Typing#Program` for type checking
-or `Inst#Program` for instantiation. SL is the default interpreter;
+`run` evaluates a relation on a P4 program. Use `Entry#Typing` for type checking
+or `Entry#Inst` for instantiation. SL is the default interpreter;
 `--al`, `--sl`, and `--pl` select a language explicitly.
 
 ```shell

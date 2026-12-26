@@ -276,7 +276,7 @@ rule CallableType/parenthesized:
 ;;;; syntax actionTypeIR =
 ;;;;  ACTION nameIR `( parameterIR* )
 
-dec $callable_action(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_action(cursor, typingContext) : bool hint(prop)
 
 def $callable_action(GLOBAL, TC) = false
 def $callable_action(BLOCK, TC) = false
@@ -307,7 +307,7 @@ rule Call/actionTypeIR:
 ;;;; syntax definedFunctionTypeIR =
 ;;;;  FUNCTION nameIR `( parameterIR* ) `: typeIR
 
-dec $callable_definedFunction(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_definedFunction(cursor, typingContext) : bool hint(prop)
 
 def $callable_definedFunction(GLOBAL, TC) = false
 def $callable_definedFunction(BLOCK, TC)
@@ -351,7 +351,7 @@ rule Call/definedFunctionTypeIR:
 ;;;; syntax externFunctionTypeIR =
 ;;;;  EXTERN_FUNCTION nameIR `( parameterIR* ) `: typeIR
 
-dec $callable_externFunction(cursor, typingContext, nameIR) : bool hint(prop) hint(itree)
+dec $callable_externFunction(cursor, typingContext, nameIR) : bool hint(prop)
 
 def $callable_externFunction(GLOBAL, TC, nameIR) = false
   -- if nameIR = "verify"
@@ -431,7 +431,7 @@ rule Call/builtinMethodTypeIR:
 ;;;;; EXTERN_METHOD `( parameterIR* ) `: typeIR
 ;;;;; EXTERN_METHOD ABSTRACT nameIR `( parameterIR* ) `: typeIR
 
-dec $callable_externMethod(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_externMethod(cursor, typingContext) : bool hint(prop)
 
 def $callable_externMethod(GLOBAL, TC) = false
 def $callable_externMethod(BLOCK, TC)
@@ -508,7 +508,7 @@ rulegroup Call/externMethodTypeIR {
 ;;;; syntax parserApplyMethodTypeIR =
 ;;;;  PARSER_APPLY `( parameterIR* )
 
-dec $callable_parserApplyMethod(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_parserApplyMethod(cursor, typingContext) : bool hint(prop)
 
 def $callable_parserApplyMethod(GLOBAL, TC) = false
 def $callable_parserApplyMethod(BLOCK, TC) = false
@@ -536,7 +536,7 @@ rule Call/parserApplyMethodTypeIR:
 ;;;; syntax controlApplyMethodTypeIR =
 ;;;;  CONTROL_APPLY `( parameterIR* )
 
-dec $callable_controlApplyMethod(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_controlApplyMethod(cursor, typingContext) : bool hint(prop)
 
 def $callable_controlApplyMethod(GLOBAL, TC) = false
 def $callable_controlApplyMethod(BLOCK, TC) = false
@@ -563,7 +563,7 @@ rule Call/controlApplyMethodTypeIR:
 ;;;; tableApplyMethodTypeIR
 ;;;; syntax tableApplyMethodTypeIR = TABLE_APPLY `: typeIR
 
-dec $callable_tableApplyMethod(cursor, typingContext) : bool hint(prop) hint(itree)
+dec $callable_tableApplyMethod(cursor, typingContext) : bool hint(prop)
 
 def $callable_tableApplyMethod(GLOBAL, TC) = false
 def $callable_tableApplyMethod(BLOCK, TC) = false

@@ -29,7 +29,7 @@ pub fn init_pipe(
     host: &mut dyn ArchHost<Ebpf>,
     program: SpecValue,
 ) -> Result<SimState, ExternError> {
-    p4::init_program(host, &p4spectec::qualify!(Ebpf # Init), program)
+    p4::init_program(host, &p4spectec::qualify!(Entry # Ebpf), program)
 }
 
 // == Driver

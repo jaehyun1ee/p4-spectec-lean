@@ -15,7 +15,7 @@ syntax strict =
 
 syntax strictness = map<typeId, strict>
 
-dec $empty_strictness(typeId*) : strictness hint(prop) hint(itree)
+dec $empty_strictness(typeId*) : strictness hint(prop)
 def $empty_strictness(typeId*) = `{ (typeId ':' STRICT)* `}
 
 syntax infer =
@@ -24,7 +24,7 @@ syntax infer =
 
 syntax constraint = map<typeId, infer>
 
-dec $empty_constraint(typeId*) : constraint hint(prop) hint(itree)
+dec $empty_constraint(typeId*) : constraint hint(prop)
 def $empty_constraint(typeId*) = `{ (typeId ':' UNKNOWN)* `}
 
 syntax inference = map<typeId, typeIR>
@@ -33,20 +33,20 @@ syntax inference = map<typeId, typeIR>
 ;; Type inference operations
 ;;
 
-dec $infer(typeId*, parameterIR*, parameterIR*, argumentIR*) : inference hint(prop) hint(itree)
-dec $infer_pair(constraint, parameterIR, argumentIR) : constraint hint(prop) hint(itree)
+dec $infer(typeId*, parameterIR*, parameterIR*, argumentIR*) : inference hint(prop)
+dec $infer_pair(constraint, parameterIR, argumentIR) : constraint hint(prop)
 
-dec $resolve_inference(inference) : inference hint(prop) hint(itree)
-dec $resolve_inference'(typeIR) : typeIR hint(prop) hint(itree)
+dec $resolve_inference(inference) : inference hint(prop)
+dec $resolve_inference'(typeIR) : typeIR hint(prop)
 
-dec $gen_constraint(constraint, typeIR*, typeIR*) : constraint hint(prop) hint(itree)
-dec $gen_constraint_pair(constraint, typeIR, typeIR) : constraint hint(prop) hint(itree)
+dec $gen_constraint(constraint, typeIR*, typeIR*) : constraint hint(prop)
+dec $gen_constraint_pair(constraint, typeIR, typeIR) : constraint hint(prop)
 
-dec $merge_constraint(constraint, constraint) : constraint hint(prop) hint(itree)
-dec $merge_constraint'(constraint, constraint, typeId*, constraint) : constraint hint(prop) hint(itree)
-dec $merge_constraints(constraint, constraint*) : constraint hint(prop) hint(itree)
+dec $merge_constraint(constraint, constraint) : constraint hint(prop)
+dec $merge_constraint'(constraint, constraint, typeId*, constraint) : constraint hint(prop)
+dec $merge_constraints(constraint, constraint*) : constraint hint(prop)
 
-dec $resolve_constraint(strictness, constraint) : inference hint(prop) hint(itree)
+dec $resolve_constraint(strictness, constraint) : inference hint(prop)
 
 ;;
 ;;;; Type inference

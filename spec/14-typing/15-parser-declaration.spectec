@@ -69,7 +69,7 @@ relation ParserLocalDecls:
                  : typingContext parserLocalDeclarationIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "the updated context" %2 "and the typed parser local declarations" %3) hint(prop) hint(itree)
+  hint(prose_out "the updated context" %2 "and the typed parser local declarations" %3) hint(prop)
 
 rulegroup ParserLocalDecls {
 

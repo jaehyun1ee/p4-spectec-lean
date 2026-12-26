@@ -15,7 +15,7 @@ syntax varTypeIR = direction typeIR ctk value?
 
 syntax typeFrame = map<id, varTypeIR>
 
-dec $empty_typeFrame : typeFrame hint(prop) hint(itree)
+dec $empty_typeFrame : typeFrame hint(prop)
 def $empty_typeFrame = $empty_map<id, varTypeIR>
 
 ;; Map from type identifiers to type definitions
@@ -29,12 +29,12 @@ def $empty_typeDefEnv = $empty_map<typeId, typeDefIR>
 
 syntax callableTypeDefEnv = map<callableId, callableTypeDefIR>
 
-dec $empty_callableTypeDefEnv : callableTypeDefEnv hint(prop) hint(itree)
+dec $empty_callableTypeDefEnv : callableTypeDefEnv hint(prop)
 def $empty_callableTypeDefEnv = $empty_map<callableId, callableTypeDefIR>
 
 ;; Map from constructor identifiers to constructor type definitions
 
 syntax constructorTypeDefEnv = map<constructorId, constructorTypeDefIR>
 
-dec $empty_constructorTypeDefEnv : constructorTypeDefEnv hint(prop) hint(itree)
+dec $empty_constructorTypeDefEnv : constructorTypeDefEnv hint(prop)
 def $empty_constructorTypeDefEnv = $empty_map<constructorId, constructorTypeDefIR>

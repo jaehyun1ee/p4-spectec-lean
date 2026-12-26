@@ -15,31 +15,31 @@ relation Type:
   cursor typingContext bound |- typeOrVoid : typeIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out %4 "and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out %4 "and fresh type variables" %5) hint(prop)
 
 relation TypeParameterListOpt:
   cursor typingContext |- typeParameterListOpt : typingContext typeId*
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and type parameters" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and type parameters" %4) hint(prop)
 
 relation TypeArgument:
   cursor typingContext bound |- typeArgument : typeArgumentIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out %4 "and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out %4 "and fresh type variables" %5) hint(prop)
 
 relation TypeArguments:
   cursor typingContext bound |- typeArgument* : typeArgumentListIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out %4 "and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out %4 "and fresh type variables" %5) hint(prop)
 
 relation TypeArgumentList:
   cursor typingContext bound |- typeArgumentList : typeArgumentListIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out %4 "and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out %4 "and fresh type variables" %5) hint(prop)
 
 ;;
 ;;;; Expression typing
@@ -49,7 +49,7 @@ relation Expr:
   cursor typingContext |- expression : typedExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 ;;
 ;;;; Argument typing
@@ -59,13 +59,13 @@ relation Argument:
   cursor typingContext |- argument : argumentIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 relation ArgumentList:
   cursor typingContext |- argumentList : argumentListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 ;;
 ;;;; L-value typing
@@ -75,7 +75,7 @@ relation Lvalue:
   cursor typingContext |- lvalue : typedLvalueIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 ;;
 ;;;; Statement typing
@@ -86,28 +86,28 @@ relation Stmt:
                         : typingContext statementIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation BlockElementStmt:
   typingContext |- blockElementStatement
                  : typingContext blockElementStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation BlockElementStmtList:
   typingContext |- blockElementStatementList
                  : typingContext blockElementStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation Block:
   typingContext |- blockStatement
                  : typingContext blockStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 ;;
 ;;;; Parameter typing
@@ -119,21 +119,21 @@ relation Parameter:
                               : parameterIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out "parameter" %4@", and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out "parameter" %4@", and fresh type variables" %5) hint(prop)
 
 relation ParameterList:
   cursor typingContext |- parameterList
                         : typingContext parameterListIR '#' typeId*
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3@"," %4@", and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out "context" %3@"," %4@", and fresh type variables" %5) hint(prop)
 
 relation ConstructorParameterListOpt:
   typingContext |- constructorParameterListOpt
                  : typingContext constructorParameterListIR '#' typeId*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2@"," %3@", and fresh type variables" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %2@"," %3@", and fresh type variables" %4) hint(prop)
 
 ;;
 ;;;; Extern method/constructor typing
@@ -142,7 +142,7 @@ relation ConstructorParameterListOpt:
 dec $callableId_of_externMethodPrototype(
     externMethodPrototype)
   : callableId
-  hint(prose_in "callable id of " %0) hint(prop) hint(itree)
+  hint(prose_in "callable id of " %0) hint(prop)
 
 def $callableId_of_externMethodPrototype(
     _ (_ name _ `( parameterList `)) ';')
@@ -177,7 +177,7 @@ def $type_of_externMethodPrototypeIR(
 dec $constructorId_of_externConstructorPrototype(
     externConstructorPrototype)
   : constructorId
-  hint(prose_in "constructor id of " %0) hint(prop) hint(itree)
+  hint(prose_in "constructor id of " %0) hint(prop)
 
 def $constructorId_of_externConstructorPrototype(
     _ typeIdentifier `( parameterList `) ';')
@@ -188,14 +188,14 @@ relation ExternMethod:
                         : externMethodPrototypeIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "for an extern object" %1)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 relation ExternConstructor:
   typingContext typeId |- externConstructorPrototype
                         : externConstructorPrototypeIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "for an extern object" %1)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 ;;
 ;;;; Parser typing
@@ -205,66 +205,66 @@ relation ParserSelect:
   typingContext nameIR* |- selectExpression : selectExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and parser state names" %1)
-  hint(prose_out "typed transition statement" %3) hint(prop) hint(itree)
+  hint(prose_out "typed transition statement" %3) hint(prop)
 
 relation ParserTransition:
   typingContext nameIR* |- transitionStatement : transitionStatementIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and parser state names" %1)
-  hint(prose_out "typed transition statement" %3) hint(prop) hint(itree)
+  hint(prose_out "typed transition statement" %3) hint(prop)
 
 relation ParserStmt:
   typingContext |- parserStatement : typingContext parserStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and typed parser statement" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and typed parser statement" %3) hint(prop)
 
 relation ParserBlockElementStmt:
   typingContext |- parserBlockElementStatement
                  : typingContext parserBlockElementStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation ParserBlockElementStmtList:
   typingContext |- parserBlockElementStatementList
                  : typingContext parserBlockElementStatementIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation ParserBlock:
   typingContext |- parserBlockStatement
                  : typingContext parserBlockStatementIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation ParserState:
   typingContext nameIR* |- parserState : parserStateIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and parser state names" %1)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 relation ParserStateList:
   typingContext |- parserStateList : parserStateIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out %2) hint(prop) hint(itree)
+  hint(prose_out %2) hint(prop)
 
 relation ParserLocalDecl:
   typingContext |- parserLocalDeclaration
                  : typingContext parserLocalDeclarationIR
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation ParserLocalDeclList:
   typingContext |- parserLocalDeclarationList
                  : typingContext parserLocalDeclarationIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 ;;
 ;;;; Control typing
@@ -274,13 +274,13 @@ relation TableKey:
   typingContext tableContext |- tableKey : tableContext tableKeyIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation TableKeys:
   typingContext tableContext |- tableKey* : tableContext tableKeyListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation Call_action_partial:
   typingContext |- parameterIR* '@' argumentListIR
@@ -288,19 +288,19 @@ relation Call_action_partial:
   hint(input %0 %1 %2)
   hint(prose_in "typing partial action call on" %1 "with" %2@", under context" %0)
   hint(prose_out "parameters" %3 "for data-plane," %4 "for control-plane,"
-                 "and casted" %5) hint(prop) hint(itree)
+                 "and casted" %5) hint(prop)
 
 relation TableAction:
   typingContext tableContext |- tableAction : tableContext tableActionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation TableActions:
   typingContext tableContext |- tableAction* : tableContext tableActionListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation Call_action_default:
   typingContext |- parameterIR* '@' argumentListIR
@@ -308,75 +308,75 @@ relation Call_action_default:
   hint(input %0 %1 %2)
   hint(prose_in "typing action call on" %1 "with" %2@", under context" %0)
   hint(prose_out "parameters" %3 "for data-plane," %4 "for control-plane,"
-                 "and casted" %5) hint(prop) hint(itree)
+                 "and casted" %5) hint(prop)
 
 relation TableDefaultAction:
   typingContext tableContext |- initializer : tableActionReferenceIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 relation TableEntry_keyset:
   typingContext tableContext |- keysetExpression : tableEntryState keysetExpressionIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table entry state" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table entry state" %3 "and" %4) hint(prop)
 
 relation TableEntry_action:
   typingContext tableContext |- tableActionReference : tableActionReferenceIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out %3) hint(prop) hint(itree)
+  hint(prose_out %3) hint(prop)
 
 relation TableEntry_priority:
   typingContext |- tableEntryPriority : tableEntryPriorityIR
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out %2) hint(prop) hint(itree)
+  hint(prose_out %2) hint(prop)
 
 relation TableEntry:
   typingContext tableContext |- tableEntry : tableEntryState tableEntryIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table entry state" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table entry state" %3 "and" %4) hint(prop)
 
 relation TableProperty:
   typingContext tableContext |- tableProperty : tableContext tablePropertyIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation TableProperties:
   typingContext tableContext |- tableProperty* : tableContext tablePropertyListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "table context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "table context" %3 "and" %4) hint(prop)
 
 relation Table:
   typingContext |- tableProperty* : tableContext tablePropertyListIR
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation TableType:
   typingContext tableContext |- name : typingContext typeIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %0 "and table context" %1)
-  hint(prose_out "context" %3 "and type of table" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and type of table" %4) hint(prop)
 
 relation ControlLocalDecl:
   typingContext |- controlLocalDeclaration
                  : typingContext controlLocalDeclarationIR
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation ControlLocalDeclList:
   typingContext |- controlLocalDeclarationList
                  : typingContext controlLocalDeclarationIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1@", under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 ;;
 ;;;; Declaration typing
@@ -387,53 +387,53 @@ relation VarDecl:
                         : typingContext variableDeclarationIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation ConstDecl:
   cursor typingContext |- constantDeclaration
                         : typingContext constantDeclarationIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation InstDecl:
   cursor typingContext |- instantiation
                         : typingContext instantiationIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation FuncDecl:
   cursor typingContext |- functionDeclaration
                         : typingContext functionDeclarationIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation ActionDecl:
   cursor typingContext |- actionDeclaration
                         : typingContext actionDeclarationIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2@", under context" %1 "at" %0)
-  hint(prose_out "context" %3 "and" %4) hint(prop) hint(itree)
+  hint(prose_out "context" %3 "and" %4) hint(prop)
 
 relation Decl:
   typingContext |- declaration : typingContext declarationIR
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation Decls:
   typingContext |- declaration* : typingContext declarationIR*
   hint(input %0 %1)
   hint(prose_in "typing" %1 "under context" %0)
-  hint(prose_out "context" %2 "and" %3) hint(prop) hint(itree)
+  hint(prose_out "context" %2 "and" %3) hint(prop)
 
 relation Program:
   |- p4program : p4programIR
   hint(input %0)
   hint(prose_in "typing" %0)
-  hint(prose_out "typed P4 program" %1) hint(prop) hint(itree)
+  hint(prose_out "typed P4 program" %1) hint(prop)
 
 ;;
 ;;;; Call/instantiation convention
@@ -451,7 +451,7 @@ relation Call_convention_expr:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "checking calling convention of" %4 "applied to" %3
              @", under context" %1 "and action context" %2 "at" %0)
-  hint(prose_out "casted" %5) hint(prop) hint(itree)
+  hint(prose_out "casted" %5) hint(prop)
 
 relation Call_convention_arg:
   cursor typingContext actctxt |- parameterIR '@' argumentIR
@@ -459,7 +459,7 @@ relation Call_convention_arg:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "checking calling convention of" %4 "applied to parameter type" %3
              @", under context" %1 "and action context" %2 "at" %0)
-  hint(prose_out "casted" %5) hint(prop) hint(itree)
+  hint(prose_out "casted" %5) hint(prop)
 
 relation Call_convention:
   cursor typingContext actctxt |- parameterIR* '@' argumentListIR
@@ -467,7 +467,7 @@ relation Call_convention:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "checking calling convention of" %4 "applied on" %3@
                 ", under context" %1 "and action context" %2 "at" %0)
-  hint(prose_out "casted" %5) hint(prop) hint(itree)
+  hint(prose_out "casted" %5) hint(prop)
 
 ;;
 ;;;; Callable typing
@@ -478,7 +478,7 @@ relation Call_convention:
 ;; and also identifies the ids of default/optional arguments (id*)
 
 dec $is_static_callableTypeIR(callableTypeIR) : ctk
-  hint(prose_in "compile-time known-ness of" %0) hint(prop) hint(itree)
+  hint(prose_in "compile-time known-ness of" %0) hint(prop)
 def $is_static_callableTypeIR(EXTERN_FUNCTION "static_assert" `( _ `) ':' _)
   = LCTK
 def $is_static_callableTypeIR(builtinSizeMethodTypeIR) = LCTK
@@ -487,7 +487,7 @@ def $is_static_callableTypeIR(_) = DYN
 
 dec $is_static_assert_callableTypeIR(callableTypeIR) : bool
   hint(prose_true %0 "is a static_assert call")
-  hint(prose_false %0 "is not a static_assert call") hint(prop) hint(itree)
+  hint(prose_false %0 "is not a static_assert call") hint(prop)
 def $is_static_assert_callableTypeIR(EXTERN_FUNCTION "static_assert" `( _ `) ':' _)
   = true
 def $is_static_assert_callableTypeIR(_) = false
@@ -497,13 +497,13 @@ relation CallableTarget:
   cursor typingContext |- callableTarget : callableTargetIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "as a callable target, under cursor" %0 "and context" %1)
-  hint(prose_out "typed callable target" %3) hint(prop) hint(itree)
+  hint(prose_out "typed callable target" %3) hint(prop)
 
 relation CallableTarget_lvalue:
   cursor typingContext |- lvalue : callableTargetIR
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "as a callable target, under cursor" %0 "and context" %1)
-  hint(prose_out "typed callable target" %3) hint(prop) hint(itree)
+  hint(prose_out "typed callable target" %3) hint(prop)
 
 relation CallableType:
   cursor typingContext bound
@@ -513,7 +513,7 @@ relation CallableType:
   hint(prose_in "finding type of callable call" %3 `< %4 `> `( %5 `)@
                 ", under cursor" %0 "and context" %1@", avoiding" %2)
   hint(prose_out "callable type" %6 "with fresh type variables" %7@
-                 ", defaults" %8 "and optionals" %9) hint(prop) hint(itree)
+                 ", defaults" %8 "and optionals" %9) hint(prop)
 
 ;; Checks that an action/function/method invocation is valid,
 ;; gets the return type,
@@ -528,7 +528,7 @@ relation Call:
   hint(prose_in "typing invocation" %2 `< %3 `> `( %5 `) "with omitted type arguments"
                 %4@", defaults" %6 "and optionals" %7@
                 ", under cursor" %0 "and context" %1)
-  hint(prose_out "return type" %8 "with inferred" %9 "and casted" %10) hint(prop) hint(itree)
+  hint(prose_out "return type" %8 "with inferred" %9 "and casted" %10) hint(prop)
 
 ;;
 ;;;; Constructor typing
@@ -545,7 +545,7 @@ relation ConstructorType:
   hint(prose_in "finding type of constructor call"
                 %3 `( %4 `) @", under cursor" %0 "and context" %1@", avoiding" %2)
   hint(prose_out %5 "with fresh type variables" %6@
-                 ", defaults" %7 "and optionals" %8) hint(prop) hint(itree)
+                 ", defaults" %7 "and optionals" %8) hint(prop)
 
 ;; Checks that a constructor invocation is valid,
 ;; gets the return type,
@@ -564,4 +564,4 @@ relation Inst:
              %5@", defaults" %7 "and optionals" %8
              ", under cursor" %0@", context" %1
              @", and" %2 "instantiation site context")
-  hint(prose_out "constructed type" %9 "with inferred" %10 "and casted" %11) hint(prop) hint(itree)
+  hint(prose_out "constructed type" %9 "with inferred" %10 "and casted" %11) hint(prop)

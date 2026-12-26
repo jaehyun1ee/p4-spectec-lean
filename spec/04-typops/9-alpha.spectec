@@ -24,13 +24,13 @@ relation ExternMethodType_alpha:
   externMethodTypeIR ~~ externMethodTypeIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop)
 
 relation ExternMethodTypeDef_alpha:
   externMethodTypeDefIR ~~ externMethodTypeDefIR
   hint(input %0 %1)
   hint(prose_true %0 "and" %1 "are the same type")
-  hint(prose_false %0 "and" %1 "are not the same type") hint(prop) hint(itree)
+  hint(prose_false %0 "and" %1 "are not the same type") hint(prop)
 
 ;;
 ;;;; Alpha-equivalence of types

@@ -63,19 +63,19 @@ rule Extern_init:
 ;;
 ;;;; Program initialization
 ;;;;
-;;;; syntax p4program
+;;;; syntax p4programIR
 ;;
 
 relation Program_init:
-  |- p4program : evalContext store
+  |- p4programIR : evalContext store
   hint(input %0)
   hint(prose_in "initializing the evaluation context and store for" %0)
   hint(prose_out "the resulting evaluation context" %1@" and store" %2) hint(itree)
 
 rule Program_init:
-  |- p4program : EC STO
+  |- p4programIR : EC STO
   -- Program:
-      |- p4program : globalEvalLayer STO
+      |- p4programIR : globalEvalLayer STO
   -- if blockEvalLayer = { TYPE $empty_theta,
                            CALLABLE $empty_callableDefEnv,
                            STATE $empty_stateEnv,

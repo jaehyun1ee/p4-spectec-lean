@@ -13,7 +13,7 @@ dec $name(name) : nameIR
 def $name(name) = $print_<name>(name)
 
 dec $tableCustomName(tableCustomName) : nameIR
-  hint(prose_in "the name of" %0) hint(prop) hint(itree)
+  hint(prose_in "the name of" %0) hint(prop)
 def $tableCustomName(tableCustomName)
   = $print_<tableCustomName>(tableCustomName)
 
@@ -57,11 +57,11 @@ syntax callableId = callTargetId
 syntax constructorId = callTargetId
 
 dec $callableId(name, parameterList) : callableId
-  hint(prose_in "the callable identifier for" %0 `( %1 `)) hint(prop) hint(itree)
-dec $callableId'(parameterList) : id* hint(prop) hint(itree)
+  hint(prose_in "the callable identifier for" %0 `( %1 `)) hint(prop)
+dec $callableId'(parameterList) : id* hint(prop)
 
 dec $constructorId(name, constructorParameterListOpt) : constructorId
-  hint(prose_in "the constructor identifier for" %0 %1) hint(prop) hint(itree)
+  hint(prose_in "the constructor identifier for" %0 %1) hint(prop)
 
 def $callableId(name, parameterList)
   = $name(name) `( $callableId'(parameterList) `)

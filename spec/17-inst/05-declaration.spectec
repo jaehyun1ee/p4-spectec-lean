@@ -653,9 +653,7 @@ rulegroup Decls {
 ;;
 
 rule Program:
-  |- p4program : IC_1.GLOBAL STO_1
-  ---- ;; type check the program
-  -- Typing#Program: |- p4program : (declarationIR* ';')
+  |- (declarationIR* ';') : IC_1.GLOBAL STO_1
   ---- ;; instantiate the declarations
   -- if IC_0 = $empty_instContext
   -- if STO_0 = $empty_store

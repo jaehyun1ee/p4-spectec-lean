@@ -10,7 +10,7 @@ use Stdlib
 ;;
 
 dec $expressionNonBrace_as_expression(expressionNonBrace) : expression
-  hint(prose_in "the expression corresponding to" %0) hint(prop) hint(itree)
+  hint(prose_in "the expression corresponding to" %0) hint(prop)
 def $expressionNonBrace_as_expression(literalExpression) = literalExpression
 def $expressionNonBrace_as_expression(referenceExpression) = referenceExpression
 def $expressionNonBrace_as_expression(unaryExpression) = unaryExpression
@@ -108,7 +108,7 @@ def $expression_as_expressionNonBrace(parenthesizedExpression) = parenthesizedEx
 ;;
 
 dec $lvalue_as_expression(lvalue) : expression
-  hint(prose_in "the expression corresponding to" %0) hint(prop) hint(itree)
+  hint(prose_in "the expression corresponding to" %0) hint(prop)
 def $lvalue_as_expression(referenceExpression) = referenceExpression
 def $lvalue_as_expression(lvalue_base '.' member)
   = expression_base '.' member

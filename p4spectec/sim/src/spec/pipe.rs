@@ -38,7 +38,7 @@ use super::{
 
 // == Programs
 
-/// Instantiates `program` with the relation `qid_rel`, such as `V1model#Init`,
+/// Instantiates `program` with the relation `qid_rel`, such as `Entry#V1model`,
 /// giving the state before the first packet.
 pub fn init_program<Arch: Architecture>(
     host: &mut dyn ArchHost<Arch>,

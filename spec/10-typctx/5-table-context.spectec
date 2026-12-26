@@ -54,7 +54,7 @@ var TBLS : tableEntryState
 ;; Constructor
 ;;
 
-dec $empty_tableContext: tableContext hint(prop) hint(itree)
+dec $empty_tableContext: tableContext hint(prop)
 def $empty_tableContext
     = { KEYS eps,
         ACTIONS eps,
@@ -75,7 +75,7 @@ def $empty_tableContext
 ;;; Adder for keys
 
 dec $add_key(tableContext, id, typeIR) : tableContext
-  hint(prose_in %0 "with match key" %1 "of type" %2 "added") hint(prop) hint(itree)
+  hint(prose_in %0 "with match key" %1 "of type" %2 "added") hint(prop)
 
 def $add_key(TBLC, id, typeIR)
   = TBLC[ .KEYS = TBLC.KEYS ++ [ matchKey ] ]
@@ -85,7 +85,7 @@ def $add_key(TBLC, id, typeIR)
 
 dec $add_action(tableContext, prefixedNameIR, parameterIR*, argumentListIR)
   : tableContext
-  hint(prose_in %0 "with match action" %1 `( %2 `) "applied using" %3 "added") hint(prop) hint(itree)
+  hint(prose_in %0 "with match action" %1 `( %2 `) "applied using" %3 "added") hint(prop)
 
 def $add_action(TBLC, prefixedNameIR, parameterIR*, argumentListIR)
   = TBLC[ .ACTIONS = TBLC.ACTIONS ++ [ matchAction ] ]
@@ -98,8 +98,8 @@ def $add_action(TBLC, prefixedNameIR, parameterIR*, argumentListIR)
 
 dec $is_lpm_key(tableKeyIR) : bool
   hint(prose_true "match kind of table key" %0 "is lpm")
-  hint(prose_false "match kind of table key" %0 "is not lpm") hint(prop) hint(itree)
-dec $is_lpm_key'(nameIR) : bool hint(prop) hint(itree)
+  hint(prose_false "match kind of table key" %0 "is not lpm") hint(prop)
+dec $is_lpm_key'(nameIR) : bool hint(prop)
 
 def $is_lpm_key(_ '#' _ ':' nameIR _ ';') = $is_lpm_key'(nameIR)
 
@@ -138,7 +138,7 @@ def $requires_priority_tableKeysPropertyIR(KEY '=' `{ tableKeyIR* `})
 ;;; Updater for modes
 
 dec $update_mode(tableContext, tableKeyIR*) : tableContext
-  hint(prose_in %0 "with match mode updated based on keys" %1) hint(prop) hint(itree)
+  hint(prose_in %0 "with match mode updated based on keys" %1) hint(prop)
 
 def $update_mode(TBLC, tableKeyIR*)
   = TBLC[ .MODE = PRI ]
@@ -169,8 +169,8 @@ def $update_mode(TBLC, tableKeyIR*)
 
 ;;; Finder for actions
 
-dec $find_action(tableContext, prefixedNameIR) : (parameterIR*, argumentListIR)? hint(prop) hint(itree)
-dec $find_action'(matchAction*, prefixedNameIR) : (parameterIR*, argumentListIR)? hint(prop) hint(itree)
+dec $find_action(tableContext, prefixedNameIR) : (parameterIR*, argumentListIR)? hint(prop)
+dec $find_action'(matchAction*, prefixedNameIR) : (parameterIR*, argumentListIR)? hint(prop)
 
 def $find_action(TBLC, prefixedNameIR) = $find_action'(TBLC.ACTIONS, prefixedNameIR)
 
@@ -194,13 +194,13 @@ dec $set_priorities_of_tableEntryListIR(
     tableEntryState*,
     tableEntryListIR)
   : tableEntryListIR
-  hint(prose_in %2 "with priorities set based on table context" %0 "and entry states" %1) hint(prop) hint(itree)
+  hint(prose_in %2 "with priorities set based on table context" %0 "and entry states" %1) hint(prop)
 dec $set_priorities_of_tableEntryListIR'(
     tableContext,
     nat,
     tableEntryIR*)
-  : tableEntryIR* hint(prop) hint(itree)
-dec $set_priority_of_tableEntryIR(tableEntryIR, nat) : tableEntryIR hint(prop) hint(itree)
+  : tableEntryIR* hint(prop)
+dec $set_priority_of_tableEntryIR(tableEntryIR, nat) : tableEntryIR hint(prop)
 
 def $set_priorities_of_tableEntryListIR(TBLC, TBLS*, tableEntryIR*)
   = tableEntryIR*
@@ -308,8 +308,8 @@ def $join_tableEntryState(NON_LPM, LPM n) = LPM n
 def $join_tableEntryState(LPM n, NON_LPM) = LPM n
 def $join_tableEntryState(NON_LPM, NON_LPM) = NON_LPM
 
-dec $tableEntry_lpm_prefix(value) : nat hint(prop) hint(itree)
-dec $tableEntry_lpm_prefix'(value, nat) : nat hint(prop) hint(itree)
+dec $tableEntry_lpm_prefix(value) : nat hint(prop)
+dec $tableEntry_lpm_prefix'(value, nat) : nat hint(prop)
 
 def $tableEntry_lpm_prefix(value) = $tableEntry_lpm_prefix'(value, 0)
 def $tableEntry_lpm_prefix'(0 W _, n_prefix) = n_prefix

@@ -46,13 +46,13 @@ def $qualify_objectId(objectId, nameIR) = objectId ++ nameIR
 
 dec $has_at_most_one_name_annotation(annotationList) : bool
   hint(prose_true %0 "has at most one name annotation")
-  hint(prose_false %0 "has more than one name annotation") hint(prop) hint(itree)
+  hint(prose_false %0 "has more than one name annotation") hint(prop)
 def $has_at_most_one_name_annotation(annotationList)
   = $(|$name_annotation(annotationList)| <= 1)
 
 ;;; Finding name annotation
 
-dec $find_name_annotation_opt(annotationList) : annotation? hint(prop) hint(itree)
+dec $find_name_annotation_opt(annotationList) : annotation? hint(prop)
 def $find_name_annotation_opt(_EMPTY) = eps
 def $find_name_annotation_opt(annotation) = annotation
   -- if '@' name `( annotationBody `) = annotation
@@ -71,7 +71,7 @@ def $find_name_annotation_opt(_) = eps
 
 ;;; Adding annotations
 
-dec $add_annotationList(annotationList, annotation?) : annotationList hint(prop) hint(itree)
+dec $add_annotationList(annotationList, annotation?) : annotationList hint(prop)
 
 def $add_annotationList(annotationList, eps) = annotationList
 def $add_annotationList(_EMPTY, annotation) = annotation

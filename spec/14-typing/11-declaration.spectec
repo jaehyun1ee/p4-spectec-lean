@@ -106,7 +106,7 @@ relation InstDecl_non_objectInitializer:
                         : typingContext instantiationIR
   hint(input %0 %1 %2 %3 %4 %5 %6)
   hint(prose_in "typing" %2 %3 `< %4 `> `( %5 `) %6 ';' "under context" %1 "at" %0)
-  hint(prose_out "context" %7 "and" %8) hint(prop) hint(itree)
+  hint(prose_out "context" %7 "and" %8) hint(prop)
 
 rule InstDecl_non_objectInitializer:
   p TC_0 |- annotationList prefixedTypeName `< typeArgumentList `>
@@ -153,7 +153,7 @@ relation ObjectDecl:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "typing" %4 "under context" %1 "with" %2 "and" %3 "at" %0)
   hint(prose_out %5 "and" %6
-                 "of the object declaration and" %7) hint(prop) hint(itree)
+                 "of the object declaration and" %7) hint(prop)
 
 ;;;;; syntax objectDeclaration
 
@@ -233,7 +233,7 @@ relation ObjectDecls:
   hint(prose_in "typing" %4 "under context" %1
                 "with" %2 "and" %3 "at" %0)
   hint(prose_out %5 "and" %6
-                 "of the object declaration block and" %7) hint(prop) hint(itree)
+                 "of the object declaration block and" %7) hint(prop)
 
 rulegroup ObjectDecls {
 
@@ -263,7 +263,7 @@ relation ObjectDeclList:
   hint(input %0 %1 %2)
   hint(prose_in "typing" %2 "under context" %1 "at" %0)
   hint(prose_out %3 "and" %4
-                 "of the object declaration block and" %5) hint(prop) hint(itree)
+                 "of the object declaration block and" %5) hint(prop)
 
 rule ObjectDeclList:
   p TC |- objectDeclarationList
@@ -278,7 +278,7 @@ rule ObjectDeclList:
 dec $subst_externMethodTypeDefEnv(
     externMethodTypeDefEnv, externMethodTypeDefEnv)
   : externMethodTypeDefEnv
-  hint(prose_in "substitution of abstract methods in" %0 "by implementations in" %1) hint(prop) hint(itree)
+  hint(prose_in "substitution of abstract methods in" %0 "by implementations in" %1) hint(prop)
 
 def $subst_externMethodTypeDefEnv(
     externMethodTypeDefEnv_extern, `{ eps `})
@@ -318,7 +318,7 @@ relation InstDecl_objectInitializer:
                         : typingContext instantiationIR
   hint(input %0 %1 %2 %3 %4 %5 %6 %7)
   hint(prose_in "typing" %2 %3 `< %4 `> `( %5 `) %6 '=' `{ %7 `} ';' "under context" %1 "at" %0)
-  hint(prose_out "context" %8 "and" %9) hint(prop) hint(itree)
+  hint(prose_out "context" %8 "and" %9) hint(prop)
 
 rule InstDecl_objectInitializer:
   p TC_0 |- annotationList
@@ -583,7 +583,7 @@ rule Decl/externFunctionDeclaration:
 dec $split_externConstructorOrMethodPrototypeList(
     externConstructorOrMethodPrototypeList)
   : (externConstructorPrototype* , externMethodPrototype*)
-  hint(prose_in %0 "split into constructors and methods") hint(prop) hint(itree)
+  hint(prose_in %0 "split into constructors and methods") hint(prop)
 
 def $split_externConstructorOrMethodPrototypeList(
     externConstructorOrMethodPrototypeList)
@@ -607,7 +607,7 @@ dec $constructorTypeDef_of_externConstructorPrototypeIR(
     externConstructorPrototypeIR)
   : constructorTypeDefIR
   hint(prose_in "the constructor type definition of" %2
-                "with type parameters" %0 "and type" %1) hint(prop) hint(itree)
+                "with type parameters" %0 "and type" %1) hint(prop)
 
 def $constructorTypeDef_of_externConstructorPrototypeIR(
     typeParameterListIR_expl,
@@ -821,7 +821,7 @@ relation Enum_serializable_field:
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3 "under typing context" %0
                 "with enum name" %1 "and underlying" %2)
-  hint(prose_out "context" %4 "and field value" %5) hint(prop) hint(itree)
+  hint(prose_out "context" %4 "and field value" %5) hint(prop)
 
 rule Enum_serializable_field:
   TC_0 nameIR_enum typeIR |- name '=' expression
@@ -844,7 +844,7 @@ relation Enum_serializable_fields:
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing the fields" %3 "of serializable enum" %1
                 "with underlying type" %2 "under context" %0)
-  hint(prose_out "context" %4 "and fields" %5) hint(prop) hint(itree)
+  hint(prose_out "context" %4 "and fields" %5) hint(prop)
 
 rulegroup Enum_serializable_fields {
 
@@ -870,7 +870,7 @@ relation Enum_serializable_fieldList:
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3 "under typing context" %0
                 "with enum name" %1 "and underlying" %2)
-  hint(prose_out "context" %4 "and field values" %6) hint(prop) hint(itree)
+  hint(prose_out "context" %4 "and field values" %6) hint(prop)
 
 rule Enum_serializable_fieldList:
   TC_0 nameIR_enum typeIR |- namedExpressionList

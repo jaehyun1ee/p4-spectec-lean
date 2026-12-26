@@ -1,0 +1,92 @@
+mod Entry
+use Stdlib
+use P4
+use IR
+use Typing
+use Dynamic
+use InstCtx
+use Inst
+use EvalCtx
+
+;;
+;; Entry points for the command line
+;;
+;; Each takes a source P4 program, types it,
+;; and hands the typed program to the phase it names.
+;; Nothing in the other modules refers to them.
+;;
+
+;;
+;;;; Type checking
+;;
+
+relation Typing:
+  |- p4program : p4programIR
+  hint(input %0)
+  hint(prose_in "typing" %0)
+  hint(prose_out "typed P4 program" %1) hint(entry)
+
+rule Typing:
+  |- p4program : p4programIR
+  -- Typing#Program: |- p4program : p4programIR
+
+;;
+;;;; Instantiation
+;;
+
+relation Inst:
+  |- p4program : globalInstLayer store
+  hint(input %0)
+  hint(prose_in "typing and loading" %0)
+  hint(prose_out "global instantiation layer" %1
+                 "and store" %2) hint(entry)
+
+rule Inst:
+  |- p4program : globalInstLayer STO
+  ---- ;; type check the program
+  -- Typing#Program: |- p4program : p4programIR
+  ---- ;; instantiate the typed program
+  -- Inst#Program: |- p4programIR : globalInstLayer STO
+
+;;
+;;;; Architecture initialization
+;;
+
+relation V1model:
+  |- p4program : evalContext arch
+  hint(input %0)
+  hint(prose_in "typing" %0 "and initializing the V1Model architecture")
+  hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(entry)
+
+rule V1model:
+  |- p4program : EC ARCH
+  ---- ;; type check the program
+  -- Typing#Program: |- p4program : p4programIR
+  ---- ;; initialize the architecture
+  -- V1model#Init: |- p4programIR : EC ARCH
+
+relation Ebpf:
+  |- p4program : evalContext arch
+  hint(input %0)
+  hint(prose_in "typing" %0 "and initializing the eBPF architecture")
+  hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(entry)
+
+rule Ebpf:
+  |- p4program : EC ARCH
+  ---- ;; type check the program
+  -- Typing#Program: |- p4program : p4programIR
+  ---- ;; initialize the architecture
+  -- Ebpf#Init: |- p4programIR : EC ARCH
+
+relation Psa:
+  |- p4program : evalContext arch
+  hint(input %0)
+  hint(prose_in "typing" %0 "and initializing the PSA architecture")
+  hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(entry)
+
+rule Psa:
+  |- p4program : EC ARCH
+  ---- ;; type check the program
+  -- Typing#Program: |- p4program : p4programIR
+  ---- ;; initialize the architecture
+  -- Psa#Init: |- p4programIR : EC ARCH

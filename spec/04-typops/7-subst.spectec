@@ -29,7 +29,7 @@ dec $subst_parameterIR'(theta, parameterIR) : parameterIR
   hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_callableTypeIR(theta, callableTypeIR) : callableTypeIR
-  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
+  hint(prose_in %1 "substituted by" %0) hint(prop)
 dec $subst_callableTypeIR'(theta, callableTypeIR) : callableTypeIR
   hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
@@ -39,9 +39,9 @@ dec $subst_callableTypeDefIR'(theta, callableTypeDefIR) : callableTypeDefIR
   hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
 
 dec $subst_constructorTypeIR(theta, constructorTypeIR) : constructorTypeIR
-  hint(prose_in %1 "substituted by" %0) hint(prop) hint(itree)
+  hint(prose_in %1 "substituted by" %0) hint(prop)
 dec $subst_constructorTypeIR'(theta, constructorTypeIR) : constructorTypeIR
-  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop) hint(itree)
+  hint(prose_in %1 "substituted by a non-empty" %0) hint(prop)
 
 ;;
 ;;;; Capture avoidance

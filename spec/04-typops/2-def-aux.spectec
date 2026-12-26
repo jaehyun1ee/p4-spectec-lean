@@ -152,7 +152,7 @@ dec $is_monomorphic_typeDefIR(typeDefIR) : bool
   hint(prose_false %0 "is not monomorphic") hint(prop) hint(itree)
 dec $is_polymorphic_typeDefIR(typeDefIR) : bool
   hint(prose_true %0 "is polymorphic")
-  hint(prose_false %0 "is not polymorphic") hint(prop) hint(itree)
+  hint(prose_false %0 "is not polymorphic") hint(prop)
 
 def $is_monomorphic_typeDefIR(nameTypeDefIR) = true
 def $is_monomorphic_typeDefIR(aliasTypeDefIR) = true

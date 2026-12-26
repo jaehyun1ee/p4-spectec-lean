@@ -147,7 +147,7 @@ pub fn init_pipe(
     host: &mut dyn ArchHost<Psa>,
     program: SpecValue,
 ) -> Result<SimState, ExternError> {
-    p4::init_program(host, &p4spectec::qualify!(Psa # Init), program)
+    p4::init_program(host, &p4spectec::qualify!(Entry # Psa), program)
 }
 
 /// Installs the received packet and metadata for both pipelines.

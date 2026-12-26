@@ -9,23 +9,23 @@ use IR
 
 dec $subexpressions_of_typedExpressionIR(typedExpressionIR)
   : typedExpressionListIR
-  hint(prose_in "the sub-expressions of" %0) hint(prop) hint(itree)
+  hint(prose_in "the sub-expressions of" %0) hint(prop)
 
 dec $subexpressions_of_typedExpressionListIR(typedExpressionListIR)
   : typedExpressionListIR
-  hint(prose_in "the sub-expressions of" %0) hint(prop) hint(itree)
+  hint(prose_in "the sub-expressions of" %0) hint(prop)
 
 dec $subexpressions_of_expressionIR(expressionIR)
   : typedExpressionListIR
-  hint(prose_in "the sub-expressions of" %0) hint(prop) hint(itree)
+  hint(prose_in "the sub-expressions of" %0) hint(prop)
 
 dec $subexpressions_of_argumentIR(argumentIR)
   : typedExpressionListIR
-  hint(prose_in "the sub-expressions of" %0) hint(prop) hint(itree)
+  hint(prose_in "the sub-expressions of" %0) hint(prop)
 
 dec $subexpressions_of_argumentListIR(argumentListIR)
   : typedExpressionListIR
-  hint(prose_in "the sub-expressions of" %0) hint(prop) hint(itree)
+  hint(prose_in "the sub-expressions of" %0) hint(prop)
 
 ;;
 ;; Sub-expressions of expressions

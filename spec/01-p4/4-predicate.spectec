@@ -11,7 +11,7 @@ use Stdlib
 
 dec $is_externConstructorPrototype(
     externConstructorOrMethodPrototype)
-  : bool hint(prop) hint(itree)
+  : bool hint(prop)
 
 def $is_externConstructorPrototype(
     externConstructorPrototype)
@@ -23,7 +23,7 @@ def $is_externConstructorPrototype(
 
 dec $is_externMethodPrototype(
     externConstructorOrMethodPrototype)
-  : bool hint(prop) hint(itree)
+  : bool hint(prop)
 
 def $is_externMethodPrototype(
     externConstructorOrMethodPrototype)

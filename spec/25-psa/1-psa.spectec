@@ -13,17 +13,17 @@ use Arch
 ;;
 
 relation Init:
-  |- p4program : evalContext arch
+  |- p4programIR : evalContext arch
   hint(input %0)
   hint(prose_in "initializing the evaluation context and state for"
                 %0 "in the PSA architecture")
   hint(prose_out "the resulting evaluation context" %1@" and state" %2) hint(itree)
 
 rule Init:
-  |- p4program : EC ARCH
+  |- p4programIR : EC ARCH
   ---- ;; instantiate the program
   -- Program_init:
-      |- p4program : EC STO
+      |- p4programIR : EC STO
   -- if ARCH = { STATE $init_archState, STORE STO }
 
 ;;

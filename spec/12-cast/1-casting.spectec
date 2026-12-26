@@ -15,11 +15,11 @@ syntax castResult =
 relation Expl: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be explicitly cast to" %1)
-  hint(prose_out "casts" %2) hint(prop) hint(itree)
+  hint(prose_out "casts" %2) hint(prop)
 relation Expl_neq: typeIR -> typeIR : castResult
   hint(input %0 %1)
   hint(prose_in "checking if" %0 "can be explicitly cast to" %1 "(when unequal)")
-  hint(prose_out "casts" %2) hint(prop) hint(itree)
+  hint(prose_out "casts" %2) hint(prop)
 
 relation Impl: typeIR -> typeIR : castResult
   hint(input %0 %1)
@@ -661,7 +661,7 @@ rule Impl_neq/fail:
 ;;
 
 dec $reduce_serenum(typedExpressionIR) : typedExpressionIR
-  hint(prose_in %0 "with surrounding serializable enums reduced") hint(prop) hint(itree)
+  hint(prose_in %0 "with surrounding serializable enums reduced") hint(prop)
 
 def $reduce_serenum(typedExpressionIR) = typedExpressionIR_reduced
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -678,7 +678,7 @@ dec $reduce_serenum_unary(
     typedExpressionIR,
     def $check(typeIR) : bool)
   : typedExpressionIR?
-  hint(prose_in "the result of reducing serializable enums in" %0 "until" %1 "is satisfied") hint(prop) hint(itree)
+  hint(prose_in "the result of reducing serializable enums in" %0 "until" %1 "is satisfied") hint(prop)
 
 def $reduce_serenum_unary(typedExpressionIR, def $check)
   = typedExpressionIR
@@ -703,7 +703,7 @@ dec $reduce_serenum_binary(
     typedExpressionIR,
     def $check(typeIR, typeIR) : bool)
   : (typedExpressionIR, typedExpressionIR)?
-  hint(prose_in "the result of reducing serializable enums in" %0 "and" %1 "until" %2 "is satisfied") hint(prop) hint(itree)
+  hint(prose_in "the result of reducing serializable enums in" %0 "and" %1 "until" %2 "is satisfied") hint(prop)
 
 def $reduce_serenum_binary(typedExpressionIR_l, typedExpressionIR_r, def $check)
   = (typedExpressionIR_l, typedExpressionIR_r)
@@ -772,7 +772,7 @@ def $cast_unary(typedExpressionIR, typeIR_to) = eps
 
 dec $cast_binary(typedExpressionIR, typedExpressionIR)
   : (typedExpressionIR, typedExpressionIR)?
-  hint(prose_in %0 "and" %1 "implicitly cast to equal types") hint(prop) hint(itree)
+  hint(prose_in %0 "and" %1 "implicitly cast to equal types") hint(prop)
 
 def $cast_binary(typedExpressionIR_l, typedExpressionIR_r)
   = (typedExpressionIR_l_cast, typedExpressionIR_r)

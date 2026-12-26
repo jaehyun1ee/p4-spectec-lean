@@ -7,12 +7,12 @@ use P4
 ;;
 
 dec $prefixedNonTypeName(prefixedNonTypeName) : prefixedNameIR
-  hint(prose_in "the prefixed name of " %0) hint(prop) hint(itree)
+  hint(prose_in "the prefixed name of " %0) hint(prop)
 def $prefixedNonTypeName(nonTypeName) = _BARE $name(nonTypeName)
 def $prefixedNonTypeName(_ID '.' nonTypeName) = '.' $name(nonTypeName)
 
 dec $prefixedTypeName(prefixedTypeName) : prefixedNameIR
-  hint(prose_in "the prefixed name of " %0) hint(prop) hint(itree)
+  hint(prose_in "the prefixed name of " %0) hint(prop)
 def $prefixedTypeName(typeName) = _BARE $name(typeName)
 def $prefixedTypeName(_TID '.' typeName) = '.' $name(typeName)
 

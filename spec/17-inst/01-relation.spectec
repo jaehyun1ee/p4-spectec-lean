@@ -277,7 +277,7 @@ relation Decls:
   hint(prose_out "context" %4 "and store" %5) hint(itree)
 
 relation Program:
-  |- p4program : globalInstLayer store
+  |- p4programIR : globalInstLayer store
   hint(input %0)
   hint(prose_in "loading" %0)
   hint(prose_out "global instantiation layer" %1

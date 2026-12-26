@@ -94,7 +94,7 @@ relation Parameters:
                               : parameterListIR '#' typeId*
   hint(input %0 %1 %2 %3)
   hint(prose_in "typing" %3@", under context" %1 "at" %0@", avoiding" %2)
-  hint(prose_out "parameters" %4@", and fresh type variables" %5) hint(prop) hint(itree)
+  hint(prose_out "parameters" %4@", and fresh type variables" %5) hint(prop)
 
 rulegroup Parameters {
 

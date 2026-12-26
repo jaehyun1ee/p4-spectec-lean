@@ -9,7 +9,7 @@ use Static
 
 dec $parameterListIR_of_constructorTypeDefIR(constructorTypeDefIR)
   : parameterIR*
-  hint(prose_in "the parameters of" %0) hint(prop) hint(itree)
+  hint(prose_in "the parameters of" %0) hint(prop)
 
 def $parameterListIR_of_constructorTypeDefIR(
     CONSTRUCTOR `< _ ',' _ `> `( constructorParameterIR* `) ':' _)

@@ -97,7 +97,7 @@ pub fn init_pipe(
     host: &mut dyn ArchHost<V1Model>,
     program: SpecValue,
 ) -> Result<SimState, ExternError> {
-    p4::init_program(host, &p4spectec::qualify!(V1model # Init), program)
+    p4::init_program(host, &p4spectec::qualify!(Entry # V1model), program)
 }
 
 /// Installs the received packet as `packet_in`, an empty `packet_out`,
