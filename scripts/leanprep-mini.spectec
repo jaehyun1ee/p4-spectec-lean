@@ -1,0 +1,118 @@
+mod Test
+
+var n : nat
+
+syntax baseType = BOOL | INT
+
+syntax type = baseType | TUPLE type*
+
+syntax expr =
+  | TRUE
+  | NUM nat
+  | NOT expr
+  | NEG expr
+  | TUPLE expr*
+  | CAST type expr
+
+syntax castResult = OK | FAIL
+
+var t : type
+var e : expr
+
+builtin dec $max_nat(nat*) : nat
+
+dec $is_numeric(baseType) : bool
+  hint(prop) hint(itree)
+
+def $is_numeric(INT) = true
+def $is_numeric(_) = false
+  -- otherwise
+
+dec $width(type) : nat
+  hint(prop) hint(itree)
+
+def $width(BOOL) = 1
+def $width(INT) = 32
+def $width(TUPLE t*) = $max_nat($width(t)*)
+
+relation Type_eq: type ~~ type
+  hint(input %0 %1)
+  hint(prop) hint(itree)
+
+rule Type_eq/base:
+  baseType ~~ baseType
+
+rule Type_eq/tuple:
+  TUPLE t_a* ~~ TUPLE t_b*
+  -- (Type_eq: t_a ~~ t_b)*
+
+relation Cast: type -> type : castResult
+  hint(input %0 %1)
+  hint(prop) hint(itree)
+
+relation Cast_neq: type -> type : castResult
+  hint(input %0 %1)
+  hint(prop) hint(itree)
+
+rule Cast/equal:
+  t_a -> t_b : OK
+  -- Type_eq: t_a ~~ t_b
+
+rule Cast/not-equal:
+  t_a -> t_b : castResult
+  -- Type_eq:/ t_a ~~ t_b
+  -- Cast_neq: t_a -> t_b : castResult
+
+rule Cast_neq/widen:
+  BOOL -> INT : OK
+
+rule Cast_neq/tuple:
+  TUPLE t_a* -> TUPLE t_b* : OK
+  -- (Cast: t_a -> t_b : OK)*
+
+rule Cast_neq/fail:
+  t_a -> t_b : FAIL
+  -- otherwise
+
+relation Type_expr: expr : type
+  hint(input %0)
+  hint(prop)
+
+rule Type_expr/true:
+  TRUE : BOOL
+
+rule Type_expr/num:
+  NUM n : INT
+
+rule Type_expr/not:
+  NOT e : BOOL
+  -- Type_expr: e : BOOL
+
+rule Type_expr/neg:
+  NEG e : baseType
+  -- Type_expr: e : baseType
+  -- if $is_numeric(baseType)
+
+rule Type_expr/tuple:
+  TUPLE e* : TUPLE t*
+  -- (Type_expr: e : t)*
+
+rule Type_expr/cast:
+  CAST t e : t
+  -- Type_expr: e : t_e
+  -- Cast: t_e -> t : OK
+
+relation Main: OK
+  hint(prop)
+
+rule Main: OK
+  -- if t_i = INT
+  -- if t_b = BOOL
+  -- if e_n = NEG (NUM 1)
+  -- if e_t = TRUE
+  -- Type_expr: CAST (TUPLE (t_i :: t_i :: eps)) (TUPLE (e_n :: e_t :: eps)) : t
+  -- if t = TUPLE (t_i :: t_i :: eps)
+  -- if $width(t) = 32
+  -- Cast: TUPLE (t_i :: eps) -> t_b : FAIL
+  -- Cast: TUPLE (t_b :: (TUPLE (t_b :: eps)) :: eps) -> TUPLE (t_i :: (TUPLE (t_i :: eps)) :: eps) : OK
+  -- if $is_numeric(BOOL) = false
