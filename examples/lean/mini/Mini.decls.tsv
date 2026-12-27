@@ -19,3 +19,11 @@ Test.Type_expr	relation	Test#Type_expr	Mini.Rel.leanprep_mini_Test_Type_expr	ind
 LeanPrep.Type_expr_list	relation	LeanPrep#Type_expr_list	Mini.Rel.leanprep_mini_Test_Type_expr	inductive	
 Test.Main	relation	Test#Main	Mini.Rel.leanprep_mini_1	inductive	
 LeanPrep.Cast_list	relation	LeanPrep#Cast_list	Mini.Rel.leanprep_mini_1	inductive	
+Exec.Test_is_numeric	tree function	Test#is_numeric	Mini.Exec.Body.leanprep_mini	def	
+Exec.Test_width	tree function	Test#width	Mini.Exec.Body.leanprep_mini	def	
+Exec.Test_Type_eq	tree relation	Test#Type_eq	Mini.Exec.Body.leanprep_mini	def	
+Exec.Test_Cast	tree relation	Test#Cast	Mini.Exec.Body.leanprep_mini	def	
+Exec.Test_Cast_neq	tree relation	Test#Cast_neq	Mini.Exec.Body.leanprep_mini	def	
+Exec.LeanPrep_width_list	tree function	LeanPrep#width_list	Mini.Exec.Body.leanprep_mini	def	
+Exec.LeanPrep_Type_eq_list	tree relation	LeanPrep#Type_eq_list	Mini.Exec.Body.leanprep_mini	def	
+Exec.LeanPrep_Cast_list	tree relation	LeanPrep#Cast_list	Mini.Exec.Body.leanprep_mini	def	

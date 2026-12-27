@@ -1,0 +1,99 @@
+mod Test
+
+syntax anything = ANY
+
+relation Check_width_tuple: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_width_tuple: |- anything
+  -- if $width(TUPLE (INT :: BOOL :: eps)) = 32
+
+relation Check_width_bool: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_width_bool: |- anything
+  -- if $width(BOOL) = 1
+
+relation Check_width_nested: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_width_nested: |- anything
+  -- if $width(TUPLE (BOOL :: (TUPLE (INT :: eps)) :: eps)) = 32
+
+relation Check_width_empty: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_width_empty: |- anything
+  -- if $width(TUPLE eps) = 0
+
+relation Check_numeric_bool: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_numeric_bool: |- anything
+  -- if $is_numeric(BOOL) = false
+
+relation Check_numeric_int: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_numeric_int: |- anything
+  -- if $is_numeric(INT) = true
+
+relation Check_cast_tuple_ok: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_tuple_ok: |- anything
+  -- Cast: TUPLE (BOOL :: eps) -> TUPLE (INT :: eps) : OK
+
+relation Check_cast_tuple_fail: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_tuple_fail: |- anything
+  -- Cast: TUPLE (INT :: eps) -> BOOL : FAIL
+
+relation Check_cast_nested_ok: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_nested_ok: |- anything
+  -- Cast: TUPLE (BOOL :: (TUPLE (BOOL :: eps)) :: eps) -> TUPLE (INT :: (TUPLE (INT :: eps)) :: eps) : OK
+
+relation Check_cast_same_ok: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_same_ok: |- anything
+  -- Cast: INT -> INT : OK
+
+relation Check_cast_narrow_fail: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_narrow_fail: |- anything
+  -- Cast: INT -> BOOL : FAIL
+
+relation Check_cast_length_fail: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_length_fail: |- anything
+  -- Cast: TUPLE (BOOL :: eps) -> TUPLE (INT :: INT :: eps) : FAIL
+
+relation Check_cast_neq_fail: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_cast_neq_fail: |- anything
+  -- Cast_neq: INT -> BOOL : FAIL
+
+relation Check_type_eq_tuple: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_type_eq_tuple: |- anything
+  -- Type_eq: TUPLE (INT :: BOOL :: eps) ~~ TUPLE (INT :: BOOL :: eps)
+
+relation Check_type_eq_not: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_type_eq_not: |- anything
+  -- Type_eq:/ INT ~~ BOOL
+
+relation Check_type_eq_not_length: |- anything
+  hint(input %0)
+  hint(prop)
+rule Check_type_eq_not_length: |- anything
+  -- Type_eq:/ TUPLE (INT :: eps) ~~ TUPLE (INT :: INT :: eps)

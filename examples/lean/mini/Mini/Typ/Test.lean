@@ -12,10 +12,12 @@ set_option maxHeartbeats 0
 inductive Test.baseType : Type where
   | BOOL : Test.baseType
   | INT : Test.baseType
+  deriving BEq
 
 inductive Test.type : Type where
   | BASETYPE : Test.baseType → Test.type
   | TUPLE : List Test.type → Test.type
+  deriving BEq
 
 inductive Test.expr : Type where
   | TRUE : Test.expr
@@ -24,7 +26,9 @@ inductive Test.expr : Type where
   | NEG : Test.expr → Test.expr
   | TUPLE : List Test.expr → Test.expr
   | CAST : Test.type → Test.expr → Test.expr
+  deriving BEq
 
 inductive Test.castResult : Type where
   | OK : Test.castResult
   | FAIL : Test.castResult
+  deriving BEq

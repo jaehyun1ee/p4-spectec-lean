@@ -1,3 +1,6 @@
+import Mini.Exec.Body.leanprep_mini
+import Mini.Exec.Sig
+import Mini.Exec.Tie
 import Mini.Host.leanprep_mini
 import Mini.Rel.leanprep_mini
 import Mini.Rel.leanprep_mini_1
