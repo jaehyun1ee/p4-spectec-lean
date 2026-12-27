@@ -1,0 +1,8 @@
+name = "Mini"
+defaultTargets = ["Mini"]
+
+[[lean_lib]]
+name = "SpecTec"
+
+[[lean_lib]]
+name = "Mini"

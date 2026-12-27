@@ -1,0 +1,21 @@
+lean	kind	source	file	form	reason
+Test.baseType	syntax	Test#baseType	Mini.Typ.Test	inductive	
+Test.type	syntax	Test#type	Mini.Typ.Test	inductive	
+Test.expr	syntax	Test#expr	Mini.Typ.Test	inductive	
+Test.castResult	syntax	Test#castResult	Mini.Typ.Test	inductive	
+Test.max_nat	builtin	Test#max_nat	Mini.Host.leanprep_mini	def	
+Test.is_numericPrior	prior	Test#is_numeric	Mini.Rel.leanprep_mini	inductive	
+Test.is_numeric	function	Test#is_numeric	Mini.Rel.leanprep_mini	inductive	
+Test.width	function	Test#width	Mini.Rel.leanprep_mini_Test_width	inductive	
+LeanPrep.width_list	function	LeanPrep#width_list	Mini.Rel.leanprep_mini_Test_width	inductive	
+Test.Type_eq	relation	Test#Type_eq	Mini.Rel.leanprep_mini_Test_Type_eq	inductive	
+LeanPrep.Type_eq_list	relation	LeanPrep#Type_eq_list	Mini.Rel.leanprep_mini_Test_Type_eq	inductive	
+Test.CastOk	success	Test#Cast	Mini.Rel.leanprep_mini_Test_CastOk	inductive	
+Test.Cast_neqOk	success	Test#Cast_neq	Mini.Rel.leanprep_mini_Test_CastOk	inductive	
+LeanPrep.Cast_listOk	success	LeanPrep#Cast_list	Mini.Rel.leanprep_mini_Test_CastOk	inductive	
+Test.Cast_neq	relation	Test#Cast_neq	Mini.Rel.leanprep_mini	inductive	
+Test.Cast	relation	Test#Cast	Mini.Rel.leanprep_mini	inductive	
+Test.Type_expr	relation	Test#Type_expr	Mini.Rel.leanprep_mini_Test_Type_expr	inductive	
+LeanPrep.Type_expr_list	relation	LeanPrep#Type_expr_list	Mini.Rel.leanprep_mini_Test_Type_expr	inductive	
+Test.Main	relation	Test#Main	Mini.Rel.leanprep_mini_1	inductive	
+LeanPrep.Cast_list	relation	LeanPrep#Cast_list	Mini.Rel.leanprep_mini_1	inductive	
