@@ -110,7 +110,7 @@ pub fn plan(spec: &Spec, table: &mut Table, targets: &Targets, analysis: &Analys
             plan.groups.insert(text.clone(), group.clone());
         }
     }
-    // Read how pass 4 classified each otherwise
+    // Read how the analysis classified each otherwise
     for source in &sources {
         let stated = match (&source.rule_else, analysis.negations.otherwise.get(&source.text)) {
             (None, _) => Stated::Absent,
@@ -219,7 +219,7 @@ pub fn generate(
                 .iter()
                 .find(|error| error.starts_with(&format!("{}:", source.text)))
                 .cloned()
-                .unwrap_or_else(|| String::from("an otherwise pass 4 did not classify"));
+                .unwrap_or_else(|| String::from("an otherwise the analysis did not classify"));
             push(&name, kind, Err(reason));
             continue;
         }
