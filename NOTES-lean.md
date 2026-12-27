@@ -1,0 +1,384 @@
+# P4-SpecTec → Lean 생성기 (2차) 작업 노트
+
+브랜치 `leangen` (기준 `leanprep`, `36385d651`). 워크트리 `/root/leangen-retry/leangen`.
+모든 수치는 이 서버(32코어, 메모리 121GB)에서 2026-12-27 ~ 28 에 실제로 돌려 얻은 값이다.
+돌리지 않은 것은 9절에 따로 적었다.
+
+## 0. 한눈에
+
+| 단계 | 결과 |
+|---|---|
+| 1. AST + 출력기 + 예제 타입 | 됨. `p4spectec lean` 명령 |
+| 2. 예제 관계 | 됨. `lake build` 성공, `sorry` 0, 예제 정리 9개 |
+| 3. 전체 스펙 타입 + 관계 | 됨. 관계 쪽 선언 1,285개 중 placeholder 1개 (`unclassified`), Lean 오류 0 |
+| 4. 예제 ITree 세 층 | 됨. SL 인터프리터와 15개 입력에서 같은 결과, 1개는 알려진 차이 |
+| 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. **실행은 하지 않았다** (9절) |
+
+전체(타입 + 관계 + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
+
+## 1. 구현 위치와 실행 방법
+
+| 무엇 | 어디 |
+|---|---|
+| 생성기 | `p4spectec/core/src/pass/leangen/` (7,591줄) |
+| 진입 함수 | `pass::lean_with_warnings` (elab → algo → `leanprep::analyze` → `leanprep::apply(_, 3)` → `structure::convert`) → `leangen::generate` |
+| CLI | `p4spectec/cli/src/lib.rs` 의 `lean` 명령 |
+| 손으로 쓴 Lean | `p4spectec/lean/SpecTec/{Prelude,Builtin,Exec}.lean` (24 + 59 + 78줄). 생성할 때 출력 폴더로 복사된다 |
+| 예시 | `examples/lean/mini/` (생성 결과 + `MiniExamples.lean` + `MiniRun.lean` + `check.sh`) |
+
+생성기 안의 파일:
+
+| 파일 | 역할 |
+|---|---|
+| `ast.rs` | Lean 문법 트리 (2절) |
+| `print.rs` | 트리 → 텍스트. 이름을 문자열로 바꾸는 유일한 곳 |
+| `name.rs`, `table.rs` | 이름 짓기, 정의마다의 Lean 이름과 모양 |
+| `typ.rs`, `typdef.rs` | 타입 번역, 타입 선언 |
+| `order.rs`, `layout.rs` | SCC 순서, 블록을 파일에 배치 |
+| `support.rs` | 손으로 쓴 Lean 파일의 이름들 |
+| `prop/` | 관계 쪽: `def.rs` 선언, `exp.rs` 식·전제, `inline.rs` 바인딩을 패턴으로 되돌리기 |
+| `exec/` | ITree 쪽: `mod.rs` 요청·본문·tie, `instr.rs` SL 명령, `exp.rs` 식·패턴 |
+
+```bash
+make build
+# 생성: DIR 에 lake 프로젝트를 쓴다 (Spec/…, SpecTec/…, lakefile.toml, lean-toolchain)
+bin/p4spectec lean spec -o DIR                                   # 전체 스펙
+bin/p4spectec lean scripts/leanprep-mini.spectec -o DIR --root Mini
+#   --no-prop / --no-itree   한쪽만 생성
+#   --stats                  생성기가 센 수를 stderr 로
+#   --axiomatize FILE        줄마다 적힌 Lean 이름을 axiom 으로 선언
+#   --keep-bindings          바인딩 전제를 AL 그대로 등식 가설로 둔다
+
+# 컴파일 (elan 이 PATH 에 있어야 한다)
+export PATH=$HOME/.elan/bin:$PATH
+cd DIR && lake build
+
+# 예제 전체 확인: SL 인터프리터 16개 입력 + lake build + 예제 정리 + #guard
+./examples/lean/mini/check.sh
+```
+
+생성 폴더에는 `<Root>.decls.tsv` (선언마다 Lean 이름, 종류, 스펙 이름, 파일, 형태, 실패 이유) 와
+`<Root>.fallbacks.tsv` (5절 항목 11) 가 함께 나온다.
+
+`algo` 와 다른 명령의 동작은 바뀌지 않는다. pass 는 고치지 않았다 (`leanprep/mod.rs` 에서 `mod util` 을 `pub(crate)` 로 연 것이 전부).
+
+## 2. Lean AST 모양과 이유
+
+`ast.rs` 는 생성기가 실제로 내는 만큼만 가진 작은 트리다.
+
+```text
+File   { module, imports(계산됨), decls }
+Decl   = Inductive | Structure | Def | Constant(axiom/opaque) | Instance | Mutual(Vec<Decl>) | …
+Name   { module: ModPath, kind: NameKind, path: Vec<Seg> }   Seg { text, index }
+Term   = Name | App | Lam | Arrow | Forall | Exists | And | Or | Not | Eq | Op
+       | Match | If | Do(Vec<Stmt>) | OrElse | Matches | Tuple | List | Lit | Sort | Wild | …
+Stmt   = Bind(pat, term) | BindOr(pat, term, alt) | Let | LetOr | Expr
+```
+
+- **이름은 구조로 든다.** `Seg.text` 는 스펙 글자 그대로이고 (`not-equal`, `end`), Lean 식별자로 바꾸는 일은 `print::ident` 한 곳에서만 한다. 그래서 이름 규칙이 하나이고 (5절 항목 12), 번역기는 문자열을 이어 붙이지 않는다.
+- **`Raw(String)` 같은 구멍이 없다.** 번역할 수 없는 구성요소는 `Err(이유)` 가 되어 그 정의가 placeholder 로 기록된다.
+- **import 는 계산한다.** 선언 안의 모든 `Name.module` 을 모아 파일 머리의 `import` 를 만든다. `layout` 이 이름마다 파일을 정한 뒤에 채워진다.
+- **출력기는 얇다.** 괄호(우선순위)와 줄바꿈만 정한다. 뜻을 바꾸는 변환은 번역기(`prop/`, `exec/`) 에 있다.
+- 손으로 쓴 Lean 은 고정 `.lean` 파일로 두었다. 생성기가 아는 것은 그 안의 이름뿐이다 (`support.rs`).
+
+`prop/inline.rs` (바인딩 전제를 패턴으로 되돌리기) 는 AL → AL 변환이지만 leanprep pass 로 두지 않았다. 결과가 실행되지 않고 논리로만 읽히는 변환이어서 인터프리터가 돌릴 수 없기 때문이다 (인터프리터는 이 전제로 입력을 묶는다). 그래서 `NOTES.md` 의 pass 재검증 대상이 아니다.
+
+## 3. 생성 파일 배치
+
+```text
+DIR/
+  lakefile.toml, lean-toolchain (v4.36.0), Spec.lean (모든 파일을 import)
+  SpecTec/Prelude.lean, Builtin.lean, Exec.lean      손으로 쓴 것
+  Spec/Typ/<모듈>.lean                               타입: 스펙 모듈마다 한 파일
+  Spec/Host/<스펙 파일>.lean                         builtin, extern 선언
+  Spec/Rel/<스펙 폴더>/<스펙 파일>.lean               관계: 스펙 파일마다
+  Spec/Rel/<스펙 폴더>/<스펙 파일>_<대표 이름>.lean   서로 부르는 관계 묶음 하나 = 한 파일
+  Spec/Exec/Sig.lean                                 ITree 시그니처 (요청 타입)
+  Spec/Exec/Body/<스펙 폴더>/<스펙 파일>.lean         ITree 본문: 스펙 파일마다. 서로 import 하지 않는다
+  Spec/Exec/Tie.lean                                 ITree tie (요청 → 본문)
+```
+
+전체 스펙의 `Spec/` 아래 파일: **171개**, 4,423,050 바이트. 생성은 결정적이다 (네 번 생성해 모두 같음을 확인).
+
+| 층 | 파일 수 | 바이트 | 파일별 컴파일 시간 (초): 최소 / 중앙 / p90 / 최대 / 합 |
+|---|---|---|---|
+| `Typ` | 17 | 120,165 | 0.13 / 0.17 / 11.12 / 36.22 / 50.6 |
+| `Host` | 9 | 6,674 | 0.12 / 0.14 / 0.17 / 0.17 / 1.3 |
+| `Rel` | 88 | 2,299,425 | 0.14 / 0.21 / 1.44 / 12.42 / 55.1 |
+| `Exec` | 57 (Sig 1, Body 55, Tie 1) | 1,996,786 | 0.15 / 0.23 / 0.90 / 15.91 / 38.7 |
+| 전체 | 171 | 4,423,050 | 0.13 / 0.21 / 0.84 / 39.82 / 157.3 |
+
+파일 크기: 최소 307, 중앙 9,746, p90 65,556, 최대 296,135 바이트.
+시간은 빌드가 끝난 프로젝트에서 파일 하나씩 `lake env lean <파일>` 을 8개 병렬로 돌려 잰 것이다 (층별 줄과 전체 줄은 서로 다른 실행이라 값이 조금 다르다). 이 측정 뒤에 파일 머리 주석의 문구 두 줄을 고쳤다. Lean 선언은 같고 바이트 수만 파일마다 수십 바이트 다르다.
+
+가장 느린 파일 10개 (전체 실행 기준):
+
+| 초 | 최대 메모리 | 바이트 | 파일 |
+|---|---|---|---|
+| 39.82 | 3.38GB | 39,947 | `Spec/Typ/IR.lean` |
+| 17.05 | 1.86GB | 120,915 | `Spec/Exec/Sig.lean` |
+| 14.43 | 0.95GB | 92,344 | `Spec/Rel/x05_valops/x2_operations_ValOps_cast_op.lean` |
+| 13.62 | 1.58GB | 41,527 | `Spec/Typ/P4.lean` |
+| 8.57 | 0.94GB | 234,548 | `Spec/Rel/x14_typing/x01_relation_Typing_Type_.lean` |
+| 6.46 | 0.75GB | 60,542 | `Spec/Rel/x04_typops/x7_subst_TypOps_subst_typeIR.lean` |
+| 2.98 | 0.68GB | 34,527 | `Spec/Rel/x04_typops/x6_free_TypOps_free_typeIR.lean` |
+| 2.36 | 0.73GB | 287,939 | `Spec/Exec/Body/x21_eval/x01_relation.lean` |
+| 2.20 | 0.73GB | 239,570 | `Spec/Exec/Body/x05_valops/x2_operations.lean` |
+| 2.08 | 0.66GB | 43,470 | `Spec/Rel/x11_wf/x1_wellformed_Wf_Type_.lean` |
+
+느린 것은 큰 파일이 아니라 큰 `mutual` 블록이다. `Typ/IR.lean` 은 40KB 인데 가장 느리고, 본문 파일은 288KB 여도 2초대다.
+`Typ/IR.lean` 과 `Typ/P4.lean` 이 느린 것의 대부분은 `deriving BEq` 때문이다 (4절 단계 3).
+
+파일 이름의 `x14_` 같은 `x` 는 Lean 모듈 이름이 숫자로 시작할 수 없어서 붙는다 (이름 규칙과 같은 규칙).
+
+## 4. 단계별 결과
+
+### 단계 1 — AST, 출력기, 예제 타입 : 됨
+
+`scripts/leanprep-mini.spectec` 의 타입 4개가 `Mini/Typ/Test.lean` 로 나오고 컴파일된다. `p4spectec lean` 명령을 추가했다.
+
+### 단계 2 — 예제 관계 : 됨
+
+- `examples/lean/mini` : `lake build` 성공 (ITree 포함 30 작업), `sorry` 0, `axiom` 0.
+- `$is_numeric` 은 `Prior` 형태 (`is_numericPrior`, `¬ is_numericPrior b`), `Cast_neq` 는 `Success` 형태 (`Cast_neqOk`, `¬ ∃ r', Cast_neqOk a b r'`) 로 나온다.
+- `MiniExamples.lean` 의 정리 9개가 컴파일된다. 요구된 셋이 들어 있다:
+  `Cast (TUPLE [BOOL]) (TUPLE [INT])` 는 `OK`, `Cast (TUPLE [INT]) BOOL` 은 `FAIL`, `$is_numeric BOOL` 은 `false`.
+
+### 단계 3 — 전체 스펙 타입 + 관계 : 됨
+
+생성 (`--no-itree`): 1.06초, 최대 메모리 194MB. 관계 쪽만의 파일은 `Spec/` 아래 114개다.
+
+선언 (`Spec.decls.tsv`):
+
+| 종류 | 형태 | 수 |
+|---|---|---|
+| syntax | `inductive` 495, `structure` 14, `abbrev` 101, `opaque` 2 | 612 |
+| function (`dec`/`def`) | `inductive` 989, placeholder(`axiom`) 1 | 990 |
+| relation | `inductive` | 205 |
+| otherwise 보조 | `XPrior` 55, `XOk` 35 | 90 |
+| builtin | `def` 12, `opaque` 30, `axiom` 7 | 49 |
+| extern (함수·관계) | `opaque` 3, `axiom` 2 | 5 |
+
+- **placeholder 1개**: `Anno#find_name_annotation_opt`. `Analysis.unclassified` 에 든 그 하나이고, 같은 타입의 `axiom` 으로 선언된다.
+- **`axiom` 은 모두 10줄** (builtin 7, extern 2, placeholder 1), `opaque` 는 37줄 (타입 2, builtin 30, extern 3, 그리고 extern 타입의 `beq` 2). `sorry` 0.
+- 생성기가 센 수: 부정된 관계 전제 (`¬ R …`) 5, 조건을 `Bool` 값으로 쓴 곳 117, 재귀 쪽 전제를 뺀 `Prior` 21 (5절 항목 8).
+
+가장 큰 묶음 `Typing#Expr` 이 든 파일 (`x01_relation_Typing_Type_.lean`, 관계 20개가 한 `mutual`, 234,548 바이트) 을 먼저 빌드했다:
+
+| 무엇 | 벽시계 | 최대 메모리 |
+|---|---|---|
+| 이 파일과 그것이 import 하는 것만 (빈 상태에서, 작업 161개) | 79.0초 | 3.54GB |
+| 관계 쪽 전체를 빈 상태에서 (`--no-itree`, 작업 236개) | 82.2초 | 3.54GB |
+
+두 값이 비슷한 것은 시간 대부분이 타입 파일(`Typ/IR.lean`) 을 기다리는 데 쓰이기 때문이다. `deriving BEq` 를 넣기 전(ITree 쪽을 만들기 전) 의 같은 측정은 26.5초 / 1.31GB, 전체 41.6초 / 1.31GB 였다. `BEq` 는 ITree 본문이 값을 비교하려고 필요한데, 타입 파일의 컴파일 시간을 크게 늘린다 (`Typ/IR.lean` 9.3초 → 40초). `--no-itree` 일 때도 `BEq` 를 낸다.
+
+### 단계 4 — 예제 ITree 세 층 : 됨
+
+`Mini/Exec/Sig.lean` (요청), `Mini/Exec/Body/leanprep_mini.lean` (본문 8개), `Mini/Exec/Tie.lean` 이 나오고 컴파일된다.
+
+SL 인터프리터와 비교한 방법: `MiniCheck.spectec` 에 입력마다 `relation Check_<이름>` 을 두고 `p4spectec run --rel Test#Check_<이름>` 으로 돌린다. 같은 입력을 `MiniRun.lean` 의 `#guard` 가 생성된 트리로 돌린다 (연료 100 의 실행기 `SpecTec.run`). `check.sh` 가 둘을 모두 돌린다.
+
+| 입력 | 인터프리터 | Lean |
+|---|---|---|
+| `$width` 3개, `$is_numeric` 2개, `Cast` 6개, `Cast_neq` 1개, `Type_eq` 3개 (모두 15개) | passed | 같은 값 |
+| `$width(TUPLE [])` | 오류 (builtin `max_nat` 이 빈 리스트를 거부) | `0` |
+
+- 마지막 줄이 알려진 차이다. Lean 함수는 전함수여서 `max_nat []` 에 값(0) 을 주었다 (`SpecTec/Builtin.lean` 에 함수마다 적혀 있다).
+- `#guard` 는 22개다. 위 16개 외에 연료가 모자라면 바깥 `none` 이 되는 것, 최상위 진입점 `enter` 가 실패를 `stuck` 으로 바꾸는 것을 확인한다.
+- `#guard` 의 기대값을 일부러 틀리게 바꾸면 빌드가 실패하는 것을 확인했다 (검사가 실제로 값을 본다).
+
+### 단계 5 — 전체 스펙 ITree : 생성·컴파일 됨, 실행은 안 함
+
+생성 (전체): 1.17초, 최대 메모리 220MB.
+
+| 무엇 | 수 |
+|---|---|
+| 본문 (`def`) | 1,040 (함수 860, 관계 180). placeholder 0 |
+| 요청 (`Exec.Req_*` 의 생성자) | 1,052 = 본문 1,040 + extern 5 + builtin 7 |
+| 요청 묶음 (`Exec.Req_<모듈>` 타입) | 27, 그 위에 `Exec.Req` |
+| 본문 파일 | 55 |
+
+SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 977, `result` 701, 관계 호출 513, `if … holds` 46.
+생성된 본문에서 센 수 (파일 머리의 주석 제외): `call (…)` 2,978, `SpecTec.check` 2,369, `<|>` 225, `List.mapM` 133, `SpecTec.attempt` 46, `SpecTec.ofOption` 21.
+
+전체 빌드 (빈 상태에서, 타입 + 관계 + ITree): **벽시계 1분 25.9초, CPU 사용자 시간 208.0초, 최대 메모리 3.53GB, 작업 352개, 오류 0**.
+이미 타입·관계가 빌드된 상태에서 ITree 층만 다시 빌드하면 25.1초 / 1.85GB 다.
+
+여기까지 오는 동안 Lean 이 거부한 것과 고친 것 (모두 생성기를 고쳤고, 정의 이름으로 갈라 처리한 것은 없다):
+
+| Lean 오류 | 원인 | 고친 방법 |
+|---|---|---|
+| `tag for constructor … is too big` (1건 + 뒤따르는 97건) | 요청 타입 하나에 생성자 1,045개. Lean 런타임이 못 다룬다 | 요청을 스펙 모듈별 묶음(최대 128개) 으로 나누고 `Exec.Req` 는 묶음마다 생성자 하나 |
+| `Unknown identifier` 607건, `invalid binder name` 12건 | `let C a b := e` 를 Lean 이 함수 `C` 의 정의로 읽는다 | 패턴을 괄호로: `let (C a b) := e` |
+| `Application type mismatch` 6건 등 | 본문 이름 `Exec.IR.f` 안에서 `IR.id` 같은 이름이 `Exec.IR.…` 로 먼저 풀린다 | 본문 이름을 `Exec.IR_f` 로 (네임스페이스를 만들지 않는다) |
+| `not supported by code generator` 15건 | `axiom` 으로 선언된 builtin 7개를 본문이 계산에 쓴다 | 그 builtin 들을 extern 처럼 host 에게 묻는 요청으로 |
+| 생성기 쪽: "반복 패턴에의 바인딩" 79건 | `(pat)*` 에 묶는 `let` | 원소마다 패턴을 풀어 다시 모은다 (`List.map`/`List.mapM`) |
+
+## 5. 대응표
+
+### 5.1 AL (P1–P3 뒤) → Lean 관계
+
+| AL | Lean |
+|---|---|
+| `syntax` variant | `inductive T : Type`, 경우마다 생성자 |
+| `syntax` struct | `structure` (재귀에 낀 struct 는 생성자 `mk_` 하나인 `inductive` 와 필드 함수) |
+| `syntax` 별칭 | `abbrev` (`mutual` 블록 안에서 쓰이면 펼친다) |
+| extern `syntax` | `opaque T : Type` + `opaque T.beq` + `instance : BEq T` |
+| 타입 파라미터 | `(K : Type)` |
+| `dec`/`def` 함수 | `inductive Mod.f : 입력… → 결과 → Prop`, 절마다 생성자 (`c0`, `c1`, …). Lean `def` 는 쓰지 않는다 |
+| table 함수 | 같은 모양, 행마다 생성자 |
+| `relation`/`rule` | `inductive Mod.R : 입력… → 출력… → Prop`, 규칙 경로마다 생성자 (규칙 이름) |
+| 규칙 전제 `R: …` | 가설 `(h : Mod.R 인자…)` |
+| 식 안의 함수 호출 `$f(e)` | 새 변수 `c_0` 과 가설 `(h : Mod.f e c_0)` |
+| `if` 조건 | 명제. `=`, `∧`, `∨`, `¬`, 비교는 `<` 등. 값으로 쓰인 조건은 `= true` |
+| `let 패턴 = x` | 전제를 지우고 `x` 자리에 패턴을 쓴다 (`inline.rs`). 못 하면 등식 가설 |
+| 모양 검사 `x matches C` | 인자 없는 모양이면 대입, 아니면 `∃ a, x = C a` (`inline.rs` 가 대부분 없앤다) |
+| 반복 전제 `(P)*` | `∀ a b, (a, b) ∈ List.zip as bs → P` 와 길이 등식 |
+| 반복 식 `e*` | `List.map (fun (a, b) => e) (List.zip as bs)` |
+| not-hold 전제 | `¬ R …` |
+| otherwise (`Prior`) | `inductive XPrior : 입력… → Prop` 와 가설 `¬ XPrior …` |
+| otherwise (`Success`) | `inductive XOk`, 생성자 `ok : XOk a r → X a r`, `fail : (¬ ∃ r', XOk a r') → X a <otherwise 결과>` |
+| otherwise (`unclassified`) | 정의 전체가 `axiom` |
+| 함수 파라미터 `def $g` | 관계 타입의 인자 `(g : A → B → Prop)` |
+| builtin 함수 | `SpecTec.Builtin` 의 함수로 정의한 `def`, 없으면 `opaque` (결과 타입에 값이 있음을 Lean 이 알 때), 아니면 `axiom` |
+| extern 함수·관계 | `opaque` 또는 `axiom`, 같은 기준 |
+
+관계 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀ ∃ ∧ ∨ ¬ =`, `List`, `Option` 과 builtin 의 `def` 만 쓴다.
+
+### 5.2 SL → Lean ITree
+
+본문은 `def Exec.Mod_f {m} [Monad m] (call : ∀ {A}, Exec.Req A → OptionT m A) (입력…) : OptionT m 결과` 이다.
+
+| SL | Lean |
+|---|---|
+| 블록의 명령들 (차례로 시도되는 대안) | 명령이 하나면 그대로 이어 쓰고, 여럿이면 `a <|> b <|> …` |
+| 맞는 대안 없음 | `failure` |
+| `If 조건` | `SpecTec.check 조건` (뒤가 이어질 때) 또는 `if … then … else failure` |
+| `Case` | `if e matches C _ then … else if … else failure` |
+| `Let 패턴 = e` (반박 가능) | `let (패턴) := e \| failure` |
+| `Let 패턴 = e` (반박 불가: 변수, 튜플, struct, 경우 하나인 variant) | `let (패턴) := e` |
+| 본문 있는 정의 호출 | `let y ← call (Exec.Req.Mod (Exec.Req_Mod.f x))` |
+| builtin 호출 | 순수 함수 적용. 부분 함수(리스트 인덱스 등) 는 `SpecTec.ofOption` |
+| extern, `axiom` builtin 호출 | 요청. `Exec.handle` 이 host 에게 넘긴다 |
+| `Rule` (관계 호출) | `let (출력 패턴) ← call (…) \| failure` |
+| `If (D: x) holds, then A else B` | `let o ← SpecTec.attempt (call …)`, `if o.isSome then A else B` |
+| not-hold | 같은 `attempt`, 결과가 없어야 `check` 통과 |
+| `Otherwise` 블록 | `(본문) <|> (otherwise 블록)` |
+| `Result`, `Return` | `pure v` (출력이 여럿이면 튜플) |
+| 반복 (요청·부분 연산 없음) | `List.map` over `List.zip`, 앞에 길이 검사 |
+| 반복 (요청·부분 연산 있음) | `List.mapM` |
+| 반복 조건 | `List.all (List.map …) id` |
+| `(패턴)*` 에의 바인딩 | 원소마다 풀어 다시 모은다 |
+| 타입 파라미터 | `(K : Type) (beq_K : BEq K)`, 호출하는 쪽은 `inferInstance` |
+| 함수 파라미터 | 요청을 만드는 함수 `(g : A → Exec.Req B)`, 부를 때 `call (g a)` |
+
+## 6. 12개 항목에 대한 답
+
+**1. ITree 라이브러리.** 권장안대로 했다. 본문은 `[Monad m]` 과 `call` 에만 기대고 구체적인 트리 타입을 모른다. 연료는 확인용 실행기 `SpecTec.run` (`m := Option`) 에만 있다. CRIS 의 `itreeS` (`/root/dev-soundness/p4-soundness/CRIS-lean`, Lean v4.36.0) 는 Mathlib 이 필요한데 이 서버에 빌드된 Mathlib 이 없어 **연결해 보지 못했다**. 생성 코드는 CRIS 에 의존하지 않는다. 연결은 `m := itree Exec.Req`, `call r := OptionT.lift (trigger r)` 로 `Exec.handle` 을 한 번 인스턴스화하는 것이 될 텐데, 이것은 돌려 보지 않은 스케치다. 특히 `Exec.Req : Type → Type 1` 의 우주 수준이 CRIS 의 이벤트 타입과 맞는지 확인하지 않았다.
+
+**2. Lean 버전과 패키지.** `leanprover/lean4:v4.36.0`, 외부 패키지 없음 (Mathlib 없음, 표준 라이브러리만). `lake` 프로젝트이고 라이브러리는 `SpecTec` 과 `<Root>` 둘이다. v4.34.0 으로는 이번 출력을 빌드해 보지 않았다. v4.36.0 을 고른 이유는 CRIS 와 같은 버전이기 때문이다.
+
+**3. `extern`/`builtin`.**
+- 타입: extern `syntax` 2개는 `opaque T : Type` 이다. 비교가 필요해서 `opaque T.beq : T → T → Bool` 과 `BEq` 인스턴스를 함께 낸다. 이 `beq` 가 실제 같음과 맞는다는 보장은 없다.
+- builtin 49개: 12개는 `SpecTec/Builtin.lean` 의 함수로 정의된다 (`sum_nat`, `max_nat`, `rev_`, `concat_`, …). 30개는 `opaque` (결과 타입에 값이 있음을 Lean 이 아는 경우), 7개는 `axiom` 이다 (`Stdlib` 의 집합·맵 연산: `intersect_set`, `union_set`, `unions_set`, `diff_set`, `add_map`, `adds_map`, `update_map`. 결과 타입이 타입 파라미터에 걸려 있다).
+- extern 함수·관계 5개: `opaque` 3, `axiom` 2 (`Dynamic#init_objectState`, `EvalCtx#init_archState`).
+- 관계 쪽 뜻: 타입만 있고 내용은 없다. 이들에 대해서는 아무것도 증명할 수 없다.
+- ITree 쪽: extern 5개와 `axiom` builtin 7개는 **요청**이고 `Exec.handle` 이 `host` 인자에게 넘긴다. `host` 의 타입이 `Exec.Req A → OptionT m A` 이므로 host 는 실패할 수 있고, 그 실패는 다른 실패와 똑같이 "이 규칙은 맞지 않는다" 로 다뤄져 `<|>` 가 다음 대안으로 넘어간다. 나머지 builtin 은 순수 함수로 불리므로 실패할 수 없다. 인터프리터가 오류를 내는 입력(`max_nat []`, 음수의 `int_to_nat`) 에는 Lean 이 값을 준다. `opaque` builtin 30개는 컴파일은 되지만 값이 정해져 있지 않다.
+
+**4. 타입의 상호 재귀.** `mutual` 타입 블록은 11개이고 크기(타입 수) 는 49, 34, 15, 10, 9, 7, 5, 4, 4, 3, 2 다. 가장 큰 블록(49개) 은 `Typ/IR.lean` 에 있다. 이 파일의 컴파일은 `deriving BEq` 없이 9.3초, 있으면 39.8초 (최대 3.38GB) 다. 블록만 따로 재지는 않았고 파일 단위 값이다. Lean 이 거부해서 모양을 바꾼 것은 둘이다: `mutual` 안에는 `structure` 를 둘 수 없어 재귀에 낀 struct 를 생성자 하나인 `inductive` 로 내고, `mutual` 안의 별칭(`abbrev`) 은 쓰이는 자리에 펼친다. `List`/`Option` 안에 재귀가 있는 중첩 귀납 타입은 그대로 받아들여졌다. 전체 스펙에서 타입 placeholder 는 0개다.
+
+**5. itree 전용 정의의 관계 쪽.** `hint(itree)` 만 있는 정의는 관계 쪽에 선언하지 않는다. `hint(prop)` 정의가 그런 정의를 부르면 Lean 에서 이름을 찾지 못해 빌드가 실패할 텐데, 전체 스펙에서 그런 참조는 0건이다 (빌드 성공으로 확인). 생성기에 이를 미리 잡는 검사는 없다. P1–P3 이 만든 보조 정의는 힌트가 없으므로, 그것을 쓰는 정의들의 대상을 합쳐 물려받는다 (`leangen::targets`).
+
+**6. 두 사본의 이름.** 관계는 스펙 이름 그대로 `Mod.name`, ITree 본문은 `Exec.Mod_name`, 요청은 `Exec.Req_Mod.name` 이다. 처음에는 본문을 `Exec.Mod.name` 으로 했는데, 그 안에서 `Mod.x` 가 `Exec.Mod.x` 로 먼저 풀려 타입 이름과 부딪혔다 (4절 단계 5). 스펙에 `Exec` 라는 모듈이 생기면 이 네임스페이스와 겹친다. 지금은 없다.
+
+**7. 남는 반복.** 관계 쪽: `(a, b) ∈ List.zip as bs` 꼴의 `∀` 가 212곳, 길이 등식 `List.length a = List.length b` 가 818곳, 반복 식의 `List.map` 이 386곳이다. 변수 여럿의 반복은 `List.zip` 을 겹쳐 쓰고 (`(a, (b, c)) ∈ List.zip as (List.zip bs cs)`), AL 의 길이 가드는 그대로 길이 등식 가설로 남는다. ITree 쪽: `List.mapM` 133곳 (요청이나 부분 연산이 든 반복), `List.map` 678곳, 반복 조건 `List.all` 102곳, 반복 패턴에의 바인딩 102곳이다. `zip` 앞에 길이 검사를 두므로 길이가 다르면 잘라 내지 않고 실패한다. `?` 반복은 `Option` 에 대한 같은 꼴이다.
+
+**8. `Prior` 의 가정.** `XPrior` 는 "앞 규칙 중 하나가 이 입력에 맞는다" 를 입력만으로 말하려고, 정의 자신으로 되돌아가는 전제를 뺀다. 그 전제가 결론을 낸다고 가정하는 것이다. 생성기는 뺀 전제가 있는 `Prior` 를 21개 세었고, 그런 생성자마다 생성된 Lean 에 주석을 단다 (63줄):
+`-- assumes that 1 premise(s) leading back to Typing#compat_range conclude`.
+`Analysis.negations.assumed` 는 22개라고 `NOTES.md` 에 적혀 있다. 1개의 차이가 어디서 오는지는 확인하지 않았다.
+
+**9. 타입·함수 파라미터.** 타입 파라미터는 양쪽 모두 명시적 인자다. 관계 쪽: `inductive Stdlib.ite : ∀ (X : Type), Bool → X → X → X → Prop`. ITree 쪽: `(K : Type) (beq_K : BEq K)` 이고 요청 생성자도 같은 인자를 가진다 (타입 인자를 받는 요청은 `Sig.lean` 에서 약 48개). 인스턴스를 `[BEq K]` 로 두면 요청을 `match` 로 풀 때 꺼낼 수 없어서 명시적 인자로 했다. 함수 파라미터는 관계 쪽에서 관계 타입 인자 `(V → IR.parameterListIR → Prop)`, ITree 쪽에서 요청을 만드는 함수 `(V → Exec.Req IR.parameterListIR)` 다 (그런 요청은 약 19개). 그래서 요청 타입들은 서로를 가리키고 한 `mutual` 블록에 든다.
+
+**10. `If (D: x) holds`.** `SpecTec.attempt (call …)` 로 한다. `attempt body = OptionT.lift body.run` 이어서 `D` 의 실패가 바깥으로 새지 않고 `Option` 값이 된다. 있으면 `A`, 없으면 `B` 를 고른다. 요청 자체는 `call` 로 한 번 일어난다. 생성된 본문에서 `SpecTec.attempt` 는 46곳이고, SL 의 `if … holds` 명령 수(46) 와 같다.
+
+**11. 요청 뒤의 `failure` 가 `<|>` 로 되돌아가는 곳.** 마지막이 아닌 `<|>` 대안 안에 요청이 있는 곳을 세었다. 그 요청이 부수효과를 냈다면 되돌릴 수 없는 자리다. **정의 80개, 136곳**이고 고치지 않았다. 생성할 때마다 `Spec.fallbacks.tsv` 로 나온다. 많은 순: `Eval#Callee` 10, `Eval#Call` 10, `TypOps#is_defaultable_typeIR` 9, `Eval#Stmt` 5, `EvalCtx#update_var` 4, `Arch#cast_control_plane` 4. 전체 목록은 10절.
+
+**12. 이름 규칙 하나.** 모든 이름은 `Seg { text, index }` 로 들고 `print::ident` 가 한 번에 바꾼다.
+
+| 스펙 | Lean | 규칙 |
+|---|---|---|
+| `Mod#name` | `Mod.name` | 모듈이 네임스페이스 |
+| `t'`, `f''` | `t'`, `f''` | 프라임은 Lean 에서도 식별자 글자 |
+| `not-equal` | `not_equal` | 하이픈·공백은 `_` |
+| `end`, `at`, `from` | `end_`, … | Lean 키워드 뒤에 `_` |
+| 생성자 `mk`, `rec` | `mk_`, `rec_` | Lean 이 만드는 멤버 이름과 겹치면 `_` |
+| 숫자로 시작 | `x14_typing` | 앞에 `x` |
+| 기호 | `lbrace_rbrace`, `arrow_colon` | 기호마다 낱말, `_` 로 잇는다 |
+| 같은 아톰이 여러 타입에 | `IR.typeIR.TUPLE`, `P4.type.TUPLE` | 생성자는 타입 아래에 있어 부딪히지 않는다 |
+| 아톰이 섞인 표기 `% -> % : %` | `arrow_colon` | 아톰을 차례로 이은 것 |
+| P1 이 붙인 태그 생성자 (`_BASETYPE`) | `Test.type.BASETYPE` | 태그 아톰의 글자 그대로 (타입 이름의 대문자). 아톰이 하나도 없는 경우는 `mk_` |
+| 한 범위에서 같은 철자 | `tuple`, `tuple_1` | 뒤의 것에 번호 |
+| 생성된 변수 | `c_0`, `h_3`, `a0` | 범위마다 겹치지 않게 번호 |
+| 반복 아래 변수 `t` | `ts`, `tss` | 반복 깊이만큼 `s` |
+
+정의 이름을 보고 가르는 특별 처리는 없다.
+
+## 7. `al-lean-gen` 에서 가져온 것과 버린 것
+
+가져온 것 (필요한 코드만 옮기고 새 AST 에 맞게 다시 썼다):
+
+- 이름 짓기와 범위별 번호 매기기 (`name.rs`), 정의 조회표 (`table.rs`), SCC 순서 (`order.rs`).
+- 타입 번역과 `mutual` 안에서 struct·별칭을 다루는 방법 (`typ.rs`).
+- 바인딩 전제를 패턴으로 되돌리기 (`inline.rs`).
+- 규칙 = 생성자, 함수 호출 = 새 변수 + 가설이라는 관계 번역의 뼈대.
+- 알게 된 것: 큰 `mutual` 이 느리다는 것, `Typing#Expr` 묶음이 가장 크다는 것, 변수끼리의 등식은 대입하지 않는다는 것.
+
+버린 것:
+
+- 실패 관계 `X_fail`, `X_fail_k`, `X_nofire` 와 그것을 만들던 pass 4 의존. otherwise 와 not-hold 는 `¬` 로 쓴다.
+- 문자열을 바로 찍는 출력. Lean AST 를 거친다.
+- 한 파일 출력과 `scripts/leangen-check.py`. 여러 파일의 `lake` 프로젝트로 바꾸었다.
+- Lean v4.34.0. v4.36.0 으로 바꾸었다.
+- 블록을 통째로 `axiom` 으로 바꿔 다시 돌리는 반복 절차. `--axiomatize` 옵션은 남겼지만 전체 스펙에 쓸 일이 없었다.
+
+## 8. 직접 정한 것과 이유
+
+| 정한 것 | 이유 |
+|---|---|
+| 힌트 없는 생성 정의(P1–P3 의 보조) 는 쓰는 쪽의 대상을 물려받는다 | P3 뒤에 `hint::collect` 를 다시 돌리면 힌트 없는 보조 정의에서 거부된다. pass 와 스펙을 고치지 않고 생성기에서 풀었다 |
+| 요청 타입을 모듈별 묶음으로 나눈 두 층 | Lean 이 생성자 수백 개가 넘는 타입을 실행 코드로 못 만든다. 묶음 크기 128 은 여유를 둔 값이다 |
+| 본문 이름 `Exec.Mod_name` | 6절 항목 6 |
+| 모든 타입에 `deriving BEq` | 본문이 값을 비교한다. 비용은 타입 파일 컴파일 시간 (4절 단계 3) |
+| 본문은 평평한 `do` 블록 | `match` 를 겹치면 Lean 이 "남는 대안" 오류를 낸다. 모양 검사는 `matches`, 바인딩은 `let … \| failure` |
+| 반박 불가 패턴은 `\| failure` 없이 | 있으면 Lean 이 도달할 수 없는 대안이라고 거부한다 |
+| `axiom` builtin 은 ITree 에서 host 요청 | `axiom` 은 실행 코드가 없다. `noncomputable` 로 두면 본문 전체가 실행 불가가 된다 |
+| 실행기 `run` 의 결과는 `Option (Option α)` | 바깥은 연료, 안은 실패. 둘을 섞지 않는다 |
+| stuck 은 `SpecTec.enter` 에만 | 생성된 정의에는 stuck 도 `ub` 비트도 없다. 실패는 그냥 `failure` 다 |
+| 생성기 커밋 중 ITree 쪽은 한 커밋 | 요청·본문·tie 가 따로는 빌드되지 않는다 |
+| 생성된 보조 정의의 파일은 그것을 쓰는 정의들의 파일 중 경로 순으로 첫째 | 해시 순서에 맡기면 실행마다 파일 배치가 달라졌다 |
+
+## 9. 검증한 것, 안 된 것, 확인 못 한 것
+
+돌려서 확인한 것:
+
+- `make test`: 71개 모두 통과 (환경변수 없이). 마지막 커밋 뒤에 다시 돌렸다. 스냅샷·테스트·제외 목록은 건드리지 않았다.
+- `make fmt-check`: 통과. `make lint`: 종료 코드 0, `leangen/` 과 `cli/` 의 새 코드에는 경고가 없다 (남은 경고는 생성된 파서 코드 32건과 기존 파일 8건).
+- pass 를 고치지 않았으므로 `NOTES.md` 의 k=1..3 `run`/`sim` 재검증은 하지 않았다.
+- `spec/` 은 고치지 않았다 (힌트도).
+- 전체 스펙 `lake build` 성공, `sorry` 0, `axiom` 10.
+- 예제: `check.sh` 가 "all cases agree" 로 끝난다.
+
+안 했거나 확인 못 한 것:
+
+- **전체 스펙 ITree 를 실행해 보지 않았다.** 컴파일만 확인했다. 실행하려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
+- **관계와 ITree 가 같은 뜻이라는 증명은 없다** (범위 밖). 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
+- CRIS `itreeS` 와 연결해 보지 않았다 (Mathlib 없음).
+- 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec` 와 `spec/` 둘이다.
+- `Prior` 의 가정 (21개) 과 `Success` 형태가 원래 스펙과 같은 뜻인지는 leanprep 의 분석을 믿은 것이고 Lean 에서 확인하지 않았다.
+- extern 타입의 `beq` 는 `opaque` 다.
+- 요청 뒤 실패가 되돌아가는 136곳 (항목 11) 은 세기만 했다.
+- 타입 파일의 `deriving BEq` 비용을 줄이는 일 (예: 필요한 타입에만) 은 하지 않았다.
+
+## 10. 항목 11 의 전체 목록 (정의, 곳 수)
+
+`Stdlib#strip_prefix_rec` 1, `Stdlib#strip_suffix_rec` 1, `TypOps#unroll_typeIR` 1, `TypOps#is_defaultable_typeIR` 9, `TypOps#optional_annotation_of_parameterIR''` 1, `TypOps#Type_alpha` 1, `ValOps#nat_of_integerValue` 1, `ValOps#write_bits_from_value` 1, `ValOps#bin_satplus` 1, `ValOps#bin_satminus` 1, `ValOps#cast_to_enum'` 1, `ValOps#cast_tuple` 1, `ValOps#cast_enum` 1, `ValOps#cast_record_field` 1, `Overload#match_overloaded_named` 2, `Overload#match_overloaded_unnamed` 3, `Overload#find_overloadeds_named` 1, `Overload#find_overloadeds_unnamed` 1, `Overload#find_overloaded` 3, `Overload#find_non_overloaded` 1, `Anno#name_annotation_opt` 1, `Anno#name_annotation_default` 1, `Anno#qualify_objectId` 1, `IROps#lift_typeIR` 1, `IROps#lift_typeDefIR_as_typeName` 1, `IROps#lift_castExpressionIR` 1, `IROps#lift_callableTargetIR_as_expression` 1, `IROps#lift_callExpressionIR` 1, `IROps#lift_tupleKeysetExpressionIR` 1, `IROps#lift_statementIR` 1, `IROps#lift_callableTargetIR_as_lvalue` 1, `IROps#lift_directApplicationStatementIR` 1, `IROps#lift_instantiationIR` 3, `IROps#lift_tableEntryIR` 1, `IROps#lift_declarationIR` 1, `Cast#Impl_neq` 1, `Cast#cast_unary` 1, `InstCtx#find_callableDef_non_overload` 3, `Inst#Expr` 3, `Inst#Stmt` 1, `Inst#InstDecl` 1, `Inst#Decl` 1, `Inst#Constructor` 2, `Inst#init_tableKeys` 1, `Inst#init_tableEntries` 1, `EvalCtx#update_var` 4, `EvalCtx#find_callableDef_overloaded` 3, `EvalCtx#is_table_named` 1, `EvalCtx#find_table_qualified` 1, `EvalCtx#find_table_ids` 2, `EvalCtx#find_table_unqualified` 1, `EvalCtx#find_objectState` 1, `EvalCtx#update_objectState` 1, `Eval#Expr` 3, `Eval#Stmt` 5, `Eval#Callee` 10, `Eval#Copy_in_arg` 1, `Eval#Copy_in_optional` 1, `Eval#Call` 10, `Eval#match_keysets` 2, `Eval#Eval_keyset_simple` 1, `Eval#ForInitStmt` 1, `Eval#ForInitStmts` 1, `Eval#ForThreeClauseStmt` 2, `Eval#values_of_setValue` 2, `Eval#ForInStmt` 1, `Eval#SwitchCases_table` 1, `Eval#SwitchCases_general` 1, `Eval#SelectCase_match` 1, `Eval#TableMatch` 1, `Eval#largest_priority_wins` 1, `Arch#cast_control_plane` 4, `Arch#find_tableActionIR_qualified` 1, `Arch#find_tableActionIR_unqualified'` 1, `Arch#TableObject_create_entry_action` 1, `Arch#TableObject_add_entry` 1, `V1model#field_list_annotation_index` 1, `V1model#field_list_annotation_index'` 1, `V1model#fields_with_field_list_index` 1, `V1model#field_has_field_list_index` 1
