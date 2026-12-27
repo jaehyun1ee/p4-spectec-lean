@@ -15,7 +15,7 @@ EL → IL → AL ─ P0, P4 (읽기만) ─ P1~P3 (고침) → AL ─┬─ Lean
 | P1 | `leanprep/ctor/` | 이름표 없는 타입 포함에 생성자를 넣는다 | 이전 브랜치에서 가져옴 |
 | P2 | `leanprep/flatten.rs` | 식 안의 함수 호출을 전제로 꺼낸다 | 이전 브랜치에서 가져옴 |
 | P3 | `leanprep/unroll.rs` | 호출이 든 반복 전제를 nil/cons 도우미로 바꾼다 | 가져옴 + 힌트 물려주기 |
-| P4 | `leanprep/otherwise.rs` | `hint(prop)` 정의의 otherwise 를 분류한다 | 새로 구현 |
+| P4 | `leanprep/prop/otherwise.rs` | `hint(prop)` 정의의 otherwise 를 분류한다 | 새로 구현 |
 | P5 | `pass/structure` | AL→SL. 기존 변환을 그대로 쓴다 | 손대지 않음 |
 
 - 실패 전파는 pass 가 아니다. Lean 을 찍을 때 ITree 위에 옵션 모나드를 얹어 처리하기로 했다. 그래서 옵션으로 올리는 pass 와, 실패 이유를 규칙으로 나열하던 예전 pass 4 (`fail.rs`) 는 이 브랜치에 없다.

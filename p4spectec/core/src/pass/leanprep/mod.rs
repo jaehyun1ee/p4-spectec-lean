@@ -13,11 +13,13 @@
 pub mod ctor;
 pub mod flatten;
 pub mod hint;
-pub mod otherwise;
+pub mod prop;
 pub mod unroll;
 mod util;
 
 use crate::lang::al::ast::Spec;
+
+use prop::otherwise;
 
 /// Names the environment variable holding the number of passes to apply.
 pub const ENV_PASSES: &str = "P4SPECTEC_AL_PASSES";

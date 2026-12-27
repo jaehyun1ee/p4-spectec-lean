@@ -22,10 +22,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::lang::{al::ast::*, common::prim, il::ast::OptPattern, traits::print::Print};
 
-use super::flatten::text_qid;
-use super::hint::Targets;
-use super::unroll::text_name;
-use super::util::graph::{self, Callee, Graph, Rule};
+use super::super::flatten::text_qid;
+use super::super::hint::Targets;
+use super::super::unroll::text_name;
+use super::super::util::graph::{self, Callee, Graph, Rule};
 
 /// How the otherwise of one definition is printed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
