@@ -25,7 +25,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::lang::al::ast::*;
 
-use crate::pass::leanprep::{Analysis, hint};
+use crate::pass::leanprep::{Analysis, hint, util::graph};
 
 pub use prop::exp::Stats;
 
@@ -343,19 +343,64 @@ fn files(mut blocks: Vec<Block>, root: &ModPath) -> (Vec<ast::File>, Vec<Record>
     (files, records)
 }
 
+// == Targets
+
+/// The targets of every definition with rules, after the rewriting passes.
+///
+/// `targets` holds what pass 0 read before the passes ran.
+/// A definition a pass made carries the hints it inherited;
+/// one made without hints serves the targets of the definitions that use it.
+fn targets(spec: &Spec, targets: &hint::Targets) -> hint::Targets {
+    let mut targets = targets.clone();
+    let mut texts_open = HashSet::new();
+    for def in spec.iter().flat_map(|module| &module.defs) {
+        let Some((text, _)) = graph::callee(def) else { continue };
+        // Only a definition made by a pass is missing
+        if targets.contains_key(&text) {
+            continue;
+        }
+        let target = hint::target_of(&hint::targets(def));
+        if target == hint::Target::default() {
+            texts_open.insert(text.clone());
+        }
+        targets.insert(text, target);
+    }
+    // Spread the targets of the users to the definitions made without hints
+    let callees = graph::callees(spec);
+    let graph_refs = graph::graph(&callees);
+    loop {
+        let mut is_changed = false;
+        for (text, refs) in &graph_refs {
+            let Some(target) = targets.get(text).copied() else { continue };
+            for text_ref in refs
+                .iter()
+                .filter(|text_ref| texts_open.contains(*text_ref))
+            {
+                let target_ref = targets
+                    .get_mut(text_ref)
+                    .expect("an open definition has a target");
+                let target_new = hint::Target {
+                    prop: target_ref.prop || target.prop,
+                    itree: target_ref.itree || target.itree,
+                };
+                is_changed |= target_new != *target_ref;
+                *target_ref = target_new;
+            }
+        }
+        if !is_changed {
+            break;
+        }
+    }
+    targets
+}
+
 // == Entry
 
 /// Translates an AL specification, after the `leanprep` passes, to Lean files.
 ///
 /// `analysis` is what `leanprep::analyze` found before the passes ran.
-/// Fails when a definition made by the passes lacks a target hint.
-pub fn generate(
-    spec: &Spec,
-    analysis: &Analysis,
-    options: &Options,
-) -> Result<Output, Vec<String>> {
-    // Read the targets again: the passes added definitions with inherited hints
-    let targets = hint::collect(spec)?;
+pub fn generate(spec: &Spec, analysis: &Analysis, options: &Options) -> Output {
+    let targets = targets(spec, &analysis.targets);
     // Write bindings back as patterns, unless asked to keep the AL as it is
     let spec_inlined =
         if options.keeps_bindings { spec.clone() } else { prop::inline::apply(spec.clone()).0 };
@@ -370,7 +415,7 @@ pub fn generate(
         prop::generate(&spec_inlined, &typs, &targets, analysis, &plan, options, &mut stats);
     blocks.extend(group(items, Layer::Rel, &homes));
     let (files, records) = files(blocks, &ModPath::new(&options.root));
-    Ok(Output { files, records, stats })
+    Output { files, records, stats }
 }
 
 /// The Lake configuration of an output directory with the given root module.

@@ -167,7 +167,7 @@ fn lean_command(args: LeanArgs) -> Result<(), ()> {
             .map(String::from)
             .collect();
     }
-    let output = leangen::generate(&input.spec_al, &analysis, &options).map_err(report_errors)?;
+    let output = leangen::generate(&input.spec_al, &analysis, &options);
     let write = |file: String, text: &str| {
         let path = args.dir_out.join(file);
         let dir = path.parent().unwrap_or(&args.dir_out);
