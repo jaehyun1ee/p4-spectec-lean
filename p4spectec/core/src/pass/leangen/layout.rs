@@ -54,7 +54,8 @@ fn text_of(def: &Def) -> Option<String> {
 /// The source file of every relation and function, as path segments.
 ///
 /// The segments are relative to the directory all source files share.
-/// A definition a pass generated takes the home of one that refers to it.
+/// A definition a pass generated takes the home of one that refers to it,
+/// the first in path order among those nearest to a source definition.
 pub fn homes(spec: &Spec) -> HashMap<String, Vec<String>> {
     let mut paths: HashMap<String, Vec<String>> = HashMap::new();
     let mut texts_generated = Vec::new();
@@ -86,24 +87,32 @@ pub fn homes(spec: &Spec) -> HashMap<String, Vec<String>> {
         .into_iter()
         .map(|(text, path)| (text, path[count_shared..].to_vec()))
         .collect();
-    // Give a generated definition the home of a definition that refers to it
+    // Give a generated definition the first home, in path order, of those that refer to it
     let callees = graph::callees(spec);
     let graph_refs = graph::graph(&callees);
+    let texts_homeless: HashSet<&String> = texts_generated.iter().map(|(text, _)| text).collect();
     loop {
-        let mut is_changed = false;
+        // Decide a whole round from the homes before it, so the order of the graph is no matter
+        let mut homes_found: HashMap<String, Vec<String>> = HashMap::new();
         for (text, refs) in &graph_refs {
-            let Some(home) = homes.get(text).cloned() else { continue };
+            let Some(home) = homes.get(text) else { continue };
             for text_ref in refs {
-                let is_generated = texts_generated.iter().any(|(text, _)| text == text_ref);
-                if is_generated && !homes.contains_key(text_ref) {
-                    homes.insert(text_ref.clone(), home.clone());
-                    is_changed = true;
+                if !texts_homeless.contains(text_ref) || homes.contains_key(text_ref) {
+                    continue;
+                }
+                match homes_found.get_mut(text_ref) {
+                    Some(home_found) if *home_found <= *home => {}
+                    Some(home_found) => *home_found = home.clone(),
+                    None => {
+                        homes_found.insert(text_ref.clone(), home.clone());
+                    }
                 }
             }
         }
-        if !is_changed {
+        if homes_found.is_empty() {
             break;
         }
+        homes.extend(homes_found);
     }
     // What nothing refers to stays with its module
     for (text, text_module) in texts_generated {
