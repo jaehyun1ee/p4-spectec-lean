@@ -79,6 +79,8 @@ pub fn algo_with_warnings(paths: &[PathBuf]) -> (Result<al::ast::Spec, Error>, V
 pub struct LeanInput {
     /// The AL after the rewriting passes of `leanprep`.
     pub spec_al: al::ast::Spec,
+    /// The same AL structured, without rule groups.
+    pub spec_sl: sl::ast::Spec,
     /// The hint and otherwise analysis of the AL before those passes.
     pub analysis: Result<leanprep::Analysis, Vec<String>>,
 }
@@ -89,10 +91,11 @@ pub struct LeanInput {
 /// the generator expects, whatever the environment asks for.
 pub fn lean_with_warnings(paths: &[PathBuf]) -> (Result<LeanInput, Error>, Vec<Report>) {
     let (result, warnings) = elab_with_warnings(paths);
-    let result = result.and_then(algo::convert).map(|spec_al| {
+    let result = result.and_then(algo::convert).and_then(|spec_al| {
         let analysis = leanprep::analyze(&spec_al);
         let spec_al = leanprep::apply(spec_al, leangen::PASSES);
-        LeanInput { spec_al, analysis }
+        let spec_sl = structure::convert(spec_al.clone(), true)?;
+        Ok(LeanInput { spec_al, spec_sl, analysis })
     });
     (result, warnings)
 }

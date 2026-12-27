@@ -129,6 +129,10 @@ fn dir(layer: Layer) -> &'static str {
 /// The file path for a home, with a suffix when the home has several files.
 fn path(root: &ModPath, layer: Layer, home: &[String], suffix: &str) -> ModPath {
     let mut path = root.child(dir(layer));
+    // The bodies sit apart from the signature and the handler
+    if layer == Layer::Body {
+        path = path.child("Body");
+    }
     for (idx, segment) in home.iter().enumerate() {
         let mut lean = print::root(segment);
         if idx + 1 == home.len() {

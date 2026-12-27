@@ -211,6 +211,10 @@ pub enum Stmt {
     Bind(Term, Term),
     /// `let pat := term`
     Let(Term, Term),
+    /// `let pat ← term | alternative`, for a pattern that may not match.
+    BindOr(Term, Term, Term),
+    /// `let pat := term | alternative`, for a pattern that may not match.
+    LetOr(Term, Term, Term),
     /// A term run for its effect, or the result when it comes last.
     Term(Term),
 }
@@ -249,6 +253,8 @@ pub enum Term {
     /// `base[idx]?`
     Index(Box<Term>, Box<Term>),
     Match(Vec<Term>, Vec<Arm>),
+    /// `term matches pat`, the boolean test of a shape.
+    Matches(Box<Term>, Box<Term>),
     Do(Vec<Stmt>),
     /// `a <|> b <|> …`
     OrElse(Vec<Term>),
@@ -312,6 +318,7 @@ impl Term {
             Term::Arrow(term_l, term_r)
             | Term::Infix(_, term_l, term_r)
             | Term::Ascribe(term_l, term_r)
+            | Term::Matches(term_l, term_r)
             | Term::Index(term_l, term_r) => {
                 term_l.visit(visit);
                 term_r.visit(visit);
@@ -345,6 +352,11 @@ impl Term {
                             pat.visit(visit);
                             term.visit(visit);
                         }
+                        Stmt::BindOr(pat, term, term_else) | Stmt::LetOr(pat, term, term_else) => {
+                            pat.visit(visit);
+                            term.visit(visit);
+                            term_else.visit(visit);
+                        }
                         Stmt::Term(term) => term.visit(visit),
                     }
                 }
@@ -375,6 +387,7 @@ impl Term {
             Term::Arrow(term_l, term_r)
             | Term::Infix(_, term_l, term_r)
             | Term::Ascribe(term_l, term_r)
+            | Term::Matches(term_l, term_r)
             | Term::Index(term_l, term_r) => {
                 term_l.names_mut(rewrite);
                 term_r.names_mut(rewrite);
@@ -407,6 +420,11 @@ impl Term {
                         Stmt::Bind(pat, term) | Stmt::Let(pat, term) => {
                             pat.names_mut(rewrite);
                             term.names_mut(rewrite);
+                        }
+                        Stmt::BindOr(pat, term, term_else) | Stmt::LetOr(pat, term, term_else) => {
+                            pat.names_mut(rewrite);
+                            term.names_mut(rewrite);
+                            term_else.names_mut(rewrite);
                         }
                         Stmt::Term(term) => term.names_mut(rewrite),
                     }

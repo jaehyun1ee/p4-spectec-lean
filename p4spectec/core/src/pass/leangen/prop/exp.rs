@@ -30,7 +30,7 @@ use super::super::{
     ast::{self, Binder, NameKind, Op, Term},
     name::{self, Names},
     support,
-    table::{self, CallKind, Table, TypShape},
+    table::{self, CallKind, Table},
     typ::{Res, TParams, Typs, iterate},
 };
 
@@ -248,50 +248,6 @@ impl<'a> Ctx<'a> {
             .ok_or_else(|| format!("unknown function parameter {}", key.0))
     }
 
-    // - Types of expressions
-
-    /// The constructor of a case of the variant an expression's type names.
-    fn ctor(&self, typ: &TypKind, mixop: &Mixop) -> Res<(ast::Name, usize)> {
-        let info = self.typs.info(typ)?;
-        let TypShape::Variant(cases) = &info.shape else {
-            return Err("a case of a type that is not a variant".to_string());
-        };
-        let key = name::key_mixop(mixop);
-        let case = cases
-            .iter()
-            .find(|case| case.key == key)
-            .ok_or_else(|| format!("a case {key} its type does not have"))?;
-        Ok((case.ctor.clone(), case.typs.len()))
-    }
-
-    /// The constructor and the projections of the struct a type names, in field order.
-    fn fields(&self, typ: &TypKind) -> Res<(ast::Name, Vec<(String, ast::Name)>)> {
-        let info = self.typs.info(typ)?;
-        let TypShape::Struct(fields) = &info.shape else {
-            return Err("a field of a type that is not a struct".to_string());
-        };
-        let fields = fields
-            .iter()
-            .map(|field| (field.key.clone(), field.field.clone()))
-            .collect();
-        Ok((support::ctor_struct(&info.name), fields))
-    }
-
-    /// The projection of one field.
-    fn field(&self, typ: &TypKind, atom: &Atom) -> Res<ast::Name> {
-        let key = table::key(atom);
-        let (_, fields) = self.fields(typ)?;
-        fields
-            .into_iter()
-            .find_map(|(key_field, name)| (key_field == key).then_some(name))
-            .ok_or_else(|| format!("an unknown field {key}"))
-    }
-
-    /// Whether an expression of this type is a text, which Lean does not index as a list.
-    fn is_text(&self, typ: &TypKind) -> bool {
-        matches!(self.typs.expand(typ), TypKind::Text)
-    }
-
     /// States that `term_base[term_idx]` exists and returns the variable naming it.
     fn idx(
         &mut self,
@@ -302,7 +258,7 @@ impl<'a> Ctx<'a> {
     ) -> Res<Term> {
         let term_typ = self.typ(typ)?;
         let name_value = self.fresh("v", term_typ)?;
-        let term_get = if self.is_text(typ_base) {
+        let term_get = if self.typs.is_text(typ_base) {
             Term::app(Term::Name(support::text_get()), vec![term_base, term_idx])
         } else {
             Term::Index(Box::new(term_base), Box::new(term_idx))
@@ -528,7 +484,9 @@ impl<'a> Ctx<'a> {
             PathKind::Root => Ok(term_root.clone()),
             PathKind::Dot(path_inner, atom) => {
                 let term = self.path_get(term_root, typ_root, path_inner)?;
-                let name_field = self.field(&Self::typ_path(path_inner, typ_root), atom)?;
+                let name_field = self
+                    .typs
+                    .field(&Self::typ_path(path_inner, typ_root), atom)?;
                 Ok(Term::app(Term::Name(name_field), vec![term]))
             }
             PathKind::Idx(path_inner, exp_idx) => {
@@ -554,7 +512,8 @@ impl<'a> Ctx<'a> {
             PathKind::Dot(path_inner, atom) => {
                 let term = self.path_get(term_root, typ_root, path_inner)?;
                 let key = table::key(atom);
-                let (name_ctor, fields) = self.fields(&Self::typ_path(path_inner, typ_root))?;
+                let (name_ctor, fields) =
+                    self.typs.fields(&Self::typ_path(path_inner, typ_root))?;
                 let terms = fields
                     .into_iter()
                     .map(|(key_field, name_field)| {
@@ -572,7 +531,7 @@ impl<'a> Ctx<'a> {
             PathKind::Idx(path_inner, exp_idx) => {
                 let term = self.path_get(term_root, typ_root, path_inner)?;
                 let term_idx = self.exp(exp_idx)?;
-                let is_text = self.is_text(&Self::typ_path(path_inner, typ_root));
+                let is_text = self.typs.is_text(&Self::typ_path(path_inner, typ_root));
                 let (term_len, term_set) = if is_text {
                     (
                         Term::app_lib("String.length", vec![term.clone()]),
@@ -691,12 +650,12 @@ impl<'a> Ctx<'a> {
             }
             ExpKind::Tuple(exps) => Ok(Term::Tuple(self.exps(exps)?)),
             ExpKind::Case(not_exp) => {
-                let (name_ctor, _) = self.ctor(&exp.note, not_exp.mixop())?;
+                let (name_ctor, _) = self.typs.ctor(&exp.note, not_exp.mixop())?;
                 let terms = self.exps(not_exp.args())?;
                 Ok(Term::app(Term::Name(name_ctor), terms))
             }
             ExpKind::Str(exp_fields) => {
-                let (name_ctor, fields) = self.fields(&exp.note)?;
+                let (name_ctor, fields) = self.typs.fields(&exp.note)?;
                 let mut terms = Vec::new();
                 for (key, _) in &fields {
                     let exp_field = exp_fields
@@ -724,7 +683,7 @@ impl<'a> Ctx<'a> {
                 Ok(Term::app_lib(length, vec![self.exp(exp_inner)?]))
             }
             ExpKind::Dot(exp_inner, atom) => {
-                let name_field = self.field(&exp_inner.note, atom)?;
+                let name_field = self.typs.field(&exp_inner.note, atom)?;
                 Ok(Term::app(Term::Name(name_field), vec![self.exp(exp_inner)?]))
             }
             // The element must exist: name it and say so on the side
@@ -739,7 +698,7 @@ impl<'a> Ctx<'a> {
                 let term_idx = self.exp(exp_idx)?;
                 let term_len = self.exp(exp_len)?;
                 let term_end = Term::infix(Op::Add, term_idx.clone(), term_len.clone());
-                if self.is_text(&exp_base.note) {
+                if self.typs.is_text(&exp_base.note) {
                     let term_bound = Term::app_lib("String.length", vec![term_base.clone()]);
                     self.side(Term::infix(Op::Le, term_end, term_bound))?;
                     return Ok(Term::app(
@@ -782,7 +741,7 @@ impl<'a> Ctx<'a> {
             Pattern::Opt(OptPattern::None) => Ok(Term::infix(eq, term, Term::lib("none"))),
             Pattern::Opt(OptPattern::Some) => Ok(Term::infix(ne, term, Term::lib("none"))),
             Pattern::Case(mixop) => {
-                let (name_ctor, count) = self.ctor(&exp.note, mixop)?;
+                let (name_ctor, count) = self.typs.ctor(&exp.note, mixop)?;
                 if count == 0 {
                     return Ok(Term::infix(eq, term, Term::Name(name_ctor)));
                 }

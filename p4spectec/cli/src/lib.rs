@@ -130,6 +130,12 @@ struct LeanArgs {
     /// Keep premises that bind a variable to a pattern, as the AL has them.
     #[arg(long)]
     keep_bindings: bool,
+    /// Leave out the inductive propositions.
+    #[arg(long)]
+    no_prop: bool,
+    /// Leave out the interaction trees.
+    #[arg(long)]
+    no_itree: bool,
     /// Print the counts the generator collected.
     #[arg(long)]
     stats: bool,
@@ -138,8 +144,9 @@ struct LeanArgs {
 /// Applies the Lean-preparation passes and writes the specification as a Lake project.
 ///
 /// Writes the generated files under the root module, the fixed support files,
-/// `lakefile.toml`, `lean-toolchain`, and `ROOT.decls.tsv`,
-/// which lists every declaration with its file and form.
+/// `lakefile.toml`, `lean-toolchain`, `ROOT.decls.tsv`,
+/// which lists every declaration with its file and form,
+/// and `ROOT.fallbacks.tsv`, which lists the trees that fall back after a request.
 fn lean_command(args: LeanArgs) -> Result<(), ()> {
     use p4spectec::pass::leangen;
     let mut renderer = Renderer::new(RenderConfig::default());
@@ -155,6 +162,8 @@ fn lean_command(args: LeanArgs) -> Result<(), ()> {
     let mut options = leangen::Options {
         root: args.root.clone(),
         keeps_bindings: args.keep_bindings,
+        emits_prop: !args.no_prop,
+        emits_itree: !args.no_itree,
         ..Default::default()
     };
     if let Some(path) = &args.axiomatize {
@@ -167,7 +176,7 @@ fn lean_command(args: LeanArgs) -> Result<(), ()> {
             .map(String::from)
             .collect();
     }
-    let output = leangen::generate(&input.spec_al, &analysis, &options);
+    let output = leangen::generate(&input.spec_al, &input.spec_sl, &analysis, &options);
     let write = |file: String, text: &str| {
         let path = args.dir_out.join(file);
         let dir = path.parent().unwrap_or(&args.dir_out);
@@ -203,6 +212,14 @@ fn lean_command(args: LeanArgs) -> Result<(), ()> {
         ));
     }
     write(format!("{}.decls.tsv", args.root), &decls)?;
+    // List the trees that try another alternative after a request
+    if !output.fallbacks.is_empty() {
+        let mut fallbacks = String::from("source\talternatives\n");
+        for (source, count) in &output.fallbacks {
+            fallbacks.push_str(&format!("{source}\t{count}\n"));
+        }
+        write(format!("{}.fallbacks.tsv", args.root), &fallbacks)?;
+    }
     if args.stats {
         for (label, count) in &output.stats.counts {
             eprintln!("[leangen] {label}: {count}");
@@ -693,7 +710,7 @@ enum Command {
     Elab(ElabArgs),
     /// Convert specifications and print the algorithmic representation.
     Algo(AlgoArgs),
-    /// Write specifications as a Lean project of types and relations.
+    /// Write specifications as a Lean project of relations and interaction trees.
     Lean(LeanArgs),
     /// Structure specifications and print them without rule groups.
     Struct(StructArgs),

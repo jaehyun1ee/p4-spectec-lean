@@ -12,6 +12,7 @@ use crate::lang::{al::ast::*, common::prim::num, data::typ::FuncTyp};
 
 use super::{
     ast::{self, Op, Sort, Term},
+    name, support,
     table::{self, Table, TypInfo, TypShape},
 };
 
@@ -100,6 +101,48 @@ impl<'a> Typs<'a> {
         self.named(&typ)
             .map(|(info, _)| info)
             .ok_or_else(|| "a case or field of an unnamed type".to_string())
+    }
+
+    /// The constructor of a case of the variant an expression's type names.
+    pub fn ctor(&self, typ: &TypKind, mixop: &Mixop) -> Res<(ast::Name, usize)> {
+        let info = self.info(typ)?;
+        let TypShape::Variant(cases) = &info.shape else {
+            return Err("a case of a type that is not a variant".to_string());
+        };
+        let key = name::key_mixop(mixop);
+        let case = cases
+            .iter()
+            .find(|case| case.key == key)
+            .ok_or_else(|| format!("a case {key} its type does not have"))?;
+        Ok((case.ctor.clone(), case.typs.len()))
+    }
+
+    /// The constructor and the projections of the struct a type names, in field order.
+    pub fn fields(&self, typ: &TypKind) -> Res<(ast::Name, Vec<(String, ast::Name)>)> {
+        let info = self.info(typ)?;
+        let TypShape::Struct(fields) = &info.shape else {
+            return Err("a field of a type that is not a struct".to_string());
+        };
+        let fields = fields
+            .iter()
+            .map(|field| (field.key.clone(), field.field.clone()))
+            .collect();
+        Ok((support::ctor_struct(&info.name), fields))
+    }
+
+    /// The projection of one field.
+    pub fn field(&self, typ: &TypKind, atom: &Atom) -> Res<ast::Name> {
+        let key = table::key(atom);
+        let (_, fields) = self.fields(typ)?;
+        fields
+            .into_iter()
+            .find_map(|(key_field, name)| (key_field == key).then_some(name))
+            .ok_or_else(|| format!("an unknown field {key}"))
+    }
+
+    /// Whether an expression of this type is a text, which Lean does not index as a list.
+    pub fn is_text(&self, typ: &TypKind) -> bool {
+        matches!(self.expand(typ), TypKind::Text)
     }
 
     /// Whether Lean finds an `Inhabited` instance for the type on its own.

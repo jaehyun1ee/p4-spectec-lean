@@ -11,12 +11,34 @@ use super::ast::{Name, NameKind, Seg};
 pub const MODULE_PRELUDE: &str = "SpecTec.Prelude";
 /// The module of the builtin functions defined by hand.
 pub const MODULE_BUILTIN: &str = "SpecTec.Builtin";
+/// The module of the helpers of the interaction trees.
+pub const MODULE_EXEC: &str = "SpecTec.Exec";
 /// The namespace of the builtin functions defined by hand.
 pub const NAMESPACE_BUILTIN: &str = "SpecTec.Builtin";
 
 /// The truth value of a proposition, for a condition used as a `bool` value.
 pub fn bool_of() -> Name {
     Name::support(MODULE_PRELUDE, "SpecTec.boolOf")
+}
+
+/// The computation that fails unless a condition holds.
+pub fn check() -> Name {
+    Name::support(MODULE_EXEC, "SpecTec.check")
+}
+
+/// The computation that returns the value of an option, or fails.
+pub fn of_option() -> Name {
+    Name::support(MODULE_EXEC, "SpecTec.ofOption")
+}
+
+/// The computation that reports whether another produced a result.
+pub fn attempt() -> Name {
+    Name::support(MODULE_EXEC, "SpecTec.attempt")
+}
+
+/// The pair of the values of two options.
+pub fn zip_option() -> Name {
+    Name::support(MODULE_EXEC, "SpecTec.zipOption")
 }
 
 /// The one-character text at a position of a text.
@@ -70,4 +92,5 @@ pub const TOOLCHAIN: &str = include_str!("../../../../lean/lean-toolchain");
 pub const FILES: &[(&str, &str)] = &[
     ("SpecTec/Prelude.lean", include_str!("../../../../lean/SpecTec/Prelude.lean")),
     ("SpecTec/Builtin.lean", include_str!("../../../../lean/SpecTec/Builtin.lean")),
+    ("SpecTec/Exec.lean", include_str!("../../../../lean/SpecTec/Exec.lean")),
 ];

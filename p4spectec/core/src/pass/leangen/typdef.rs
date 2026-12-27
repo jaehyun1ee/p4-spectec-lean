@@ -154,14 +154,38 @@ fn projections(typs: &Typs<'_>, info: &TypInfo, inline: &HashSet<String>) -> Res
     Ok(decls)
 }
 
+/// Declares a type Lean knows nothing about, with an equality test when asked.
+///
+/// The test is as unknown as the type: `opaque T.beq : T → T → Bool`.
+fn opaque(name: &ast::Name, is_compared: bool) -> Vec<Decl> {
+    let typ = Term::Name(name.clone());
+    let mut decls = vec![Decl::new(DeclKind::Opaque(Constant {
+        name: name.clone(),
+        typ: Term::Sort(Sort::Type),
+    }))];
+    if is_compared {
+        let name_beq = name.member(NameKind::Func, Seg::new("beq"));
+        decls.push(Decl::new(DeclKind::Opaque(Constant {
+            name: name_beq.clone(),
+            typ: Term::arrows(vec![typ.clone(), typ.clone()], Term::lib("Bool")),
+        })));
+        decls.push(Decl::new(DeclKind::Def(Def {
+            keyword: DefKeyword::Instance,
+            is_noncomputable: false,
+            name: name.member(NameKind::Func, Seg::new("instBEq")),
+            params: Vec::new(),
+            typ: Term::app_lib("BEq", vec![typ]),
+            body: Term::app_lib("BEq.mk", vec![Term::Name(name_beq)]),
+        })));
+    }
+    decls
+}
+
 /// Declares a type outside any recursion.
-fn single(typs: &Typs<'_>, info: &TypInfo, derives: &[ast::Name]) -> Res<Decl> {
+fn single(typs: &Typs<'_>, info: &TypInfo, derives: &[ast::Name]) -> Res<Vec<Decl>> {
     let inline = HashSet::new();
-    match &info.shape {
-        TypShape::Extern => Ok(Decl::new(DeclKind::Opaque(Constant {
-            name: info.name.clone(),
-            typ: Term::Sort(Sort::Type),
-        }))),
+    let decl = match &info.shape {
+        TypShape::Extern => return Ok(opaque(&info.name, !derives.is_empty())),
         TypShape::Alias(_) => alias(typs, info, &inline),
         TypShape::Struct(fields) => {
             let (names_tparam, binders) = tparams(typs, info);
@@ -180,7 +204,8 @@ fn single(typs: &Typs<'_>, info: &TypInfo, derives: &[ast::Name]) -> Res<Decl> {
             })))
         }
         TypShape::Variant(_) => inductive(typs, info, &inline, derives),
-    }
+    };
+    Ok(vec![decl?])
 }
 
 /// Declares types that refer to each other: one `mutual` block of inductives,
@@ -273,7 +298,7 @@ pub fn blocks(spec: &Spec, typs: &Typs<'_>, derives: &[ast::Name]) -> Vec<Block>
         let result = if is_recursive {
             recursive(typs, &infos, derives)
         } else {
-            single(typs, infos[0], derives).map(|decl| vec![decl])
+            single(typs, infos[0], derives)
         };
         // A type that cannot be declared stands as an opaque type
         let (decls, reason) = match result {
@@ -281,12 +306,7 @@ pub fn blocks(spec: &Spec, typs: &Typs<'_>, derives: &[ast::Name]) -> Vec<Block>
             Err(reason) => {
                 let decls = infos
                     .iter()
-                    .map(|info| {
-                        Decl::new(DeclKind::Opaque(Constant {
-                            name: info.name.clone(),
-                            typ: Term::Sort(Sort::Type),
-                        }))
-                    })
+                    .flat_map(|info| opaque(&info.name, !derives.is_empty()))
                     .collect();
                 (decls, reason)
             }

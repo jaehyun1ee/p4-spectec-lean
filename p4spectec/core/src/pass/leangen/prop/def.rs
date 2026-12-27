@@ -10,7 +10,7 @@
 //!                                         : Test.Cast t_a t_b Test.castResult.OK
 //! ```
 //!
-//! An otherwise is stated with a negation, as pass 4 classified it.
+//! An otherwise is stated with a negation, as the `leanprep` analysis classified it.
 //! `Prior` negates a relation over the inputs alone,
 //! built from the rules before the otherwise:
 //!

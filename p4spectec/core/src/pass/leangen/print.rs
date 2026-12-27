@@ -151,7 +151,6 @@ pub const ROOTS: &[&str] = &[
     "Prop",
     "pure",
     "failure",
-    "Exec",
 ];
 
 /// The word that spells a character no Lean identifier can hold.
@@ -403,6 +402,7 @@ fn prec(term: &Term) -> u8 {
         Term::Sort(Sort::Type1) | Term::App(..) => PREC_APP,
         Term::Neg(_) | Term::BNot(_) => 75,
         Term::Infix(op_term, ..) => fixity(*op_term).0,
+        Term::Matches(..) => 50,
         Term::Not(_) => 40,
         Term::Arrow(..) => PREC_ARROW,
         Term::OrElse(_) => PREC_ORELSE,
@@ -432,18 +432,35 @@ fn stmts(stmts: &[Stmt], indent: usize) -> String {
     for stmt in stmts {
         lean.push_str(&pad(indent));
         match stmt {
+            // A constructor pattern in parentheses: `let C a := e` would define `C`
             Stmt::Bind(pat, term_bound) => {
                 lean.push_str(&format!(
                     "let {} ← {}",
-                    term(pat, indent + 2),
+                    atom(pat, indent + 2),
                     term(term_bound, indent + 2)
                 ));
             }
             Stmt::Let(pat, term_bound) => {
                 lean.push_str(&format!(
                     "let {} := {}",
-                    term(pat, indent + 2),
+                    atom(pat, indent + 2),
                     term(term_bound, indent + 2)
+                ));
+            }
+            Stmt::BindOr(pat, term_bound, term_else) => {
+                lean.push_str(&format!(
+                    "let {} ← {} | {}",
+                    term(pat, indent + 2),
+                    term(term_bound, indent + 2),
+                    term(term_else, indent + 2)
+                ));
+            }
+            Stmt::LetOr(pat, term_bound, term_else) => {
+                lean.push_str(&format!(
+                    "let {} := {} | {}",
+                    term(pat, indent + 2),
+                    term(term_bound, indent + 2),
+                    term(term_else, indent + 2)
                 ));
             }
             Stmt::Term(term_run) => lean.push_str(&term(term_run, indent + 2)),
@@ -511,6 +528,9 @@ pub fn term(term_top: &Term, indent: usize) -> String {
                 sub(term_r, prec_r, indent)
             )
         }
+        Term::Matches(term_tested, pat) => {
+            format!("{} matches {}", sub(term_tested, 51, indent), sub(pat, 51, indent))
+        }
         Term::Tuple(terms) => match terms.as_slice() {
             [] => String::from("()"),
             [term_one] => term(term_one, indent),
@@ -563,7 +583,7 @@ pub fn term(term_top: &Term, indent: usize) -> String {
         }
         Term::If(term_cond, term_then, term_else) => format!(
             "if {} then\n{}{}\n{}else\n{}{}",
-            term(term_cond, indent + 4),
+            sub(term_cond, 1, indent + 4),
             pad(indent + 2),
             term(term_then, indent + 2),
             pad(indent),
