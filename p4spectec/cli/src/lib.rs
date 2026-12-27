@@ -110,6 +110,107 @@ fn algo_command(args: AlgoArgs) -> Result<(), ()> {
     Ok(())
 }
 
+// = Lean command
+
+#[derive(Args)]
+/// Arguments of the `lean` command.
+struct LeanArgs {
+    /// Specification files in processing order.
+    #[arg(required = true, value_name = "PATH")]
+    paths: Vec<PathBuf>,
+    /// Directory to write the Lake project to.
+    #[arg(short = 'o', long = "out", value_name = "DIR")]
+    dir_out: PathBuf,
+    /// Root module of the generated files.
+    #[arg(long, value_name = "NAME", default_value = "Spec")]
+    root: String,
+    /// File listing Lean names to declare as axioms, one per line.
+    #[arg(long, value_name = "FILE")]
+    axiomatize: Option<PathBuf>,
+    /// Keep premises that bind a variable to a pattern, as the AL has them.
+    #[arg(long)]
+    keep_bindings: bool,
+    /// Print the counts the generator collected.
+    #[arg(long)]
+    stats: bool,
+}
+
+/// Applies the Lean-preparation passes and writes the specification as a Lake project.
+///
+/// Writes the generated files under the root module, the fixed support files,
+/// `lakefile.toml`, `lean-toolchain`, and `ROOT.decls.tsv`,
+/// which lists every declaration with its file and form.
+fn lean_command(args: LeanArgs) -> Result<(), ()> {
+    use p4spectec::pass::leangen;
+    let mut renderer = Renderer::new(RenderConfig::default());
+    let input = report_warnings(&mut renderer, p4spectec::pass::lean_with_warnings(&args.paths))
+        .map_err(|report| render_report(&mut renderer, &report))?;
+    let report_errors = |errors: Vec<String>| {
+        for error in errors {
+            eprintln!("error[lean]: {error}");
+        }
+    };
+    let analysis = input.analysis.map_err(report_errors)?;
+    // Read the names to declare as axioms
+    let mut options = leangen::Options {
+        root: args.root.clone(),
+        keeps_bindings: args.keep_bindings,
+        ..Default::default()
+    };
+    if let Some(path) = &args.axiomatize {
+        let text = std::fs::read_to_string(path)
+            .map_err(|error| eprintln!("cannot read {}: {error}", path.display()))?;
+        options.axiomatized = text
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(String::from)
+            .collect();
+    }
+    let output = leangen::generate(&input.spec_al, &analysis, &options).map_err(report_errors)?;
+    let write = |file: String, text: &str| {
+        let path = args.dir_out.join(file);
+        let dir = path.parent().unwrap_or(&args.dir_out);
+        std::fs::create_dir_all(dir)
+            .map_err(|error| eprintln!("cannot create {}: {error}", dir.display()))?;
+        std::fs::write(&path, text)
+            .map_err(|error| eprintln!("cannot write {}: {error}", path.display()))
+    };
+    // Write the generated files, then the root that imports them all
+    let file_of = |path: &leangen::ast::ModPath| format!("{}.lean", path.0.join("/"));
+    for file in &output.files {
+        write(file_of(&file.path), &leangen::print::file(file))?;
+    }
+    let file_root = leangen::root(&output, &options);
+    write(file_of(&file_root.path), &leangen::print::file(&file_root))?;
+    // Write the fixed files and the project configuration
+    for (file, text) in leangen::support::FILES {
+        write(String::from(*file), text)?;
+    }
+    write(String::from("lakefile.toml"), &leangen::lakefile(&args.root))?;
+    write(String::from("lean-toolchain"), leangen::support::TOOLCHAIN)?;
+    // One line per declaration: name, kind, source, file, form, reason
+    let mut decls = String::from("lean\tkind\tsource\tfile\tform\treason\n");
+    for record in &output.records {
+        decls.push_str(&format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\n",
+            leangen::print::name(&record.name),
+            record.kind,
+            record.source,
+            leangen::print::mod_path(&record.file),
+            record.form,
+            record.reason
+        ));
+    }
+    write(format!("{}.decls.tsv", args.root), &decls)?;
+    if args.stats {
+        for (label, count) in &output.stats.counts {
+            eprintln!("[leangen] {label}: {count}");
+        }
+    }
+    Ok(())
+}
+
 // = Struct command
 
 #[derive(Args)]
@@ -592,6 +693,8 @@ enum Command {
     Elab(ElabArgs),
     /// Convert specifications and print the algorithmic representation.
     Algo(AlgoArgs),
+    /// Write specifications as a Lean project of types and relations.
+    Lean(LeanArgs),
     /// Structure specifications and print them without rule groups.
     Struct(StructArgs),
     /// Convert specifications and print the prose representation.
@@ -614,6 +717,7 @@ fn run(cli: Cli) -> Result<(), ()> {
         Command::Resolve(args) => resolve_command(args),
         Command::Elab(args) => elab_command(args),
         Command::Algo(args) => algo_command(args),
+        Command::Lean(args) => lean_command(args),
         Command::Struct(args) => struct_command(args),
         Command::Prose(args) => prose_command(args),
         Command::Splice(args) => splice_command(args),

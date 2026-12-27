@@ -15,7 +15,7 @@ pub mod flatten;
 pub mod hint;
 pub mod prop;
 pub mod unroll;
-mod util;
+pub(crate) mod util;
 
 use crate::lang::al::ast::Spec;
 

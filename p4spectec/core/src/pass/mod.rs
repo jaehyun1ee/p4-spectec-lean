@@ -24,6 +24,7 @@ use crate::{lang::el, runner};
 
 pub mod algo;
 pub mod elaborate;
+pub mod leangen;
 pub mod leanprep;
 pub mod prosify;
 pub mod resolve;
@@ -71,6 +72,28 @@ pub fn algo_with_warnings(paths: &[PathBuf]) -> (Result<al::ast::Spec, Error>, V
     let result = result.and_then(algo::convert);
     // Apply the Lean-preparation passes the environment asks for, none by default
     let result = result.map(|spec_al| leanprep::apply(spec_al, leanprep::count_from_env()));
+    (result, warnings)
+}
+
+/// What the Lean generator reads: the prepared AL and what the reading passes found.
+pub struct LeanInput {
+    /// The AL after the rewriting passes of `leanprep`.
+    pub spec_al: al::ast::Spec,
+    /// The hint and otherwise analysis of the AL before those passes.
+    pub analysis: Result<leanprep::Analysis, Vec<String>>,
+}
+
+/// Converts paths into the input of the Lean generator.
+///
+/// Analyzes the AL as converted, then applies exactly the rewriting passes
+/// the generator expects, whatever the environment asks for.
+pub fn lean_with_warnings(paths: &[PathBuf]) -> (Result<LeanInput, Error>, Vec<Report>) {
+    let (result, warnings) = elab_with_warnings(paths);
+    let result = result.and_then(algo::convert).map(|spec_al| {
+        let analysis = leanprep::analyze(&spec_al);
+        let spec_al = leanprep::apply(spec_al, leangen::PASSES);
+        LeanInput { spec_al, analysis }
+    });
     (result, warnings)
 }
 
