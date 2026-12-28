@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the totality sweep to its fixed point.
 #
-# usage: sweep.sh SPEC_DIR
+# usage: sweep.sh SPEC_DIR [HostOk|HostAnswers]
 # Starts with every definition as a candidate, tries each theorem, drops
 # the candidates whose theorem fails, and repeats until none fails. The
 # candidates that are left are written to `total.txt`. `local.txt` lists
@@ -9,11 +9,12 @@
 # definition is still assumed not to fail: those can fail on their own.
 set -eu
 spec=$1
+host=${2:-HostOk}
 cd "$(dirname "$0")"
 cand=all
 round=0
 while :; do
-  python3 sweep.py "$spec" SpecProof/P4 "$cand"
+  python3 sweep.py "$spec" SpecProof/P4 "$cand" "$host"
   # `total_diag` prints each branch it cannot close and goes on, so one
   # failing theorem does not hide the ones after it
   sed -i 's/^  total_body$/  total_diag/' SpecProof/P4/Total/*.lean

@@ -23,3 +23,15 @@ info: 'SpecProof.P4.evalCtx_enter_total' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms evalCtx_enter_total
+
+/--
+info: 'SpecProof.P4.un_op_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms un_op_sound
+
+/--
+info: 'SpecProof.P4.bin_plus_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms bin_plus_sound

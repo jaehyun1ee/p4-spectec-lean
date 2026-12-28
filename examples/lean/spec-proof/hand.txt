@@ -1,0 +1,17 @@
+Exec.ValOps_un_lnot
+Exec.ValOps_un_plus
+Exec.ValOps_un_minus
+Exec.ValOps_un_bnot
+Exec.ValOps_un_op
+Exec.ValOps_bin_plus
+Exec.ValOps_bin_minus
+Exec.ValOps_bin_mul
+Exec.ValOps_bin_satplus
+Exec.ValOps_bin_satminus
+Exec.ValOps_bin_band
+Exec.ValOps_bin_bxor
+Exec.ValOps_bin_bor
+Exec.ValOps_bin_le
+Exec.ValOps_bin_ge
+Exec.ValOps_bin_lt
+Exec.ValOps_bin_gt

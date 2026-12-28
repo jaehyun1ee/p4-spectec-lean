@@ -8,6 +8,9 @@ import Lean
 
 open itreeS
 
+/-- The definitions a contract is made of: unfolded when a branch is closed against a contract. -/
+register_simp_attr contract
+
 namespace SpecProof.P4
 
 open SpecProof
@@ -21,6 +24,9 @@ def body : Bodies Exec.Req :=
 
 /-- Nothing is assumed of the host. -/
 def HostOk : Contract Exec.Req := fun _ _ => True
+
+/-- The host answers every request. Nothing is assumed of the answer. -/
+def HostAnswers : Contract Exec.Req := fun _ result => result.isSome = true
 
 /-- The property tried for every definition: it does not end with a failure. -/
 abbrev Total {A : Type} (result : Option A) : Prop := result.isSome = true
