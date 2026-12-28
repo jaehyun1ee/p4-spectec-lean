@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds the example's trees over `itreeS` of CRIS and walks them.
+# Builds the example's trees over `itreeS` of CRIS, walks them, and checks
+# the proofs about them.
 #
 # usage: examples/lean/mini/cris/check.sh DIR
 # DIR holds a copy of the `itreeS`, `Paco`, `Iris` and `CRIS` directories
@@ -17,3 +18,5 @@ lake build
 lake env lean MiniTreeRun.lean
 lake env lean MiniCrisRun.lean
 echo "all trees agree"
+lake env lean MiniProofRun.lean
+echo "all proofs check"

@@ -1,6 +1,6 @@
 name = "MiniTree"
 packagesDir = "itreeS/.lake/packages"
-defaultTargets = ["MiniTree", "MiniCris"]
+defaultTargets = ["MiniTree", "MiniCris", "MiniProof"]
 
 [[require]]
 name = "Mini"
@@ -16,6 +16,9 @@ path = "CRIS"
 
 [[lean_lib]]
 name = "MiniTree"
+
+[[lean_lib]]
+name = "MiniProof"
 
 [[lean_lib]]
 name = "MiniCris"
