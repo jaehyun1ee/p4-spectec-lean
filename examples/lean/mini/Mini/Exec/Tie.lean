@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 0
 
-def Exec.handle_Test {m : Type → Type} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req_Test A) : OptionT m A :=
+def Exec.handle_Test {m : Type → Type _} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req_Test A) : OptionT m A :=
   match A, req with
   | _, Exec.Req_Test.is_numeric a0 =>
       Exec.Test_is_numeric call a0
@@ -25,7 +25,7 @@ def Exec.handle_Test {m : Type → Type} [Monad m] (host : ∀ {B : Type}, Exec.
   | _, Exec.Req_Test.Cast_neq a0 a1 =>
       Exec.Test_Cast_neq call a0 a1
 
-def Exec.handle_LeanPrep {m : Type → Type} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req_LeanPrep A) : OptionT m A :=
+def Exec.handle_LeanPrep {m : Type → Type _} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req_LeanPrep A) : OptionT m A :=
   match A, req with
   | _, Exec.Req_LeanPrep.width_list a0 =>
       Exec.LeanPrep_width_list call a0
@@ -34,7 +34,7 @@ def Exec.handle_LeanPrep {m : Type → Type} [Monad m] (host : ∀ {B : Type}, E
   | _, Exec.Req_LeanPrep.Cast_list a0 a1 =>
       Exec.LeanPrep_Cast_list call a0 a1
 
-def Exec.handle {m : Type → Type} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req A) : OptionT m A :=
+def Exec.handle {m : Type → Type _} [Monad m] (host : ∀ {B : Type}, Exec.Req B → OptionT m B) (call : ∀ {B : Type}, Exec.Req B → OptionT m B) {A : Type} (req : Exec.Req A) : OptionT m A :=
   match A, req with
   | _, Exec.Req.Test r =>
       Exec.handle_Test host call r

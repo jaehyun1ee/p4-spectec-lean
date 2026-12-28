@@ -17,13 +17,13 @@ set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 0
 
-def Exec.Test_is_numeric {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (baseType : Test.baseType) : OptionT m Bool :=
+def Exec.Test_is_numeric {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (baseType : Test.baseType) : OptionT m Bool :=
   (do
       SpecTec.check (baseType matches Test.baseType.INT)
       pure true)
     <|> pure false
 
-def Exec.Test_width {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t' : Test.type) : OptionT m Nat :=
+def Exec.Test_width {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t' : Test.type) : OptionT m Nat :=
   if t' matches Test.type.BASETYPE _ then
     do
     let Test.type.BASETYPE baseType := t' | failure
@@ -43,7 +43,7 @@ def Exec.Test_width {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.R
     else
       failure
 
-def Exec.Test_Type_eq {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t : Test.type) (t' : Test.type) : OptionT m Unit :=
+def Exec.Test_Type_eq {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t : Test.type) (t' : Test.type) : OptionT m Unit :=
   if t matches Test.type.BASETYPE _ then
     do
     let Test.type.BASETYPE baseType := t | failure
@@ -64,7 +64,7 @@ def Exec.Test_Type_eq {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec
     else
       failure
 
-def Exec.Test_Cast {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t_a : Test.type) (t_b : Test.type) : OptionT m Test.castResult :=
+def Exec.Test_Cast {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t_a : Test.type) (t_b : Test.type) : OptionT m Test.castResult :=
   do
   let o ← SpecTec.attempt (call (Exec.Req.Test (Exec.Req_Test.Type_eq t_a t_b)))
   if Option.isSome o then
@@ -74,7 +74,7 @@ def Exec.Test_Cast {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Re
       let castResult ← call (Exec.Req.Test (Exec.Req_Test.Cast_neq t_a t_b))
       pure castResult
 
-def Exec.Test_Cast_neq {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t : Test.type) (t' : Test.type) : OptionT m Test.castResult :=
+def Exec.Test_Cast_neq {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (t : Test.type) (t' : Test.type) : OptionT m Test.castResult :=
   (if t matches Test.type.BASETYPE _ then
         do
         let Test.type.BASETYPE baseType := t | failure
@@ -97,7 +97,7 @@ def Exec.Test_Cast_neq {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exe
           failure)
     <|> pure Test.castResult.FAIL
 
-def Exec.LeanPrep_width_list {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_0 : List Test.type) : OptionT m (List Nat) :=
+def Exec.LeanPrep_width_list {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_0 : List Test.type) : OptionT m (List Nat) :=
   if List.isEmpty l_0 then
     pure []
   else
@@ -110,7 +110,7 @@ def Exec.LeanPrep_width_list {m : Type → Type} [Monad m] (call : ∀ {A : Type
     else
       failure
 
-def Exec.LeanPrep_Type_eq_list {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_1 : List Test.type) (l_2 : List Test.type) : OptionT m Unit :=
+def Exec.LeanPrep_Type_eq_list {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_1 : List Test.type) (l_2 : List Test.type) : OptionT m Unit :=
   if List.isEmpty l_1 then
     do
     SpecTec.check (List.isEmpty l_2)
@@ -129,7 +129,7 @@ def Exec.LeanPrep_Type_eq_list {m : Type → Type} [Monad m] (call : ∀ {A : Ty
     else
       failure
 
-def Exec.LeanPrep_Cast_list {m : Type → Type} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_3 : List Test.type) (l_4 : List Test.type) : OptionT m (List Test.castResult) :=
+def Exec.LeanPrep_Cast_list {m : Type → Type _} [Monad m] (call : ∀ {A : Type}, Exec.Req A → OptionT m A) (l_3 : List Test.type) (l_4 : List Test.type) : OptionT m (List Test.castResult) :=
   if List.isEmpty l_3 then
     do
     SpecTec.check (List.isEmpty l_4)

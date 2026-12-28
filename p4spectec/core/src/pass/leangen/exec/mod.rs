@@ -423,8 +423,12 @@ fn typ_call(reqs: &Reqs, name_monad: &ast::Name, name_answer: &ast::Name) -> Ter
 }
 
 /// The binders every body starts with: the monad and its laws.
+///
+/// The monad is `Type → Type _`:
+/// a tree over requests is one level above its answers, and `Option` is not.
 fn binders_monad(name_monad: &ast::Name) -> Vec<Binder> {
-    let typ_monad = Term::Arrow(Box::new(Term::Sort(Sort::Type)), Box::new(Term::Sort(Sort::Type)));
+    let typ_monad =
+        Term::Arrow(Box::new(Term::Sort(Sort::Type)), Box::new(Term::Sort(Sort::TypeAny)));
     vec![
         Binder::implicit(name_monad.clone(), typ_monad),
         Binder {

@@ -13,16 +13,16 @@ set_option autoImplicit false
 namespace SpecTec
 
 /-- Fails unless the condition holds. -/
-def check {m : Type → Type} [Monad m] (cond : Bool) : OptionT m Unit :=
+def check {m : Type → Type _} [Monad m] (cond : Bool) : OptionT m Unit :=
   if cond then pure () else failure
 
 /-- The value of an option, or failure. -/
-def ofOption {m : Type → Type} [Monad m] {α : Type} : Option α → OptionT m α
+def ofOption {m : Type → Type _} [Monad m] {α : Type} : Option α → OptionT m α
   | some value => pure value
   | none => failure
 
 /-- Runs a computation and reports whether it produced a result, without failing. -/
-def attempt {m : Type → Type} [Monad m] {α : Type} (body : OptionT m α) : OptionT m (Option α) :=
+def attempt {m : Type → Type _} [Monad m] {α : Type} (body : OptionT m α) : OptionT m (Option α) :=
   OptionT.lift body.run
 
 /-- Both values, when both options have one. -/
@@ -31,8 +31,8 @@ def zipOption {α β : Type} : Option α → Option β → Option (α × β)
   | _, _ => none
 
 /-- The handler type of a specification: it answers a request given how to ask further ones. -/
-abbrev Handler (Req : Type → Type 1) : Type 1 :=
-  {m : Type → Type} → [Monad m] →
+abbrev Handler.{u} (Req : Type → Type 1) : Type (max 1 (u + 1)) :=
+  {m : Type → Type u} → [Monad m] →
     ({α : Type} → Req α → OptionT m α) → ({α : Type} → Req α → OptionT m α) →
     {α : Type} → Req α → OptionT m α
 

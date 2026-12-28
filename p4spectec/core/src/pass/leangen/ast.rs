@@ -132,6 +132,8 @@ pub enum Sort {
     Type,
     /// `Type 1`, for a type that holds types.
     Type1,
+    /// `Type _`, a type at a level the declaration leaves open.
+    TypeAny,
 }
 
 /// An infix operator of the generated terms.
