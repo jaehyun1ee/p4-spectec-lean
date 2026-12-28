@@ -192,6 +192,49 @@ theorem call {A : Type} {req : Exec.Req A} {result : Option A} (runs : Runs (bod
 end RunsO
 
 -- ============================================================
+-- A tactic that picks the rule for each line of a body
+-- ============================================================
+
+/-- Settles the condition of a `SpecTec.check`: by computation, or from the hypotheses. -/
+macro "run_check" : tactic =>
+  `(tactic| first | rfl | assumption | focus (simp [*]; done))
+
+/--
+Proves `RunsO body result` by following the body: at each line it tries
+the rules above, the successful reading before the failing one. A request
+is closed by a hypothesis `Runs (body req) result`, so the facts about the
+requests of the body are stated with `have` before calling it.
+-/
+syntax "run_body" : tactic
+
+macro_rules
+  | `(tactic| run_body) => `(tactic| (
+      -- settle the branches and patterns that the known constructors decide
+      try simp only [↓reduceIte, Bool.false_eq_true, List.isEmpty_nil, List.isEmpty_cons, Bool.not_true,
+        Option.isSome_some, Option.isSome_none,
+        Bool.not_false]
+      first
+      | with_reducible_and_instances exact RunsO.pure _
+      | with_reducible_and_instances exact RunsO.failure
+      | ((with_reducible_and_instances refine RunsO.check_true ?_); run_check)
+      | ((with_reducible_and_instances refine RunsO.check_false ?_); run_check)
+      | ((with_reducible_and_instances apply RunsO.call); assumption)
+      | ((with_reducible_and_instances apply RunsO.attempt); run_body)
+      | ((with_reducible_and_instances apply RunsO.bind); run_body; run_body)
+      | ((with_reducible_and_instances apply RunsO.bind_none); run_body)
+      | ((with_reducible_and_instances apply RunsO.orElse_left); run_body)
+      | ((with_reducible_and_instances refine RunsO.orElse_right ?_ ?_); run_body; run_body)))
+
+/-- The derived `==` of a generated type holds on equal values. -/
+theorem baseType_beq_self (baseType : Test.baseType) : (baseType == baseType) = true := by
+  cases baseType <;> rfl
+
+/-- The derived `==` of a generated type tells different values apart. -/
+theorem baseType_beq_false {baseType baseType' : Test.baseType} (differ : baseType ≠ baseType') :
+    (baseType == baseType') = false := by
+  cases baseType <;> cases baseType' <;> first | rfl | exact absurd rfl differ
+
+-- ============================================================
 -- A definition without recursion: `$is_numeric`
 -- ============================================================
 
@@ -202,11 +245,11 @@ theorem is_numeric_runs {baseType : Test.baseType} {result : Bool}
   show RunsO (Exec.Test_is_numeric call baseType) (some result)
   unfold Exec.Test_is_numeric
   cases holds with
-  | c0 => exact RunsO.orElse_left (RunsO.bind (RunsO.check_true rfl) (RunsO.pure _))
+  | c0 => run_body
   | otherwise not_prior =>
     cases baseType with
     | INT => exact absurd Test.is_numericPrior.c0 not_prior
-    | BOOL => exact RunsO.orElse_right (RunsO.bind_none (RunsO.check_false rfl)) (RunsO.pure _)
+    | BOOL => run_body
 
 -- ============================================================
 -- A definition with recursion: `Type_eq`
@@ -222,14 +265,11 @@ theorem type_eq_runs {t t' : Test.type} (holds : Test.Type_eq t t') :
   match holds with
   | .base (baseType := baseType) same =>
     subst same
-    -- `==` on a generated type is a derived `BEq` with no lemmas: go through its cases
-    exact RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.check_true (by cases baseType <;> rfl)) (RunsO.pure _))
+    have := baseType_beq_self baseType
+    run_body
   | .tuple same_length elements =>
-    exact RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.check_true (by simp [same_length]))
-        (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_list_runs elements)))
-          (RunsO.bind (RunsO.check_true rfl) (RunsO.pure _))))
+    have := type_eq_list_runs elements
+    run_body
 
 /-- The same for the list of element types that leanprep split out of `Type_eq`. -/
 theorem type_eq_list_runs {ts ts' : List Test.type} (holds : LeanPrep.Type_eq_list ts ts') :
@@ -237,24 +277,17 @@ theorem type_eq_list_runs {ts ts' : List Test.type} (holds : LeanPrep.Type_eq_li
   show RunsO (Exec.LeanPrep_Type_eq_list call ts ts') (some ())
   unfold Exec.LeanPrep_Type_eq_list
   match holds with
-  | .nil => exact RunsO.bind (RunsO.check_true rfl) (RunsO.pure _)
+  | .nil => run_body
   | .cons head tail =>
-    exact RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_runs head)))
-        (RunsO.bind (RunsO.check_true rfl)
-          (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_list_runs tail)))
-            (RunsO.bind (RunsO.check_true rfl) (RunsO.pure _)))))
+    have := type_eq_runs head
+    have := type_eq_list_runs tail
+    run_body
 
 end
 
 -- ============================================================
 -- The other direction: when the relation does not hold, the body fails
 -- ============================================================
-
-/-- The derived `==` of a generated type tells different values apart. -/
-theorem baseType_beq_false {baseType baseType' : Test.baseType} (differ : baseType ≠ baseType') :
-    (baseType == baseType') = false := by
-  cases baseType <;> cases baseType' <;> first | rfl | exact absurd rfl differ
 
 mutual
 
@@ -264,29 +297,23 @@ theorem type_eq_fails : (t t' : Test.type) → ¬ Test.Type_eq t t' →
   | .BASETYPE baseType, .BASETYPE baseType', not_eq => by
     show RunsO (Exec.Test_Type_eq call (.BASETYPE baseType) (.BASETYPE baseType')) none
     unfold Exec.Test_Type_eq
-    have differ : baseType ≠ baseType' := fun same => not_eq (.base same)
-    exact RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind_none (RunsO.check_false (baseType_beq_false differ)))
+    have := baseType_beq_false (fun same => not_eq (.base same))
+    run_body
   | .BASETYPE baseType, .TUPLE ts', _ => by
     show RunsO (Exec.Test_Type_eq call (.BASETYPE baseType) (.TUPLE ts')) none
     unfold Exec.Test_Type_eq
-    exact RunsO.bind_none (RunsO.check_false rfl)
+    run_body
   | .TUPLE ts, .BASETYPE baseType', _ => by
     show RunsO (Exec.Test_Type_eq call (.TUPLE ts) (.BASETYPE baseType')) none
     unfold Exec.Test_Type_eq
-    exact RunsO.bind_none (RunsO.check_false rfl)
+    run_body
   | .TUPLE ts, .TUPLE ts', not_eq => by
     show RunsO (Exec.Test_Type_eq call (.TUPLE ts) (.TUPLE ts')) none
     unfold Exec.Test_Type_eq
     by_cases same_length : ts.length = ts'.length
-    · have not_elements : ¬ LeanPrep.Type_eq_list ts ts' :=
-        fun elements => not_eq (.tuple same_length elements)
-      exact RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.check_true (by simp [same_length]))
-          (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_list_fails ts ts' not_elements)))
-            (RunsO.bind_none (RunsO.check_false rfl))))
-    · exact RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind_none (RunsO.check_false (by simp [same_length])))
+    · have := type_eq_list_fails ts ts' (fun elements => not_eq (.tuple same_length elements))
+      run_body
+    · run_body
 
 /-- The same for the list of element types. -/
 theorem type_eq_list_fails : (ts ts' : List Test.type) → ¬ LeanPrep.Type_eq_list ts ts' →
@@ -295,24 +322,20 @@ theorem type_eq_list_fails : (ts ts' : List Test.type) → ¬ LeanPrep.Type_eq_l
   | [], t' :: ts', _ => by
     show RunsO (Exec.LeanPrep_Type_eq_list call [] (t' :: ts')) none
     unfold Exec.LeanPrep_Type_eq_list
-    exact RunsO.bind_none (RunsO.check_false rfl)
+    run_body
   | t :: ts, [], _ => by
     show RunsO (Exec.LeanPrep_Type_eq_list call (t :: ts) []) none
     unfold Exec.LeanPrep_Type_eq_list
-    exact RunsO.bind_none (RunsO.check_false rfl)
+    run_body
   | t :: ts, t' :: ts', not_eq => by
     show RunsO (Exec.LeanPrep_Type_eq_list call (t :: ts) (t' :: ts')) none
     unfold Exec.LeanPrep_Type_eq_list
     by_cases head : Test.Type_eq t t'
-    · have not_tail : ¬ LeanPrep.Type_eq_list ts ts' := fun tail => not_eq (.cons head tail)
-      exact RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_runs head)))
-          (RunsO.bind (RunsO.check_true rfl)
-            (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_list_fails ts ts' not_tail)))
-              (RunsO.bind_none (RunsO.check_false rfl)))))
-    · exact RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.attempt (RunsO.call (type_eq_fails t t' head)))
-          (RunsO.bind_none (RunsO.check_false rfl)))
+    · have := type_eq_runs head
+      have := type_eq_list_fails ts ts' (fun tail => not_eq (.cons head tail))
+      run_body
+    · have := type_eq_fails t t' head
+      run_body
 
 end
 
@@ -339,11 +362,13 @@ theorem castOk_runs {t_a t_b : Test.type} {castResult : Test.castResult}
   unfold Exec.Test_Cast
   match holds with
   | .equal eq =>
-    exact RunsO.bind (RunsO.attempt (RunsO.call (type_eq_runs eq))) (RunsO.pure _)
+    have := type_eq_runs eq
+    run_body
   | .not_equal not_eq neq =>
     -- the premise `¬ Type_eq` is used through the other direction: the attempt fails
-    exact RunsO.bind (RunsO.attempt (RunsO.call (type_eq_fails _ _ not_eq)))
-      (RunsO.call (cast_neqOk_runs neq))
+    have := type_eq_fails _ _ not_eq
+    have := cast_neqOk_runs neq
+    run_body
 
 theorem cast_neqOk_runs {t_a t_b : Test.type} {castResult : Test.castResult}
     (holds : Test.Cast_neqOk t_a t_b castResult) :
@@ -351,14 +376,11 @@ theorem cast_neqOk_runs {t_a t_b : Test.type} {castResult : Test.castResult}
   show RunsO (Exec.Test_Cast_neq call t_a t_b) (some castResult)
   unfold Exec.Test_Cast_neq
   match holds with
-  | .widen =>
-    exact RunsO.orElse_left (RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.check_true rfl) (RunsO.bind (RunsO.check_true rfl) (RunsO.pure _))))
+  | .widen => run_body
   | .tuple same_length elements all_ok =>
-    exact RunsO.orElse_left (RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.check_true (by simp [same_length]))
-        (RunsO.bind (RunsO.call (cast_listOk_runs elements))
-          (RunsO.bind (RunsO.check_true ((all_ok_iff _).2 all_ok)) (RunsO.pure _)))))
+    have := cast_listOk_runs elements
+    have := (all_ok_iff _).2 all_ok
+    run_body
 
 theorem cast_listOk_runs {ts ts' : List Test.type} {castResults : List Test.castResult}
     (holds : LeanPrep.Cast_listOk ts ts' castResults) :
@@ -366,11 +388,11 @@ theorem cast_listOk_runs {ts ts' : List Test.type} {castResults : List Test.cast
   show RunsO (Exec.LeanPrep_Cast_list call ts ts') (some castResults)
   unfold Exec.LeanPrep_Cast_list
   match holds with
-  | .nil => exact RunsO.bind (RunsO.check_true rfl) (RunsO.pure _)
+  | .nil => run_body
   | .cons head tail =>
-    exact RunsO.bind (RunsO.check_true rfl)
-      (RunsO.bind (RunsO.call (castOk_runs head))
-        (RunsO.bind (RunsO.call (cast_listOk_runs tail)) (RunsO.pure _)))
+    have := castOk_runs head
+    have := cast_listOk_runs tail
+    run_body
 
 end
 
@@ -392,8 +414,9 @@ theorem cast_total (t_a t_b : Test.type)
     · refine ⟨.FAIL, ?_, fun is_ok => by cases is_ok⟩
       show RunsO (Exec.Test_Cast call t_a t_b) (some .FAIL)
       unfold Exec.Test_Cast
-      exact RunsO.bind (RunsO.attempt (RunsO.call (type_eq_fails _ _ eq)))
-        (RunsO.call (neq_fail ok))
+      have := type_eq_fails _ _ eq
+      have := neq_fail ok
+      run_body
 
 mutual
 
@@ -404,23 +427,15 @@ theorem cast_neq_fail : (t_a t_b : Test.type) →
   | .BASETYPE baseType, .BASETYPE baseType', none_applies => by
     show RunsO (Exec.Test_Cast_neq call (.BASETYPE baseType) (.BASETYPE baseType')) (some .FAIL)
     unfold Exec.Test_Cast_neq
-    cases baseType <;> cases baseType'
-    · exact RunsO.orElse_right (RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.check_true rfl) (RunsO.bind_none (RunsO.check_false rfl)))) (RunsO.pure _)
-    · exact absurd ⟨_, .widen⟩ none_applies
-    · exact RunsO.orElse_right (RunsO.bind_none (RunsO.check_false rfl)) (RunsO.pure _)
-    · exact RunsO.orElse_right (RunsO.bind_none (RunsO.check_false rfl)) (RunsO.pure _)
+    cases baseType <;> cases baseType' <;> first | run_body | exact absurd ⟨_, .widen⟩ none_applies
   | .BASETYPE baseType, .TUPLE ts', _ => by
     show RunsO (Exec.Test_Cast_neq call (.BASETYPE baseType) (.TUPLE ts')) (some .FAIL)
     unfold Exec.Test_Cast_neq
-    cases baseType
-    · exact RunsO.orElse_right (RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind_none (RunsO.check_false rfl))) (RunsO.pure _)
-    · exact RunsO.orElse_right (RunsO.bind_none (RunsO.check_false rfl)) (RunsO.pure _)
+    cases baseType <;> run_body
   | .TUPLE ts, .BASETYPE baseType', _ => by
     show RunsO (Exec.Test_Cast_neq call (.TUPLE ts) (.BASETYPE baseType')) (some .FAIL)
     unfold Exec.Test_Cast_neq
-    exact RunsO.orElse_right (RunsO.bind_none (RunsO.check_false rfl)) (RunsO.pure _)
+    run_body
   | .TUPLE ts, .TUPLE ts', none_applies => by
     show RunsO (Exec.Test_Cast_neq call (.TUPLE ts) (.TUPLE ts')) (some .FAIL)
     unfold Exec.Test_Cast_neq
@@ -432,12 +447,8 @@ theorem cast_neq_fail : (t_a t_b : Test.type) →
           castResult matches Test.castResult.OK) castResults) id = false := by
         rw [← Bool.not_eq_true, all_ok_iff]
         exact not_all
-      exact RunsO.orElse_right (RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.check_true (by simp [same_length]))
-          (RunsO.bind (RunsO.call runs) (RunsO.bind_none (RunsO.check_false check_fails)))))
-        (RunsO.pure _)
-    · exact RunsO.orElse_right (RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind_none (RunsO.check_false (by simp [same_length])))) (RunsO.pure _)
+      run_body
+    · run_body
 
 /-- The body of the list of casts runs to a list of results on lists of the same length. -/
 theorem cast_list_total : (ts ts' : List Test.type) → ts.length = ts'.length →
@@ -454,8 +465,7 @@ theorem cast_list_total : (ts ts' : List Test.type) → ts.length = ts'.length �
     refine ⟨castResult :: castResults, ?_, fun all_ok => ?_⟩
     · show RunsO (Exec.LeanPrep_Cast_list call (t :: ts) (t' :: ts')) (some (castResult :: castResults))
       unfold Exec.LeanPrep_Cast_list
-      exact RunsO.bind (RunsO.check_true rfl)
-        (RunsO.bind (RunsO.call head_runs) (RunsO.bind (RunsO.call tail_runs) (RunsO.pure _)))
+      run_body
     · have is_ok : castResult = Test.castResult.OK := all_ok castResult (by simp)
       subst is_ok
       exact .cons (head_ok rfl) (tail_ok (fun other member => all_ok other (by simp [member])))
@@ -479,8 +489,9 @@ theorem cast_runs {t_a t_b : Test.type} {castResult : Test.castResult}
   | not_equal not_eq neq =>
     show RunsO (Exec.Test_Cast call t_a t_b) (some castResult)
     unfold Exec.Test_Cast
-    exact RunsO.bind (RunsO.attempt (RunsO.call (type_eq_fails _ _ not_eq)))
-      (RunsO.call (cast_neq_runs neq))
+    have := type_eq_fails _ _ not_eq
+    have := cast_neq_runs neq
+    run_body
 
 -- ============================================================
 -- A definition with a result: `$width`
@@ -494,9 +505,11 @@ theorem width_runs {t : Test.type} {n : Nat} (holds : Test.width t n) :
   show RunsO (Exec.Test_width call t) (some n)
   unfold Exec.Test_width
   match holds with
-  | .c0 => exact RunsO.pure _
-  | .c1 => exact RunsO.pure _
-  | .c2 elements => exact RunsO.bind (RunsO.call (width_list_runs elements)) (RunsO.pure _)
+  | .c0 => run_body
+  | .c1 => run_body
+  | .c2 elements =>
+    have := width_list_runs elements
+    run_body
 
 /-- The same for the list of widths that leanprep split out of `$width`. -/
 theorem width_list_runs {ts : List Test.type} {ns : List Nat} (holds : LeanPrep.width_list ts ns) :
@@ -504,10 +517,11 @@ theorem width_list_runs {ts : List Test.type} {ns : List Nat} (holds : LeanPrep.
   show RunsO (Exec.LeanPrep_width_list call ts) (some ns)
   unfold Exec.LeanPrep_width_list
   match holds with
-  | .c0 => exact RunsO.pure _
+  | .c0 => run_body
   | .c1 head tail =>
-    exact RunsO.bind (RunsO.call (width_runs head))
-      (RunsO.bind (RunsO.call (width_list_runs tail)) (RunsO.pure _))
+    have := width_runs head
+    have := width_list_runs tail
+    run_body
 
 end
 
@@ -627,6 +641,24 @@ theorem spin_never_stuck {E : Type → Type 1} {A : Type} :
   rw [spin_eq]
   exact NeverStuckF.tau (Or.inr (again _ rfl))
 
+/--
+An alternative whose first part never ends is never stuck, whatever the
+second part is: nothing has to be shown about the first part ending.
+-/
+theorem orElse_spin_never_stuck {E : Type → Type 1} {A : Type} (y : OptionT (itree E) A) :
+    NeverStuck ((OptionT.mk spin <|> y).run) := by
+  rw [OptionT.run_orElse]
+  show NeverStuck (ITree.bind spin (fun (o : Option A) =>
+    Option.elim o y.run (fun a => (Ret (some a) : itree E (Option A)))))
+  generalize (fun (o : Option A) =>
+    Option.elim o y.run (fun a => (Ret (some a) : itree E (Option A)))) = k
+  apply Paco.paco1_acc NeverStuckF (fun tr => tr = ITree.bind spin k) Paco.Bot1 _ _ rfl
+  intro rec _ again tr is_spin
+  subst is_spin
+  apply Paco.paco1_fold
+  rw [spin_eq, bind_tau]
+  exact NeverStuckF.tau (Or.inr (again _ rfl))
+
 /-- A request whose relation holds is a tree that is never stuck. -/
 theorem type_eq_never_stuck {t t' : Test.type} (holds : Test.Type_eq t t') :
     NeverStuck (tree (Exec.Req.Test (Exec.Req_Test.Type_eq t t'))) :=
@@ -650,6 +682,6 @@ theorem type_eq_bool_int_stuck :
   show RunsO (Exec.Test_Type_eq call (Test.type.BASETYPE Test.baseType.BOOL)
     (Test.type.BASETYPE Test.baseType.INT)) none
   unfold Exec.Test_Type_eq
-  exact RunsO.bind (RunsO.check_true rfl) (RunsO.bind_none (RunsO.check_false rfl))
+  run_body
 
 end MiniProof

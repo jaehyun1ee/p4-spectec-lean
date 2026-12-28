@@ -268,7 +268,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 
 ### 첫 증명 — 예제에서 관계와 실행을 잇기 : 됨 (예제만)
 
-`examples/lean/mini/cris/MiniProof.lean` (655줄, 손으로 씀) 에 예제의 생성된 정의에 대한 증명을 처음으로 썼다. 생성기는 고치지 않았다. `MiniProofRun.lean` 이 정리마다 `#print axioms` 결과를 `#guard_msgs` 로 고정하고, `check.sh` 가 그것까지 돌려 "all proofs check" 로 끝난다.
+`examples/lean/mini/cris/MiniProof.lean` (687줄, 손으로 씀) 에 예제의 생성된 정의에 대한 증명을 처음으로 썼다. 생성기는 고치지 않았다. `MiniProofRun.lean` 이 정리마다 `#print axioms` 결과를 `#guard_msgs` 로 고정하고, `check.sh` 가 그것까지 돌려 "all proofs check" 로 끝난다.
 
 증명한 것 (모두 `MiniTree.tree`, 즉 host 이벤트만 남은 닫힌 나무에 대해서):
 
@@ -281,6 +281,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 | `cast_returns` | `Test.Cast t_a t_b r` 이면 나무가 `some r` 로 끝난다 | 부정 전제 (`¬ Type_eq`) 와 `otherwise` (`¬ ∃ r, Cast_neqOk …`) 가 있다 |
 | `…_never_stuck` | 위 관계가 성립하면 나무가 `NeverStuck` 이다 | Paco 로 정의한 술어 |
 | `spin_never_stuck` | `Tau` 만 끝없이 이어지는 나무는 `NeverStuck` 이다 | 여귀납 (`paco1_acc`) |
+| `orElse_spin_never_stuck` | 앞 대안이 끝없이 도는 `a <|> b` 는 `b` 가 무엇이든 `NeverStuck` 이다 | 여귀납 |
 | `type_eq_bool_int_stuck` | `Type_eq bool int` 의 나무는 `NeverStuck` 이 아니다 | 막힘의 예 |
 
 `#print axioms` 는 위 정리 모두 `[propext, Classical.choice, Quot.sound]` 이다 (Lean 자체 라이브러리의 세 공리). `NeverStuck.of_returns` 하나는 공리에 기대지 않는다. `sorryAx` 는 없다. `sorry` 로 닫은 정리를 임시 파일에 써서 같은 검사에 넣으면 `sorryAx` 가 나와 검사가 실패하는 것도 확인했다.
@@ -289,7 +290,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 
 - `Runs tr value` 는 `call` 이벤트가 남아 있는 나무가, 이벤트마다 그 요청의 본문으로 답했을 때 `value` 로 끝난다는 귀납 술어다. `Runs.returns` 가 이것을 닫힌 나무의 `Returns (unfold answer tr) value` 로 옮긴다. `itreeS` 의 `bind_ret_l`, `bind_tau`, `bind_vis`, `bind_bind`, `bind_ret_r`, `unfold_iter` 가 등식으로 있어서 `rw` 로 썼다.
 - 생성기가 내는 모양마다 규칙을 하나씩 두었다: `RunsO.pure`, `failure`, `bind`, `bind_none`, `orElse_left`, `orElse_right`, `check_true`, `check_false`, `attempt`, `call`. 10개이고 정의와 합쳐 약 90줄이다.
-- 정의마다의 증명은 `show RunsO (Exec.<정의> call …) …`, `unfold Exec.<정의>`, 그리고 본문의 줄마다 규칙 하나를 적는 것이다. 본문의 `if t matches … then` 과 `let P x := t | failure` 는 입력의 생성자가 정해지면 Lean 이 계산으로 풀어서 따로 손대지 않았다.
+- 정의마다의 증명은 `show RunsO (Exec.<정의> call …) …`, `unfold Exec.<정의>`, 그리고 본문의 줄마다 규칙 하나를 고르는 것이다. 처음에는 규칙을 손으로 적었고, 지금은 `run_body` tactic 이 고른다 (아래 "증명을 받칠 것"). 본문의 `if t matches … then` 과 `let P x := t | failure` 는 입력의 생성자가 정해지면 Lean 이 계산으로 풀어서 따로 손대지 않았다.
 - 관계의 증거에 대한 재귀는 `mutual` 정리에서 `match holds with` 로 썼고, Lean 이 구조적 재귀로 받아들였다. `Test.type` (중첩 귀납 타입) 에 대한 재귀도 같다.
 
 생성된 모양이 증명에 준 영향 (이 예제에서 본 것만):
@@ -297,7 +298,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 - **`OptionT` 되돌아가기와 부정 전제는 반대 방향 증명을 요구한다.** `Cast` 의 `¬ Type_eq t_a t_b` 전제를 본문에서 쓰려면 `attempt (call Type_eq)` 가 `none` 을 낸다는 것, 곧 "관계가 성립하지 않으면 본문이 실패로 **끝난다**" 를 먼저 증명해야 했다 (`type_eq_fails`). `otherwise` 절 (`¬ ∃ r, Cast_neqOk …`) 도 같아서 "앞 대안이 실패로 끝난다" 가 필요했고, 그러려면 리스트 쪽 본문이 모든 입력에서 결과를 낸다는 것 (`cast_list_total`) 까지 필요했다. 이 방향은 증거가 아니라 **입력의 구조에 대한 재귀**로 증명한다. 줄 수로는 `Type_eq` 의 앞 방향 약 35줄에 반대 방향 약 65줄, `Cast` 는 앞 방향 약 55줄에 반대 방향 약 85줄이다.
 - **요청 펼치기는 부담이 아니었다.** 요청 하나에 `RunsO.call` 한 번이고, 보조 정의 (`Type_eq_list` 등) 는 정리 하나씩이 더 필요했다.
 - **`h`, `h_1` 같은 가설 이름은 쓰지 않았다.** `match holds with | .tuple same_length elements => …` 처럼 자리로 받아 이름을 새로 붙였다. 대신 생성자 이름 (`c0`, `c1`, `c2`, `otherwise`) 과 전제의 순서에 기댄다. `dec` 의 절이 스펙에서 순서가 바뀌면 `c0`…이 바뀐다.
-- **`deriving BEq` 에는 보조 정리가 없다.** `SpecTec.check (baseType == baseType')` 를 지나려면 `baseType == baseType = true` 가 필요한데 `simp` 로 안 되고 `cases baseType <;> rfl` 로 했다. 다른 값끼리 `false` 인 것도 경우 나누기다. 생성자가 많거나 중첩된 타입에서는 이 방법이 안 통한다. `DecidableEq` 나 `LawfulBEq` 를 함께 내도록 생성기를 고치는 것이 후보지만 해 보지 않았다.
+- **`deriving BEq` 에는 보조 정리가 없다.** `SpecTec.check (baseType == baseType')` 를 지나려면 `baseType == baseType = true` 가 필요한데 `simp` 로 안 되고 `cases baseType <;> rfl` 로 했다. 다른 값끼리 `false` 인 것도 경우 나누기다. 생성자가 많거나 중첩된 타입에서는 이 방법이 안 통한다. `DecidableEq` 나 `LawfulBEq` 를 함께 내는 방법은 시험했고 대부분의 타입에서 안 된다 (아래 "증명을 받칠 것").
 - **`do` 의 마지막 `let r ← call …; pure r` 은 Lean 이 `call …` 하나로 줄인다.** 증명의 줄 수가 본문의 글과 한 줄 어긋난다.
 - **`<|>` 의 펼침은 정의 계산으로 안 맞아서** `OptionT.run_orElse` 로 다시 썼다. 규칙 두 개 안에서만 필요했다.
 
@@ -306,9 +307,48 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 - `MiniCris.tree` (CRIS `iEvent`, `ULift`, UB/NB 가 붙은 판) 위에서는 증명하지 않았다. `CRIS.ctx_refines` 와 `wsim` 도 쓰지 않았다.
 - **생성된 정의에 대한 여귀납 증명은 없다.** 예제에 끝없이 도는 정의가 없어서, 여귀납은 손으로 만든 `spin` 에서만 썼다. 위 `…_never_stuck` 은 "끝난다" 에서 따라 나온 것이다.
 - host 가 답하는 요청이 있는 본문은 다루지 않았다 (`Runs` 에 host 이벤트 생성자가 없다). 예제의 본문은 host 를 부르지 않는다.
-- 본문의 줄마다 규칙을 고르는 일을 자동화하는 tactic 은 쓰지 않았다.
 - 실행이 낸 결과가 관계를 만족한다는 방향 (`Runs … (some r) → 관계`) 은 일반적으로 증명하지 않았다. `cast_total` 안에서 `OK` 인 경우만 썼다.
 - 전체 스펙의 정의에 대한 증명은 하나도 없다.
+
+### 증명을 받칠 것 — tactic, `==`, 되돌아가는 곳의 수
+
+**규칙을 고르는 tactic `run_body`.** `MiniProof.lean` 에 `macro_rules` 로 썼다 (약 40줄). 먼저 `simp only` 로 생성자가 정해진 `if` 와 패턴을 줄이고, 규칙 10개를 차례로 시도한다. 성공하는 읽기 (`bind`, `orElse_left`) 를 실패하는 읽기 (`bind_none`, `orElse_right`) 보다 먼저 시도하고, 요청은 문맥의 가설 `Runs (body req) result` 로 닫는다. 그래서 정의마다의 증명은 "이 본문이 부르는 요청에 대한 사실을 `have` 로 적고 `run_body`" 가 된다. 손으로 규칙을 적던 74줄이 `run_body` 42곳으로 바뀌었고, 파일 전체 검사는 1.7초다.
+
+쓰면서 걸린 것:
+
+- 규칙을 기본 투명도로 맞춰 보게 두면 탐색이 끝나지 않았다 (5분 제한에 걸림). `with_reducible_and_instances` 로 모양만 보게 했다. 인스턴스까지는 펼쳐야 한다: 본문의 `pure` 는 `Alternative` 를 거쳐 오고 규칙의 `pure` 는 `Monad` 를 거쳐 온다.
+- `SpecTec.check` 의 조건은 `rfl`, `assumption`, `simp [*]` 순으로 닫는다. 이것으로 안 닫히는 조건 (예: `==` 의 반사성, `List.all …`) 은 증명하는 쪽이 `have` 로 넣어 준다.
+- 본문에 대한 사실이 아니라 관계에 대한 추론 (경우 나누기, 모순 찾기, `by_cases`) 은 그대로 손으로 쓴다.
+
+**생성된 타입의 `==`.** Lean v4.36.0 에서 시험한 결과:
+
+| 타입의 모양 | `deriving DecidableEq` | `deriving BEq, ReflBEq, LawfulBEq` |
+|---|---|---|
+| 재귀 없는 `inductive`, `structure` | 됨 | 됨 |
+| 서로 재귀 (`mutual`), 중첩 없음 | 됨 | 안 됨 ("mutual inductives is not supported") |
+| 중첩 (자기 자신이 `List` 안에 나옴) | 안 됨 | 안 됨 ("nested inductives is not supported") |
+
+전체 스펙 출력의 사본에서 `mutual` 밖의 타입 367개 (전체 509개 중) 에 `ReflBEq, LawfulBEq` 를 붙여 타입 파일만 빌드하고, 실패한 타입을 되돌리며 12번 반복했다 (5분 4초). 12번째에도 14개가 실패해서 끝까지 수렴하지 않았다. 그때 보조 정리가 붙어 있던 타입은 122개이므로, **자동 유도로 보조 정리를 받는 타입은 509개 중 많아야 108개**다. 실패의 대부분은 필드 타입이 보조 정리를 받지 못해 따라 실패하는 것이다 (스펙의 타입 대부분이 리스트를 거쳐 서로 얽혀 있다).
+
+그래서 생성기는 고치지 않았다. `deriving` 한 줄로는 해결되지 않고, 생성기가 타입마다 반사성 증명을 직접 내거나 (중첩 타입은 구조적 재귀로 쓸 수 있다, 예제의 `type_eq_fails` 가 `Test.type` 에 대해 그렇게 했다), 본문이 `==` 대신 다른 것을 쓰게 해야 한다. 어느 쪽도 해 보지 않았다. 전체 스펙 본문에서 `==` 는 478번 나오고, 그중 245번은 길이 비교가 있는 줄이다 (`Nat` 이라 보조 정리가 있다).
+
+**되돌아가는 곳이 요구하는 것 (전체 스펙을 센 결과).** 현재 생성기의 전체 스펙 출력에서 본문 1,040개를 읽어 셌다 (스크립트는 남기지 않았다).
+
+| 무엇 | 수 |
+|---|---|
+| `SpecTec.attempt` (부정 전제, "성립하면" 조건) | 46곳, 불리는 정의 14개 |
+| 그 14개와 그것들이 부르는 정의 | 15개, 모두 `Type_alpha` 계열 (`04-typops`) |
+| `<|>` 가 있는 정의 | 136개 (`21-eval` 31, `08-irops` 21, `05-valops` 18, …) |
+| 마지막 `<|>` 앞에서 불리는 정의 | 320개 |
+| 서로 재귀하는 가장 큰 묶음 | 50개, 모두 `21-eval` |
+| 그 50개 중 `<|>` 가 있는 것 | 21개 (`Eval_Expr`, `Eval_Stmt`, `Eval_Call`, `Eval_ForThreeClauseStmt`, …) |
+| 그 50개 중 마지막 `<|>` 앞에서 불리는 것 | 28개 |
+
+읽는 법:
+
+- **"실패로 끝난다" 를 증명해야 하는 곳은 `attempt` 의 46곳이고, 대상은 `Type_alpha` 계열 15개 정의뿐이다.** 타입의 구조를 따라 내려가는 정의라서 예제의 `type_eq_fails` 와 같은 방식이 통할 것으로 본다. 해 보지 않았다.
+- **`<|>` 는 다르다. 앞 대안이 끝난다는 증명은 필요하지 않고, 할 수도 없다.** 실행 규칙 (`Eval_Stmt` 등) 은 영원히 돌 수 있는데 그것들이 `<|>` 앞에 놓여 있다. 앞 대안이 영원히 돌면 `a <|> b` 전체가 영원히 도는 나무이고, 그것은 막힘이 아니다 (손으로 만든 나무에 대해 `orElse_spin_never_stuck` 로 증명했다). 필요한 것은 "앞 대안이 **실패로 끝났다면** 그때 뒤 대안이 막히지 않는다" 이다. 예제에서 쓴 `Runs` (끝남을 말하는 귀납 술어) 로는 이것을 쓸 수 없고, 결과가 `some v` 일 때와 `none` 일 때를 각각 말하는 **여귀납** 술어가 있어야 한다. 예제의 "첫 증명" 절에서 `Cast` 에 쓴 방식 (앞 대안이 실패로 끝남을 증명) 은 끝나는 정의에만 통한다.
+- 앞 대안이 host 에 물은 뒤에 실패하면 뒤 대안이 같은 것을 다시 묻는다. host 에 대한 가정이 "같은 물음에 같은 답" 을 포함해야 하는지는 따져 보지 않았다.
 
 ## 5. 대응표
 

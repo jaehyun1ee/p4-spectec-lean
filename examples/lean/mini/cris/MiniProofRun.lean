@@ -42,3 +42,9 @@ info: 'MiniProof.type_eq_bool_int_stuck' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms type_eq_bool_int_stuck
+
+/--
+info: 'MiniProof.orElse_spin_never_stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms orElse_spin_never_stuck
