@@ -12,7 +12,7 @@
 | 2. 예제 관계 | 됨. `lake build` 성공, `sorry` 0, 예제 정리 9개 |
 | 3. 전체 스펙 타입 + 관계 | 됨. 관계 쪽 선언 1,285개 중 placeholder 1개 (`unclassified`), Lean 오류 0 |
 | 4. 예제 ITree 세 층 | 됨. SL 인터프리터와 15개 입력에서 같은 결과, 1개는 알려진 차이 |
-| 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. **실행은 하지 않았다** (9절) |
+| 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. CRIS `itreeS` 에 연결됨 (4절 끝). host 가 필요 없는 요청 5개만 실행해 봤다 |
 
 전체(타입 + 관계 + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
@@ -214,6 +214,31 @@ SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 9
 | `not supported by code generator` 15건 | `axiom` 으로 선언된 builtin 7개를 본문이 계산에 쓴다 | 그 builtin 들을 extern 처럼 host 에게 묻는 요청으로 |
 | 생성기 쪽: "반복 패턴에의 바인딩" 79건 | `(pat)*` 에 묶는 `let` | 원소마다 패턴을 풀어 다시 모은다 (`List.map`/`List.mapM`) |
 
+### 단계 5 뒤 — CRIS `itreeS` 연결 : 예제와 전체 스펙 모두 됨
+
+CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 `/root/leangen-retry/cris-try/` 로 복사하고 (`.lake`, `.git` 제외), 거기서 `lake exe cache get` 으로 Mathlib (`v4.36.0`, 빌드된 파일 9,117개) 을 받았다. `MATHLIB_CACHE_DIR` 을 그 디렉터리 안으로 잡았다. 복사본은 7.8GB 이고 저장소 밖에 있다. `itreeS` 빌드: 작업 1,611개, 12.1초 (Mathlib 은 받은 것을 그대로 쓴다). Iris 와 CRIS 본체는 쓰지 않았다. 연결에 필요한 것은 `itreeS` 의 `itree`, `ITree.trigger`, `ITree.iter`, `sum1` 뿐이다.
+
+**생성기를 한 곳 고쳐야 했다.** 본문의 모나드가 `{m : Type → Type}` 이었는데, `itree E R` 은 답 타입이 `Type` 이면 `Type 1` 에 산다 (`itree E R : Type (max (e + 1) ev r)`). 그래서 `m := itree …` 가 들어가지 않았다. 모나드를 `{m : Type → Type _}` 로 바꿨다 (`exec/mod.rs` 의 `binders_monad`, AST 에 `Sort::TypeAny`, `SpecTec/Exec.lean` 의 `check`/`ofOption`/`attempt`/`Handler`). Lean 이 `_` 를 정의마다 우주 매개변수로 만든다. `Option` 실행기는 그대로 동작한다 (예제 `check.sh` 다시 통과, 전체 스펙 다시 빌드 1분 25.9초 / 3.54GB / 오류 0).
+
+연결 파일은 손으로 쓴 `examples/lean/mini/cris/MiniTree.lean` (75줄) 이다:
+
+| 정의 | 뜻 |
+|---|---|
+| `CallE`, `HostE` | 이벤트 두 종류. `call req : CallE (Option A)`, `host req : HostE (Option A)`. 답의 `none` 이 실패다 |
+| `body req : itree (CallE +' HostE) (Option A)` | `Exec.handle` 을 `m := itree (CallE +' HostE)` 로 한 번 인스턴스화. 본문 하나가 트리이고, 안쪽 요청은 아직 답하지 않은 이벤트다 |
+| `unfold answer : itree (CallE +' HostE) R → itree HostE R` | `call` 이벤트마다 그 본문을 이어 붙인다 (`ITree.iter`). 펼칠 때마다 `Tau` 하나. 연료가 없다 |
+| `tree req : itree HostE (Option A)` | 닫힌 트리. host 이벤트만 남는다 |
+| `walk host steps tr` | 확인용. 트리를 최대 `steps` 걸음 따라간다 |
+
+`itreeS` 에는 상호 재귀를 닫는 연산 (`mrec`) 이 없어서 `unfold` 를 `ITree.iter` 로 직접 썼다. CRIS 본체가 호출 이벤트를 어떻게 다루는지는 읽지 않았으므로, CRIS 의 증명 틀에 맞는 이벤트 모양이 이것인지는 **확인하지 않았다**.
+
+확인한 것:
+
+- 예제: `MiniTreeRun.lean` 의 `#guard` 19개 통과 (`examples/lean/mini/cris/check.sh /root/leangen-retry/cris-try`). 그중 16개는 단계 4 의 16개 입력과 같은 기대값이다. 즉 SL 인터프리터 = 연료 실행기 = `itreeS` 트리 (알려진 차이 1개 포함). 기대값을 일부러 틀리게 하면 실패하는 것도 확인했다.
+- 전체 스펙: 같은 파일에서 이름만 바꾼 `SpecTree.lean` 이 전체 스펙의 `Exec.handle` 로 컴파일된다. 그 파일 하나 6.6초, 최대 메모리 2.79GB, 오류 0. 저장소에는 넣지 않았다 (전체 스펙 출력을 커밋하지 않으므로).
+- 전체 스펙 트리 실행: host 가 필요 없는 `Stdlib` 요청 5개를 `walk` 로 따라갔다. `init_ 4` → `[3, 2, 1, 0]`, `exists_ [false, true]` → `true`, `forall_ [false, true]` → `false`, `repeat_ 7 3` → `[7, 7, 7]`, `filter_ [1, 2, 3] [true, false, true]` → `[1, 3]`. 스펙의 정의를 눈으로 읽은 것과 같다. 인터프리터로 같은 입력을 돌려 비교하지는 않았다.
+- `#print axioms MiniTree.tree`: `propext`, `Classical.choice`, `Quot.sound` (Mathlib 의 `PFunctor.M` 에서 온다).
+
 ## 5. 대응표
 
 ### 5.1 AL (P1–P3 뒤) → Lean 관계
@@ -274,7 +299,7 @@ SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 9
 
 ## 6. 12개 항목에 대한 답
 
-**1. ITree 라이브러리.** 권장안대로 했다. 본문은 `[Monad m]` 과 `call` 에만 기대고 구체적인 트리 타입을 모른다. 연료는 확인용 실행기 `SpecTec.run` (`m := Option`) 에만 있다. CRIS 의 `itreeS` (`/root/dev-soundness/p4-soundness/CRIS-lean`, Lean v4.36.0) 는 Mathlib 이 필요한데 이 서버에 빌드된 Mathlib 이 없어 **연결해 보지 못했다**. 생성 코드는 CRIS 에 의존하지 않는다. 연결은 `m := itree Exec.Req`, `call r := OptionT.lift (trigger r)` 로 `Exec.handle` 을 한 번 인스턴스화하는 것이 될 텐데, 이것은 돌려 보지 않은 스케치다. 특히 `Exec.Req : Type → Type 1` 의 우주 수준이 CRIS 의 이벤트 타입과 맞는지 확인하지 않았다.
+**1. ITree 라이브러리.** 권장안대로 했다. 본문은 `[Monad m]` 과 `call` 에만 기대고 구체적인 트리 타입을 모른다. 연료는 확인용 실행기 `SpecTec.run` (`m := Option`) 에만 있다. 생성 코드는 CRIS 에 의존하지 않는다. CRIS 의 `itreeS` (Lean v4.36.0, Mathlib 필요) 에는 손으로 쓴 묶기 파일로 연결했고, 예제와 전체 스펙 모두 컴파일된다 (4절 끝). 연결하려면 본문의 모나드를 `Type → Type _` 로 열어야 했다. 실패를 이벤트의 답 `Option A` 로 실었으므로 `call r := OptionT.mk (trigger (call r))` 이다.
 
 **2. Lean 버전과 패키지.** `leanprover/lean4:v4.36.0`, 외부 패키지 없음 (Mathlib 없음, 표준 라이브러리만). `lake` 프로젝트이고 라이브러리는 `SpecTec` 과 `<Root>` 둘이다. v4.34.0 으로는 이번 출력을 빌드해 보지 않았다. v4.36.0 을 고른 이유는 CRIS 와 같은 버전이기 때문이다.
 
@@ -370,9 +395,9 @@ SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 9
 
 안 했거나 확인 못 한 것:
 
-- **전체 스펙 ITree 를 실행해 보지 않았다.** 컴파일만 확인했다. 실행하려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
+- **전체 스펙 ITree 는 host 가 필요 없는 요청 5개만 실행해 봤다** (4절 끝). P4 프로그램을 넣어 돌린 적은 없다. 그러려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
 - **관계와 ITree 가 같은 뜻이라는 증명은 없다** (범위 밖). 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
-- CRIS `itreeS` 와 연결해 보지 않았다 (Mathlib 없음).
+- CRIS 는 `itreeS` 까지만 연결했다. CRIS 본체 (Iris, 시뮬레이션 증명 틀) 는 빌드하지도 읽지도 않았고, 이벤트 모양이 그 틀에 맞는지 모른다.
 - 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec` 와 `spec/` 둘이다.
 - `Prior` 의 가정 (21개) 과 `Success` 형태가 원래 스펙과 같은 뜻인지는 leanprep 의 분석을 믿은 것이고 Lean 에서 확인하지 않았다.
 - extern 타입의 `beq` 는 `opaque` 다.

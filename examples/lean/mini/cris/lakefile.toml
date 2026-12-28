@@ -1,0 +1,14 @@
+name = "MiniTree"
+packagesDir = "itreeS/.lake/packages"
+defaultTargets = ["MiniTree"]
+
+[[require]]
+name = "Mini"
+path = ".."
+
+[[require]]
+name = "itreeS"
+path = "itreeS"
+
+[[lean_lib]]
+name = "MiniTree"
