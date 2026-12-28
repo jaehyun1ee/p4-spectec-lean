@@ -17,6 +17,7 @@
 | 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. CRIS `itreeS` 에 연결됨 (4절 끝). host 가 필요 없는 요청 5개만 실행해 봤다 |
 | 첫 증명 (예제) | 됨. 예제의 정의 4개에 대해 "relation 이 성립하면 실행 tree 가 그 결과로 끝난다" 를 증명. `sorry` 0. 전체 스펙에 대한 증명은 없다 (4절 끝) |
 | loop 가 있는 예제 언어의 soundness | 됨 (예제만). 타입 검사를 통과한 문장의 실행 tree 는 끝나든 끝나지 않든 실패하지 않는다. coinduction 으로 증명, `sorry` 없음 (4절 끝) |
+| 전체 스펙에서의 증명 (첫 층) | 시작함. 실행 정의 1,040개 중 300개에 대해 "어떤 입력에도, host 가 무엇을 답하든 실패로 끝나지 않는다" 를 증명. soundness 주 정리는 아직 없다 (4절 끝) |
 
 전체(타입 + relation + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
@@ -398,6 +399,70 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 - 계약과 `body_keeps` 는 손으로 썼다. 요청이 3개라서 됐다. 전체 스펙은 요청이 1,040개다.
 - `LoopTree.lean` 은 `MiniTree.lean` 을 이름만 바꾼 사본이다. 두 예제가 같은 이름 `Exec.Req` 를 내기 때문에 한 프로젝트에 넣을 수 없었다.
 
+### 전체 스펙에서의 증명, 첫 층 : 300 / 1,040 (주 정리는 아직 없음)
+
+`examples/lean/spec-proof/` 에 전체 스펙의 생성된 실행 정의에 대한 증명 프로젝트를 두었다. 전체 스펙 출력은 커밋하지 않으므로, 프로젝트는 `bin/p4spectec lean spec -o DIR` 의 출력 디렉터리를 `Spec` 이라는 링크로 받는다. 생성기는 고치지 않았다.
+
+```sh
+bin/p4spectec lean spec -o /root/leangen-retry/spec-lean && (cd /root/leangen-retry/spec-lean && lake build)   # 1분 26초
+./examples/lean/spec-proof/check.sh /root/leangen-retry/cris-try /root/leangen-retry/spec-lean                 # 약 20초, "all proofs check"
+```
+
+**있는 것.**
+
+| 파일 | 무엇 |
+|---|---|
+| `SpecProof/Tree.lean`, `SpecProof/Sat.lean` (손으로 씀, 74 + 386줄) | loop 예제의 tree, coinductive predicate `SatO`/`Sat`, `SatO.close`, 본문용 rule 을 요청 타입에 대해 일반화한 것. `Exec.Req` 가 무엇이든 쓴다 |
+| `SpecProof/P4/Body.lean` (손으로 씀) | 전체 스펙의 `body`, host 가정 `HostOk` (아무것도 가정하지 않음), tactic `total_body` |
+| `sweep.py`, `sweep.sh` | 정의마다 정리 하나를 써서 시도하고, 실패한 것을 빼고 다시 시도하기를 실패가 없을 때까지 반복한다 |
+| `total.txt` (300줄), `local.txt` (336줄) | 반복의 결과 |
+| `SpecProof/P4/Sound.lean` (손으로 씀) | 아래 정리 |
+
+`Post.lean`, `Total/*.lean`, `Keeps.lean` 은 `sweep.py` 가 `total.txt` 와 스펙 출력에서 다시 쓰는 파일이라 커밋하지 않았다 (`check.sh` 가 쓴다).
+
+**증명한 정리.**
+
+```lean
+theorem body_keeps {A : Type} (req : Exec.Req A) : SatO HostOk Post (Post req) (body req)
+theorem tree_keeps {A : Type} (req : Exec.Req A) : Sat HostOk (Post req) (tree body req)
+```
+
+`Post req result` 는 `total.txt` 에 있는 300개 정의의 요청에 대해서는 `result.isSome = true` 이고, 나머지 740개에 대해서는 `True` (아무 약속 없음) 다. 그러므로 `tree_keeps` 가 말하는 것은: **그 300개 정의는 어떤 입력에 대해서도, host 가 무엇을 답하든 (답하지 않아도), 닫힌 실행 tree 가 실패로 끝나지 않는다.** 끝나지 않을 수는 있다. 나머지 740개에 대해서는 아무것도 말하지 않는다.
+
+`#print axioms` 는 `body_keeps`, `tree_keeps`, `evalCtx_enter_total` 모두 `[propext, Classical.choice, Quot.sound]` 이다. `sorryAx` 없음, 새 axiom 없음. 생성된 스펙의 `axiom` 10개에도 의존하지 않는다. `SpecProofRun.lean` 이 고정한다.
+
+이것은 soundness 정리가 아니다. 타입 검사를 통과한 프로그램에 대한 정리가 아니고, 전제 없이 성립하는 것만 모은 것이다. P4 프로그램을 실행하는 정의 (`Eval_Stmt`, `Eval_Expr`, `V1model_Parser` 등) 는 300개 안에 없다.
+
+**반복이 한 일.** 처음에는 1,040개 모두를 후보로 두고, 각 정의의 본문이 "호출하는 다른 후보는 실패하지 않는다" 는 가정 아래에서 실패하지 않음을 tactic 으로 시도한다. 실패한 후보를 빼면 그것을 부르던 정의의 가정이 약해지므로 다시 돌린다. 9번 만에 멈췄다 (후보 수 1,040 → 704 → 525 → 409 → 369 → 325 → 315 → 312 → 300, 전체 2분 9초, 32코어). 마지막 판은 가정이 순환해도 맞다: `SatO.close` 가 그 순환을 coinduction 으로 닫는다.
+
+**나눠 보면.**
+
+| 묶음 | 수 | 뜻 |
+|---|---|---|
+| 증명됨 (`total.txt`) | 300 | 전제 없이 실패하지 않는다 |
+| 첫 판에서 실패 (`local.txt`) | 336 | 다른 정의가 모두 실패하지 않는다고 가정해도 tactic 이 닫지 못했다. 자기 본문 안에서 실패할 수 있거나, tactic 이 약해서다 |
+| 나머지 | 404 | 첫 판은 통과했다. 실패한다면 부르는 정의가 실패해서다 |
+
+모듈별 (전체 / 증명됨 / 첫 판 실패 / 나머지): `Stdlib` 26/14/9/3, `P4` 4/2/2/0, `IR` 11/7/4/0, `TypOps` 33/12/12/9, `ValOps` 72/3/15/54, `Overload` 12/6/6/0, `Anno` 4/3/1/0, `IROps` 203/59/79/65, `TypCtx` 5/4/1/0, `Cast` 10/3/4/3, `Typing` 2/1/1/0, `Dynamic` 14/11/1/2, `InstCtx` 25/8/15/2, `Inst` 51/3/19/29, `EvalCtx` 27/15/10/2, `ChoiceInit` 1/0/0/1, `ChoiceTable` 1/0/1/0, `Eval` 69/3/7/59, `Arch` 22/4/16/2, `V1model` 29/3/22/4, `Ebpf` 10/0/10/0, `Psa` 51/0/19/32, `LeanPrep` (떼어 낸 보조 정의) 358/139/82/137.
+
+읽는 법: **`Eval` 의 69개 중 62개는 자기 본문 안에서는 실패하지 않는다** (첫 판 통과 59 + 증명됨 3). 실패한다면 부르는 정의가 실패해서다. 첫 판에서 실패한 `Eval` 정의는 7개다: `Eval_Expr`, `Eval_Exprs`, `Eval_Lvalue`, `Eval_Lvalue_read`, `Eval_Lvalue_write`, `Eval_Argument`, `Eval_Argument_eval_lvalue`. 타입 검사에서 오는 전제가 필요한 자리는 336개 쪽이고, 404개는 그 전제를 전달만 하면 된다. 이 구분은 tactic 의 결과이지 손으로 확인한 것이 아니다.
+
+**첫 판 실패 336개에 섞여 있는 것.** 원인을 정의마다 가르지 않았다. 첫 판의 오류를 종류로만 셌다 (list rule 을 넣기 전의 수, 실패 344개 기준): 닫지 못한 갈래가 남음 339, 오류가 100개를 넘음 8, 시간 초과 5 (`Eval_Expr`, `Inst_Expr`, `Inst_Constructor`, `TypOps_is_defaultable_typeIR` 등), 그 밖 1. 한 정의가 둘에 걸릴 수 있다. 즉 `Eval_Expr` 는 "실패할 수 있다" 가 아니라 "시간 안에 끝나지 않았다" 로 빠진 것이다.
+
+**tactic `total_body` 가 하는 일과 못 하는 일.**
+
+- `Holds` rule 로 본문을 따라가고, `if`/`match` 마다 `split` 하고, 요청에서는 계약만 쓴다. 갈래 끝의 `failure` 는 그 갈래의 가설이 모순임을 보여야 닫힌다. 가설이 "`x` 는 constructor `C` 가 아니다" 꼴로 쌓이므로, 그런 변수를 찾아 `cases` 하는 작은 tactic (`cases_refuted`, Lean meta 로 20줄) 을 썼다.
+- `List.mapM` 은 "각 단계가 실패하지 않으면 전체도 실패하지 않는다" 는 rule 하나로 처리한다 (`Holds.mapM_total`). 결과 list 에 대한 정보 (길이 등) 는 버린다. 그래서 뒤에서 그 길이를 검사하는 본문은 닫지 못한다.
+- 산술 조건, `List.zip` 뒤의 길이 조건, `==` 로 갈라지는 두 갈래가 서로 보완임을 보이는 일은 하지 않는다 (`simp_all` 이 푸는 만큼만).
+- 정의 하나에 `maxHeartbeats 200000`. 넘으면 실패로 센다.
+- host 에 대해 아무것도 가정하지 않았다. host 에 묻는 12개 요청 (`Stdlib` 의 집합·맵 연산 7개, `ExternFunctionCall` 2개, `ExternMethodCall`, `init_objectState`, `init_archState`) 을 부르는 정의는 그래서 300개에 들지 못한다. "host 가 답한다" 를 가정한 판은 돌려 보지 않았다.
+
+**하지 않은 것.**
+
+- soundness 주 정리. 그러려면 `Post` 의 `True` 자리에 "타입에 맞는 입력이면 …" 꼴의 계약을 넣어야 하고, 그 "타입에 맞는" 을 말할 정의가 있어야 한다. 지금 스펙에는 값이 타입에 맞다는 relation 이 없다 (`spec/` 에서 찾아봤다). 실행 문맥이 타입 문맥과 맞는다는 invariant 도 없다. 이것을 Lean 에 손으로 정의하는 일이 다음이다.
+- 336개의 원인 분류, tactic 보강 (시간 초과 5개 포함).
+- 계약이 있는 판에서의 `total_body`. 지금 tactic 은 계약이 `isSome` 일 때만 쓴다.
+
 ## 5. 대응표
 
 ### 5.1 AL (P1–P3 뒤) → Lean relation
@@ -553,6 +618,7 @@ relation 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀
 - 예제: `check.sh` 가 "all cases agree" 로 끝난다.
 - 예제의 증명: `examples/lean/mini/cris/check.sh /root/leangen-retry/cris-try` 가 "all trees agree", "all proofs check" 로 끝난다 (벽시계 약 4초, 이미 빌드된 상태에서).
 - 두 번째 예제의 soundness 증명: `examples/lean/loop/cris/check.sh /root/leangen-retry/cris-try` 가 "all proofs check" 로 끝난다 (약 3초, 이미 빌드된 상태에서). 생성기를 고치지 않았으므로 `make test`, `make fmt-check`, `make lint` 는 다시 돌리지 않았다.
+- 전체 스펙의 첫 층: `examples/lean/spec-proof/check.sh /root/leangen-retry/cris-try /root/leangen-retry/spec-lean` 이 "all proofs check" 로 끝난다 (약 20초). `sweep.sh` 는 2분 9초에 300개로 멈춘다.
 
 안 했거나 확인 못 한 것:
 

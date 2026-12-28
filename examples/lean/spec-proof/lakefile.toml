@@ -1,0 +1,14 @@
+name = "SpecProof"
+packagesDir = "itreeS/.lake/packages"
+defaultTargets = ["SpecProof"]
+
+[[require]]
+name = "Spec"
+path = "Spec"
+
+[[require]]
+name = "itreeS"
+path = "itreeS"
+
+[[lean_lib]]
+name = "SpecProof"
