@@ -230,7 +230,7 @@ CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 
 | `tree req : itree HostE (Option A)` | 닫힌 트리. host 이벤트만 남는다 |
 | `walk host steps tr` | 확인용. 트리를 최대 `steps` 걸음 따라간다 |
 
-`itreeS` 에는 상호 재귀를 닫는 연산 (`mrec`) 이 없어서 `unfold` 를 `ITree.iter` 로 직접 썼다. CRIS 본체가 호출 이벤트를 어떻게 다루는지는 읽지 않았으므로, CRIS 의 증명 틀에 맞는 이벤트 모양이 이것인지는 **확인하지 않았다**.
+`itreeS` 에는 상호 재귀를 닫는 연산 (`mrec`) 이 없어서 `unfold` 를 `ITree.iter` 로 직접 썼다. 이 파일의 이벤트 모양은 내가 정한 것이고 CRIS 본체의 모양과 다르다. CRIS 모양으로 맞춘 것은 바로 아래 절이다.
 
 확인한 것:
 
@@ -238,6 +238,32 @@ CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 
 - 전체 스펙: 같은 파일에서 이름만 바꾼 `SpecTree.lean` 이 전체 스펙의 `Exec.handle` 로 컴파일된다. 그 파일 하나 6.6초, 최대 메모리 2.79GB, 오류 0. 저장소에는 넣지 않았다 (전체 스펙 출력을 커밋하지 않으므로).
 - 전체 스펙 트리 실행: host 가 필요 없는 `Stdlib` 요청 5개를 `walk` 로 따라갔다. `init_ 4` → `[3, 2, 1, 0]`, `exists_ [false, true]` → `true`, `forall_ [false, true]` → `false`, `repeat_ 7 3` → `[7, 7, 7]`, `filter_ [1, 2, 3] [true, false, true]` → `[1, 3]`. 스펙의 정의를 눈으로 읽은 것과 같다. 인터프리터로 같은 입력을 돌려 비교하지는 않았다.
 - `#print axioms MiniTree.tree`: `propext`, `Classical.choice`, `Quot.sound` (Mathlib 의 `PFunctor.M` 에서 온다).
+
+### CRIS 본체의 모양에 맞추기 : 예제와 전체 스펙 모두 됨
+
+CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`, `CRIS/Lib/Any.lean`, `ITreelib.lean`) 와 기존 P4 포팅 (`/root/dev-soundness/p4-soundness/Soundness/P4` 의 `StaticSourceEvaluationRuntime.lean`, `StaticSourceEvaluationDirectMachine.lean`, `ProgramRefinement/Model.lean`) 을 읽었다. 둘 다 읽기만 했다. `Iris` 와 `CRIS` 디렉터리도 `/root/leangen-retry/cris-try/` 로 복사해 `CRIS.Modules.SMod`, `CRIS.Modules.Mod`, `CRIS.Lib.ITreelib` 까지 빌드했다 (작업 3,052개, 벽시계 1분 9초). CRIS 의 시뮬레이션 증명 (`Simulations/`, `Cancellation/`) 과 예제는 빌드하지 않았다.
+
+읽어서 알게 된 것:
+
+| 무엇 | CRIS / 기존 포팅 | `MiniTree.lean` (내가 정한 것) | 맞추려면 |
+|---|---|---|---|
+| 이벤트의 우주 | `Type (g+1) → Type (g+2)` | `Type → Type 1` | 답을 `ULift` 로 올린다 |
+| 실패 | 답이 없다. `triggerUB` / `triggerNB` (`coreE` 의 `Take False` / `Choose False`) 로 멈춘 트리이고, 기존 포팅은 모드 비트 `ub` 로 고른다 | 답 `Option A` 의 `none` | 본문이 도는 동안은 `Option` 으로 두고 맨 끝에서 `unwrapU` / `unwrapN` |
+| 스펙 정의 사이의 호출 | CRIS 의 `callE.Call (fn : String) (args : Any.t)` 이 **아니다**. 기존 포팅은 타입이 있는 요청 (`Program.request tag input`) 을 모듈 안에서 닫는다 | 타입이 있는 요청 `CallE.call req` | 그대로 |
+| 재귀를 닫는 법 | 기존 포팅의 `Program.run`: 요청을 만나면 그 본문을 이어 붙이고 `CRIS.iterC` 로 돈다 | `ITree.iter` 로 같은 일 | `ITree.iter` → `CRIS.iterC` (맨 앞에 `Tau` 하나 더) |
+| CRIS 모듈 | 함수는 `Any.t → itree _ Any.t`. 기존 포팅은 `entry` 하나만 내보낸다 | 없음 | `LMod` 에 `entry` 하나 |
+
+즉 **재귀를 닫는 법은 기존 포팅과 같은 방식**이다 (이름만 `iter` 와 `iterC` 로 달랐다). 생성된 본문이 `[Monad m]` 과 `call` 에만 기대는 것도 기존 포팅의 `Program` (ret / lift / request 의 자유 모나드) 과 같은 역할이다.
+
+**다른 점은 실패다.** 기존 포팅에서 실패는 되돌릴 수 없는 UB/NB 이고, 겹치는 규칙은 `coreE.Choose` 로 고른다. 생성된 본문은 `OptionT` 라서 실패한 뒤 다음 규칙으로 넘어간다 (`<|>` 225곳, 그중 요청 뒤가 136곳). 그래서 실패를 본문 안에서 바로 UB/NB 로 바꿀 수 없고, 닫힌 트리의 맨 끝에서만 바꿨다. 이 차이가 CRIS 의 시뮬레이션 증명을 쓸 때 어떤 부담이 되는지는 증명을 해 보지 않아 **모른다**.
+
+손으로 쓴 `examples/lean/mini/cris/MiniCris.lean` (89줄) 이 위 "맞추려면" 열을 그대로 한 것이다: `CallE : CRIS.iEvent`, `body`, `close` (`CRIS.iterC`), `tree ub host req : itree E A` (`[coreE -< E]`), `lmod ub req : CRIS.LMod.t PUnit`, `compiled ub req := CRIS.LMod.compile (lmod ub req)`. 생성기는 더 고치지 않았다.
+
+확인한 것:
+
+- 예제: `MiniCris` 가 컴파일된다 (`LMod.compile` 까지). `MiniCrisRun.lean` 의 `#guard` 18개 통과. 16개 입력이 `coreE` 만 있는 트리에서 같은 값을 내고, 실패하는 2개 입력은 이벤트 (멈춤) 에 닿는다. `check.sh` 가 이것까지 돌린다.
+- 전체 스펙: 이름만 바꾼 `SpecCris.lean` 이 컴파일된다. 그 파일 6.0초, 최대 메모리 2.98GB, 오류 0. `init_ 4` 와 `filter_` 두 요청을 따라가 같은 값을 얻었다.
+- 확인하지 않은 것: `LMod.compile` 로 나온 트리는 따라가 보지 않았다 (타입만 맞췄다). `SMod` / `Mod` 와 `fnsem` 마스크, `crisE` 위의 `wsim` 은 쓰지 않았다. host 는 아무것도 답하지 않는 것만 넣어 봤다.
 
 ## 5. 대응표
 
@@ -299,7 +325,7 @@ CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 
 
 ## 6. 12개 항목에 대한 답
 
-**1. ITree 라이브러리.** 권장안대로 했다. 본문은 `[Monad m]` 과 `call` 에만 기대고 구체적인 트리 타입을 모른다. 연료는 확인용 실행기 `SpecTec.run` (`m := Option`) 에만 있다. 생성 코드는 CRIS 에 의존하지 않는다. CRIS 의 `itreeS` (Lean v4.36.0, Mathlib 필요) 에는 손으로 쓴 묶기 파일로 연결했고, 예제와 전체 스펙 모두 컴파일된다 (4절 끝). 연결하려면 본문의 모나드를 `Type → Type _` 로 열어야 했다. 실패를 이벤트의 답 `Option A` 로 실었으므로 `call r := OptionT.mk (trigger (call r))` 이다.
+**1. ITree 라이브러리.** 권장안대로 했다. 본문은 `[Monad m]` 과 `call` 에만 기대고 구체적인 트리 타입을 모른다. 연료는 확인용 실행기 `SpecTec.run` (`m := Option`) 에만 있다. 생성 코드는 CRIS 에 의존하지 않는다. CRIS 의 `itreeS` (Lean v4.36.0, Mathlib 필요) 에는 손으로 쓴 묶기 파일로 연결했고, CRIS 본체의 이벤트·실패·모듈 모양에도 맞췄다. 예제와 전체 스펙 모두 컴파일된다 (4절 끝). 연결하려면 본문의 모나드를 `Type → Type _` 로 열어야 했다. 실패를 이벤트의 답 `Option A` 로 실었으므로 `call r := OptionT.mk (trigger (call r))` 이다.
 
 **2. Lean 버전과 패키지.** `leanprover/lean4:v4.36.0`, 외부 패키지 없음 (Mathlib 없음, 표준 라이브러리만). `lake` 프로젝트이고 라이브러리는 `SpecTec` 과 `<Root>` 둘이다. v4.34.0 으로는 이번 출력을 빌드해 보지 않았다. v4.36.0 을 고른 이유는 CRIS 와 같은 버전이기 때문이다.
 
@@ -397,7 +423,7 @@ CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 
 
 - **전체 스펙 ITree 는 host 가 필요 없는 요청 5개만 실행해 봤다** (4절 끝). P4 프로그램을 넣어 돌린 적은 없다. 그러려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
 - **관계와 ITree 가 같은 뜻이라는 증명은 없다** (범위 밖). 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
-- CRIS 는 `itreeS` 까지만 연결했다. CRIS 본체 (Iris, 시뮬레이션 증명 틀) 는 빌드하지도 읽지도 않았고, 이벤트 모양이 그 틀에 맞는지 모른다.
+- CRIS 는 이벤트·실패·`LMod` 모양까지 맞췄다 (4절 끝). 시뮬레이션 증명 (`wsim`) 은 써 보지 않았다. 본문이 실패 뒤에 다음 규칙으로 넘어가는 것 (`OptionT`) 이 기존 포팅의 되돌릴 수 없는 UB/NB 와 다르고, 이것이 증명에서 어떤 부담인지 모른다.
 - 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec` 와 `spec/` 둘이다.
 - `Prior` 의 가정 (21개) 과 `Success` 형태가 원래 스펙과 같은 뜻인지는 leanprep 의 분석을 믿은 것이고 Lean 에서 확인하지 않았다.
 - extern 타입의 `beq` 는 `opaque` 다.

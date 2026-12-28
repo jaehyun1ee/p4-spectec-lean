@@ -1,6 +1,6 @@
 name = "MiniTree"
 packagesDir = "itreeS/.lake/packages"
-defaultTargets = ["MiniTree"]
+defaultTargets = ["MiniTree", "MiniCris"]
 
 [[require]]
 name = "Mini"
@@ -10,5 +10,13 @@ path = ".."
 name = "itreeS"
 path = "itreeS"
 
+[[require]]
+name = "cris"
+path = "CRIS"
+
 [[lean_lib]]
 name = "MiniTree"
+
+[[lean_lib]]
+name = "MiniCris"
+leanOptions = { weak.linter.internalConstructors = false }
