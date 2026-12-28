@@ -1,5 +1,7 @@
 # P4-SpecTec → Lean 생성기 (2차) 작업 노트
 
+> **용어.** 이 문서는 용어를 영어로 쓴다. relation: 스펙의 `relation` 이 옮겨진 Lean 의 `inductive … : Prop`. premise: rule 의 가로줄 위 조건. constructor: `inductive` 의 각 경우. induction: 유한한 evidence 를 따라 내려가는 증명. coinduction: 끝없이 이어질 수 있는 것에 대해 "매 단계가 괜찮다"를 보이는 증명. predicate: 값을 받아 명제를 내는 것. tree: 실행을 나타내는 itree. stuck: 실행이 더 갈 수 없는데 값으로 끝난 것도 아닌 상태. fallback: 앞 rule 이 실패하면 다음 rule 을 시도하는 것 (`<|>`). negative premise: "성립하지 않는다"를 요구하는 premise. lemma: 다른 증명에 쓰려고 따로 증명해 둔 사실. axiom: 증명 없이 받아들인 명제.
+
 브랜치 `leangen` (기준 `leanprep`, `36385d651`). 워크트리 `/root/leangen-retry/leangen`.
 모든 수치는 이 서버(32코어, 메모리 121GB)에서 2026-12-27 ~ 28 에 실제로 돌려 얻은 값이다.
 돌리지 않은 것은 9절에 따로 적었다.
@@ -9,13 +11,13 @@
 | 단계 | 결과 |
 |---|---|
 | 1. AST + 출력기 + 예제 타입 | 됨. `p4spectec lean` 명령 |
-| 2. 예제 관계 | 됨. `lake build` 성공, `sorry` 0, 예제 정리 9개 |
-| 3. 전체 스펙 타입 + 관계 | 됨. 관계 쪽 선언 1,285개 중 placeholder 1개 (`unclassified`), Lean 오류 0 |
+| 2. 예제 relation | 됨. `lake build` 성공, `sorry` 0, 예제 정리 9개 |
+| 3. 전체 스펙 타입 + relation | 됨. relation 쪽 선언 1,285개 중 placeholder 1개 (`unclassified`), Lean 오류 0 |
 | 4. 예제 ITree 세 층 | 됨. SL 인터프리터와 15개 입력에서 같은 결과, 1개는 알려진 차이 |
 | 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. CRIS `itreeS` 에 연결됨 (4절 끝). host 가 필요 없는 요청 5개만 실행해 봤다 |
-| 첫 증명 (예제) | 됨. 예제의 정의 4개에 대해 "관계가 성립하면 실행 나무가 그 결과로 끝난다" 를 증명. `sorry` 0. 전체 스펙에 대한 증명은 없다 (4절 끝) |
+| 첫 증명 (예제) | 됨. 예제의 정의 4개에 대해 "relation 이 성립하면 실행 tree 가 그 결과로 끝난다" 를 증명. `sorry` 0. 전체 스펙에 대한 증명은 없다 (4절 끝) |
 
-전체(타입 + 관계 + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
+전체(타입 + relation + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
 ## 1. 구현 위치와 실행 방법
 
@@ -37,7 +39,7 @@
 | `typ.rs`, `typdef.rs` | 타입 번역, 타입 선언 |
 | `order.rs`, `layout.rs` | SCC 순서, 블록을 파일에 배치 |
 | `support.rs` | 손으로 쓴 Lean 파일의 이름들 |
-| `prop/` | 관계 쪽: `def.rs` 선언, `exp.rs` 식·전제, `inline.rs` 바인딩을 패턴으로 되돌리기 |
+| `prop/` | relation 쪽: `def.rs` 선언, `exp.rs` 식·premise, `inline.rs` 바인딩을 패턴으로 되돌리기 |
 | `exec/` | ITree 쪽: `mod.rs` 요청·본문·tie, `instr.rs` SL 명령, `exp.rs` 식·패턴 |
 
 ```bash
@@ -48,7 +50,7 @@ bin/p4spectec lean scripts/leanprep-mini.spectec -o DIR --root Mini
 #   --no-prop / --no-itree   한쪽만 생성
 #   --stats                  생성기가 센 수를 stderr 로
 #   --axiomatize FILE        줄마다 적힌 Lean 이름을 axiom 으로 선언
-#   --keep-bindings          바인딩 전제를 AL 그대로 등식 가설로 둔다
+#   --keep-bindings          바인딩 premise 를 AL 그대로 등식 hypothesis 로 둔다
 
 # 컴파일 (elan 이 PATH 에 있어야 한다)
 export PATH=$HOME/.elan/bin:$PATH
@@ -82,7 +84,7 @@ Stmt   = Bind(pat, term) | BindOr(pat, term, alt) | Let | LetOr | Expr
 - **출력기는 얇다.** 괄호(우선순위)와 줄바꿈만 정한다. 뜻을 바꾸는 변환은 번역기(`prop/`, `exec/`) 에 있다.
 - 손으로 쓴 Lean 은 고정 `.lean` 파일로 두었다. 생성기가 아는 것은 그 안의 이름뿐이다 (`support.rs`).
 
-`prop/inline.rs` (바인딩 전제를 패턴으로 되돌리기) 는 AL → AL 변환이지만 leanprep pass 로 두지 않았다. 결과가 실행되지 않고 논리로만 읽히는 변환이어서 인터프리터가 돌릴 수 없기 때문이다 (인터프리터는 이 전제로 입력을 묶는다). 그래서 `NOTES.md` 의 pass 재검증 대상이 아니다.
+`prop/inline.rs` (바인딩 premise 를 패턴으로 되돌리기) 는 AL → AL 변환이지만 leanprep pass 로 두지 않았다. 결과가 실행되지 않고 논리로만 읽히는 변환이어서 인터프리터가 돌릴 수 없기 때문이다 (인터프리터는 이 premise 로 입력을 묶는다). 그래서 `NOTES.md` 의 pass 재검증 대상이 아니다.
 
 ## 3. 생성 파일 배치
 
@@ -92,8 +94,8 @@ DIR/
   SpecTec/Prelude.lean, Builtin.lean, Exec.lean      손으로 쓴 것
   Spec/Typ/<모듈>.lean                               타입: 스펙 모듈마다 한 파일
   Spec/Host/<스펙 파일>.lean                         builtin, extern 선언
-  Spec/Rel/<스펙 폴더>/<스펙 파일>.lean               관계: 스펙 파일마다
-  Spec/Rel/<스펙 폴더>/<스펙 파일>_<대표 이름>.lean   서로 부르는 관계 묶음 하나 = 한 파일
+  Spec/Rel/<스펙 폴더>/<스펙 파일>.lean               relation: 스펙 파일마다
+  Spec/Rel/<스펙 폴더>/<스펙 파일>_<대표 이름>.lean   서로 부르는 relation 묶음 하나 = 한 파일
   Spec/Exec/Sig.lean                                 ITree 시그니처 (요청 타입)
   Spec/Exec/Body/<스펙 폴더>/<스펙 파일>.lean         ITree 본문: 스펙 파일마다. 서로 import 하지 않는다
   Spec/Exec/Tie.lean                                 ITree tie (요청 → 본문)
@@ -138,16 +140,16 @@ DIR/
 
 `scripts/leanprep-mini.spectec` 의 타입 4개가 `Mini/Typ/Test.lean` 로 나오고 컴파일된다. `p4spectec lean` 명령을 추가했다.
 
-### 단계 2 — 예제 관계 : 됨
+### 단계 2 — 예제 relation : 됨
 
 - `examples/lean/mini` : `lake build` 성공 (ITree 포함 30 작업), `sorry` 0, `axiom` 0.
 - `$is_numeric` 은 `Prior` 형태 (`is_numericPrior`, `¬ is_numericPrior b`), `Cast_neq` 는 `Success` 형태 (`Cast_neqOk`, `¬ ∃ r', Cast_neqOk a b r'`) 로 나온다.
 - `MiniExamples.lean` 의 정리 9개가 컴파일된다. 요구된 셋이 들어 있다:
   `Cast (TUPLE [BOOL]) (TUPLE [INT])` 는 `OK`, `Cast (TUPLE [INT]) BOOL` 은 `FAIL`, `$is_numeric BOOL` 은 `false`.
 
-### 단계 3 — 전체 스펙 타입 + 관계 : 됨
+### 단계 3 — 전체 스펙 타입 + relation : 됨
 
-생성 (`--no-itree`): 1.06초, 최대 메모리 194MB. 관계 쪽만의 파일은 `Spec/` 아래 114개다.
+생성 (`--no-itree`): 1.06초, 최대 메모리 194MB. relation 쪽만의 파일은 `Spec/` 아래 114개다.
 
 선언 (`Spec.decls.tsv`):
 
@@ -158,18 +160,18 @@ DIR/
 | relation | `inductive` | 205 |
 | otherwise 보조 | `XPrior` 55, `XOk` 35 | 90 |
 | builtin | `def` 12, `opaque` 30, `axiom` 7 | 49 |
-| extern (함수·관계) | `opaque` 3, `axiom` 2 | 5 |
+| extern (함수·relation) | `opaque` 3, `axiom` 2 | 5 |
 
 - **placeholder 1개**: `Anno#find_name_annotation_opt`. `Analysis.unclassified` 에 든 그 하나이고, 같은 타입의 `axiom` 으로 선언된다.
 - **`axiom` 은 모두 10줄** (builtin 7, extern 2, placeholder 1), `opaque` 는 37줄 (타입 2, builtin 30, extern 3, 그리고 extern 타입의 `beq` 2). `sorry` 0.
-- 생성기가 센 수: 부정된 관계 전제 (`¬ R …`) 5, 조건을 `Bool` 값으로 쓴 곳 117, 재귀 쪽 전제를 뺀 `Prior` 21 (5절 항목 8).
+- 생성기가 센 수: 부정된 relation premise (`¬ R …`) 5, 조건을 `Bool` 값으로 쓴 곳 117, recursion 쪽 premise 를 뺀 `Prior` 21 (5절 항목 8).
 
-가장 큰 묶음 `Typing#Expr` 이 든 파일 (`x01_relation_Typing_Type_.lean`, 관계 20개가 한 `mutual`, 234,548 바이트) 을 먼저 빌드했다:
+가장 큰 묶음 `Typing#Expr` 이 든 파일 (`x01_relation_Typing_Type_.lean`, relation 20개가 한 `mutual`, 234,548 바이트) 을 먼저 빌드했다:
 
 | 무엇 | 벽시계 | 최대 메모리 |
 |---|---|---|
 | 이 파일과 그것이 import 하는 것만 (빈 상태에서, 작업 161개) | 79.0초 | 3.54GB |
-| 관계 쪽 전체를 빈 상태에서 (`--no-itree`, 작업 236개) | 82.2초 | 3.54GB |
+| relation 쪽 전체를 빈 상태에서 (`--no-itree`, 작업 236개) | 82.2초 | 3.54GB |
 
 두 값이 비슷한 것은 시간 대부분이 타입 파일(`Typ/IR.lean`) 을 기다리는 데 쓰이기 때문이다. `deriving BEq` 를 넣기 전(ITree 쪽을 만들기 전) 의 같은 측정은 26.5초 / 1.31GB, 전체 41.6초 / 1.31GB 였다. `BEq` 는 ITree 본문이 값을 비교하려고 필요한데, 타입 파일의 컴파일 시간을 크게 늘린다 (`Typ/IR.lean` 9.3초 → 40초). `--no-itree` 일 때도 `BEq` 를 낸다.
 
@@ -194,22 +196,22 @@ SL 인터프리터와 비교한 방법: `MiniCheck.spectec` 에 입력마다 `re
 
 | 무엇 | 수 |
 |---|---|
-| 본문 (`def`) | 1,040 (함수 860, 관계 180). placeholder 0 |
-| 요청 (`Exec.Req_*` 의 생성자) | 1,052 = 본문 1,040 + extern 5 + builtin 7 |
+| 본문 (`def`) | 1,040 (함수 860, relation 180). placeholder 0 |
+| 요청 (`Exec.Req_*` 의 constructor) | 1,052 = 본문 1,040 + extern 5 + builtin 7 |
 | 요청 묶음 (`Exec.Req_<모듈>` 타입) | 27, 그 위에 `Exec.Req` |
 | 본문 파일 | 55 |
 
-SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 977, `result` 701, 관계 호출 513, `if … holds` 46.
+SL 명령 수 (본문 전체): `let` 6,693, `if` 2,170, `return` 2,028, `case` 977, `result` 701, relation 호출 513, `if … holds` 46.
 생성된 본문에서 센 수 (파일 머리의 주석 제외): `call (…)` 2,978, `SpecTec.check` 2,369, `<|>` 225, `List.mapM` 133, `SpecTec.attempt` 46, `SpecTec.ofOption` 21.
 
-전체 빌드 (빈 상태에서, 타입 + 관계 + ITree): **벽시계 1분 25.9초, CPU 사용자 시간 208.0초, 최대 메모리 3.53GB, 작업 352개, 오류 0**.
-이미 타입·관계가 빌드된 상태에서 ITree 층만 다시 빌드하면 25.1초 / 1.85GB 다.
+전체 빌드 (빈 상태에서, 타입 + relation + ITree): **벽시계 1분 25.9초, CPU 사용자 시간 208.0초, 최대 메모리 3.53GB, 작업 352개, 오류 0**.
+이미 타입·relation 이 빌드된 상태에서 ITree 층만 다시 빌드하면 25.1초 / 1.85GB 다.
 
 여기까지 오는 동안 Lean 이 거부한 것과 고친 것 (모두 생성기를 고쳤고, 정의 이름으로 갈라 처리한 것은 없다):
 
 | Lean 오류 | 원인 | 고친 방법 |
 |---|---|---|
-| `tag for constructor … is too big` (1건 + 뒤따르는 97건) | 요청 타입 하나에 생성자 1,045개. Lean 런타임이 못 다룬다 | 요청을 스펙 모듈별 묶음(최대 128개) 으로 나누고 `Exec.Req` 는 묶음마다 생성자 하나 |
+| `tag for constructor … is too big` (1건 + 뒤따르는 97건) | 요청 타입 하나에 constructor 1,045개. Lean 런타임이 못 다룬다 | 요청을 스펙 모듈별 묶음(최대 128개) 으로 나누고 `Exec.Req` 는 묶음마다 constructor 하나 |
 | `Unknown identifier` 607건, `invalid binder name` 12건 | `let C a b := e` 를 Lean 이 함수 `C` 의 정의로 읽는다 | 패턴을 괄호로: `let (C a b) := e` |
 | `Application type mismatch` 6건 등 | 본문 이름 `Exec.IR.f` 안에서 `IR.id` 같은 이름이 `Exec.IR.…` 로 먼저 풀린다 | 본문 이름을 `Exec.IR_f` 로 (네임스페이스를 만들지 않는다) |
 | `not supported by code generator` 15건 | `axiom` 으로 선언된 builtin 7개를 본문이 계산에 쓴다 | 그 builtin 들을 extern 처럼 host 에게 묻는 요청으로 |
@@ -231,7 +233,7 @@ CRIS-lean 원본은 건드리지 않았다. `itreeS` 와 `Paco` 디렉터리만 
 | `tree req : itree HostE (Option A)` | 닫힌 트리. host 이벤트만 남는다 |
 | `walk host steps tr` | 확인용. 트리를 최대 `steps` 걸음 따라간다 |
 
-`itreeS` 에는 상호 재귀를 닫는 연산 (`mrec`) 이 없어서 `unfold` 를 `ITree.iter` 로 직접 썼다. 이 파일의 이벤트 모양은 내가 정한 것이고 CRIS 본체의 모양과 다르다. CRIS 모양으로 맞춘 것은 바로 아래 절이다.
+`itreeS` 에는 상호 recursion 을 닫는 연산 (`mrec`) 이 없어서 `unfold` 를 `ITree.iter` 로 직접 썼다. 이 파일의 이벤트 모양은 내가 정한 것이고 CRIS 본체의 모양과 다르다. CRIS 모양으로 맞춘 것은 바로 아래 절이다.
 
 확인한 것:
 
@@ -251,10 +253,10 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 | 이벤트의 우주 | `Type (g+1) → Type (g+2)` | `Type → Type 1` | 답을 `ULift` 로 올린다 |
 | 실패 | 답이 없다. `triggerUB` / `triggerNB` (`coreE` 의 `Take False` / `Choose False`) 로 멈춘 트리이고, 기존 포팅은 모드 비트 `ub` 로 고른다 | 답 `Option A` 의 `none` | 본문이 도는 동안은 `Option` 으로 두고 맨 끝에서 `unwrapU` / `unwrapN` |
 | 스펙 정의 사이의 호출 | CRIS 의 `callE.Call (fn : String) (args : Any.t)` 이 **아니다**. 기존 포팅은 타입이 있는 요청 (`Program.request tag input`) 을 모듈 안에서 닫는다 | 타입이 있는 요청 `CallE.call req` | 그대로 |
-| 재귀를 닫는 법 | 기존 포팅의 `Program.run`: 요청을 만나면 그 본문을 이어 붙이고 `CRIS.iterC` 로 돈다 | `ITree.iter` 로 같은 일 | `ITree.iter` → `CRIS.iterC` (맨 앞에 `Tau` 하나 더) |
+| recursion 을 닫는 법 | 기존 포팅의 `Program.run`: 요청을 만나면 그 본문을 이어 붙이고 `CRIS.iterC` 로 돈다 | `ITree.iter` 로 같은 일 | `ITree.iter` → `CRIS.iterC` (맨 앞에 `Tau` 하나 더) |
 | CRIS 모듈 | 함수는 `Any.t → itree _ Any.t`. 기존 포팅은 `entry` 하나만 내보낸다 | 없음 | `LMod` 에 `entry` 하나 |
 
-즉 **재귀를 닫는 법은 기존 포팅과 같은 방식**이다 (이름만 `iter` 와 `iterC` 로 달랐다). 생성된 본문이 `[Monad m]` 과 `call` 에만 기대는 것도 기존 포팅의 `Program` (ret / lift / request 의 자유 모나드) 과 같은 역할이다.
+즉 **recursion 을 닫는 법은 기존 포팅과 같은 방식**이다 (이름만 `iter` 와 `iterC` 로 달랐다). 생성된 본문이 `[Monad m]` 과 `call` 에만 기대는 것도 기존 포팅의 `Program` (ret / lift / request 의 자유 모나드) 과 같은 역할이다.
 
 **다른 점은 실패다.** 기존 포팅에서 실패는 되돌릴 수 없는 UB/NB 이고, 겹치는 규칙은 `coreE.Choose` 로 고른다. 생성된 본문은 `OptionT` 라서 실패한 뒤 다음 규칙으로 넘어간다 (`<|>` 225곳, 그중 요청 뒤가 136곳). 그래서 실패를 본문 안에서 바로 UB/NB 로 바꿀 수 없고, 닫힌 트리의 맨 끝에서만 바꿨다. 이 차이가 CRIS 의 시뮬레이션 증명을 쓸 때 어떤 부담이 되는지는 증명을 해 보지 않아 **모른다**.
 
@@ -266,120 +268,120 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 - 전체 스펙: 이름만 바꾼 `SpecCris.lean` 이 컴파일된다. 그 파일 6.0초, 최대 메모리 2.98GB, 오류 0. `init_ 4` 와 `filter_` 두 요청을 따라가 같은 값을 얻었다.
 - 확인하지 않은 것: `LMod.compile` 로 나온 트리는 따라가 보지 않았다 (타입만 맞췄다). `SMod` / `Mod` 와 `fnsem` 마스크, `crisE` 위의 `wsim` 은 쓰지 않았다. host 는 아무것도 답하지 않는 것만 넣어 봤다.
 
-### 첫 증명 — 예제에서 관계와 실행을 잇기 : 됨 (예제만)
+### 첫 증명 — 예제에서 relation 과 실행을 잇기 : 됨 (예제만)
 
 `examples/lean/mini/cris/MiniProof.lean` (687줄, 손으로 씀) 에 예제의 생성된 정의에 대한 증명을 처음으로 썼다. 생성기는 고치지 않았다. `MiniProofRun.lean` 이 정리마다 `#print axioms` 결과를 `#guard_msgs` 로 고정하고, `check.sh` 가 그것까지 돌려 "all proofs check" 로 끝난다.
 
-증명한 것 (모두 `MiniTree.tree`, 즉 host 이벤트만 남은 닫힌 나무에 대해서):
+증명한 것 (모두 `MiniTree.tree`, 즉 host 이벤트만 남은 닫힌 tree 에 대해서):
 
 | 정리 | 뜻 | 종류 |
 |---|---|---|
-| `is_numeric_returns` | `Test.is_numeric b r` 이면 요청의 나무가 `some r` 로 끝난다 | 재귀 없음. `<|>` 와 `otherwise` (`¬ …Prior`) 가 있다 |
-| `type_eq_returns` | `Test.Type_eq t t'` 이면 나무가 `some ()` 로 끝난다 | 재귀 (leanprep 이 떼어 낸 `Type_eq_list` 와 서로 부름) |
-| `width_returns` | `Test.width t n` 이면 나무가 `some n` 으로 끝난다 | 재귀, 결과 값이 있음 |
+| `is_numeric_returns` | `Test.is_numeric b r` 이면 요청의 tree 가 `some r` 로 끝난다 | recursion 없음. `<|>` 와 `otherwise` (`¬ …Prior`) 가 있다 |
+| `type_eq_returns` | `Test.Type_eq t t'` 이면 tree 가 `some ()` 로 끝난다 | recursion (leanprep 이 떼어 낸 `Type_eq_list` 와 서로 부름) |
+| `width_returns` | `Test.width t n` 이면 tree 가 `some n` 으로 끝난다 | recursion, 결과 값이 있음 |
 | `type_eq_fails` | `¬ Test.Type_eq t t'` 이면 본문이 `none` 으로 끝난다 (영원히 돌지 않는다) | 반대 방향 |
-| `cast_returns` | `Test.Cast t_a t_b r` 이면 나무가 `some r` 로 끝난다 | 부정 전제 (`¬ Type_eq`) 와 `otherwise` (`¬ ∃ r, Cast_neqOk …`) 가 있다 |
-| `…_never_stuck` | 위 관계가 성립하면 나무가 `NeverStuck` 이다 | Paco 로 정의한 술어 |
-| `spin_never_stuck` | `Tau` 만 끝없이 이어지는 나무는 `NeverStuck` 이다 | 여귀납 (`paco1_acc`) |
-| `orElse_spin_never_stuck` | 앞 대안이 끝없이 도는 `a <|> b` 는 `b` 가 무엇이든 `NeverStuck` 이다 | 여귀납 |
-| `type_eq_bool_int_stuck` | `Type_eq bool int` 의 나무는 `NeverStuck` 이 아니다 | 막힘의 예 |
+| `cast_returns` | `Test.Cast t_a t_b r` 이면 tree 가 `some r` 로 끝난다 | negative premise (`¬ Type_eq`) 와 `otherwise` (`¬ ∃ r, Cast_neqOk …`) 가 있다 |
+| `…_never_stuck` | 위 relation 이 성립하면 tree 가 `NeverStuck` 이다 | Paco 로 정의한 predicate |
+| `spin_never_stuck` | `Tau` 만 끝없이 이어지는 tree 는 `NeverStuck` 이다 | coinduction (`paco1_acc`) |
+| `orElse_spin_never_stuck` | 앞 대안이 끝없이 도는 `a <|> b` 는 `b` 가 무엇이든 `NeverStuck` 이다 | coinduction |
+| `type_eq_bool_int_stuck` | `Type_eq bool int` 의 tree 는 `NeverStuck` 이 아니다 | stuck 의 예 |
 
-`#print axioms` 는 위 정리 모두 `[propext, Classical.choice, Quot.sound]` 이다 (Lean 자체 라이브러리의 세 공리). `NeverStuck.of_returns` 하나는 공리에 기대지 않는다. `sorryAx` 는 없다. `sorry` 로 닫은 정리를 임시 파일에 써서 같은 검사에 넣으면 `sorryAx` 가 나와 검사가 실패하는 것도 확인했다.
+`#print axioms` 는 위 정리 모두 `[propext, Classical.choice, Quot.sound]` 이다 (Lean 자체 라이브러리의 세 axiom). `NeverStuck.of_returns` 하나는 axiom 에 기대지 않는다. `sorryAx` 는 없다. `sorry` 로 닫은 정리를 임시 파일에 써서 같은 검사에 넣으면 `sorryAx` 가 나와 검사가 실패하는 것도 확인했다.
 
 증명의 짜임:
 
-- `Runs tr value` 는 `call` 이벤트가 남아 있는 나무가, 이벤트마다 그 요청의 본문으로 답했을 때 `value` 로 끝난다는 귀납 술어다. `Runs.returns` 가 이것을 닫힌 나무의 `Returns (unfold answer tr) value` 로 옮긴다. `itreeS` 의 `bind_ret_l`, `bind_tau`, `bind_vis`, `bind_bind`, `bind_ret_r`, `unfold_iter` 가 등식으로 있어서 `rw` 로 썼다.
+- `Runs tr value` 는 `call` 이벤트가 남아 있는 tree 가, 이벤트마다 그 요청의 본문으로 답했을 때 `value` 로 끝난다는 inductive predicate 다. `Runs.returns` 가 이것을 닫힌 tree 의 `Returns (unfold answer tr) value` 로 옮긴다. `itreeS` 의 `bind_ret_l`, `bind_tau`, `bind_vis`, `bind_bind`, `bind_ret_r`, `unfold_iter` 가 등식으로 있어서 `rw` 로 썼다.
 - 생성기가 내는 모양마다 규칙을 하나씩 두었다: `RunsO.pure`, `failure`, `bind`, `bind_none`, `orElse_left`, `orElse_right`, `check_true`, `check_false`, `attempt`, `call`. 10개이고 정의와 합쳐 약 90줄이다.
-- 정의마다의 증명은 `show RunsO (Exec.<정의> call …) …`, `unfold Exec.<정의>`, 그리고 본문의 줄마다 규칙 하나를 고르는 것이다. 처음에는 규칙을 손으로 적었고, 지금은 `run_body` tactic 이 고른다 (아래 "증명을 받칠 것"). 본문의 `if t matches … then` 과 `let P x := t | failure` 는 입력의 생성자가 정해지면 Lean 이 계산으로 풀어서 따로 손대지 않았다.
-- 관계의 증거에 대한 재귀는 `mutual` 정리에서 `match holds with` 로 썼고, Lean 이 구조적 재귀로 받아들였다. `Test.type` (중첩 귀납 타입) 에 대한 재귀도 같다.
+- 정의마다의 증명은 `show RunsO (Exec.<정의> call …) …`, `unfold Exec.<정의>`, 그리고 본문의 줄마다 규칙 하나를 고르는 것이다. 처음에는 규칙을 손으로 적었고, 지금은 `run_body` tactic 이 고른다 (아래 "증명을 받칠 것"). 본문의 `if t matches … then` 과 `let P x := t | failure` 는 입력의 constructor 가 정해지면 Lean 이 계산으로 풀어서 따로 손대지 않았다.
+- relation 의 evidence 에 대한 recursion 은 `mutual` 정리에서 `match holds with` 로 썼고, Lean 이 structural recursion 으로 받아들였다. `Test.type` (nested inductive type) 에 대한 recursion 도 같다.
 
 생성된 모양이 증명에 준 영향 (이 예제에서 본 것만):
 
-- **`OptionT` 되돌아가기와 부정 전제는 반대 방향 증명을 요구한다.** `Cast` 의 `¬ Type_eq t_a t_b` 전제를 본문에서 쓰려면 `attempt (call Type_eq)` 가 `none` 을 낸다는 것, 곧 "관계가 성립하지 않으면 본문이 실패로 **끝난다**" 를 먼저 증명해야 했다 (`type_eq_fails`). `otherwise` 절 (`¬ ∃ r, Cast_neqOk …`) 도 같아서 "앞 대안이 실패로 끝난다" 가 필요했고, 그러려면 리스트 쪽 본문이 모든 입력에서 결과를 낸다는 것 (`cast_list_total`) 까지 필요했다. 이 방향은 증거가 아니라 **입력의 구조에 대한 재귀**로 증명한다. 줄 수로는 `Type_eq` 의 앞 방향 약 35줄에 반대 방향 약 65줄, `Cast` 는 앞 방향 약 55줄에 반대 방향 약 85줄이다.
+- **`OptionT` fallback 과 negative premise 는 반대 방향 증명을 요구한다.** `Cast` 의 `¬ Type_eq t_a t_b` premise 를 본문에서 쓰려면 `attempt (call Type_eq)` 가 `none` 을 낸다는 것, 곧 "relation 이 성립하지 않으면 본문이 실패로 **끝난다**" 를 먼저 증명해야 했다 (`type_eq_fails`). `otherwise` 절 (`¬ ∃ r, Cast_neqOk …`) 도 같아서 "앞 대안이 실패로 끝난다" 가 필요했고, 그러려면 리스트 쪽 본문이 모든 입력에서 결과를 낸다는 것 (`cast_list_total`) 까지 필요했다. 이 방향은 evidence 가 아니라 **입력의 구조에 대한 recursion**로 증명한다. 줄 수로는 `Type_eq` 의 앞 방향 약 35줄에 반대 방향 약 65줄, `Cast` 는 앞 방향 약 55줄에 반대 방향 약 85줄이다.
 - **요청 펼치기는 부담이 아니었다.** 요청 하나에 `RunsO.call` 한 번이고, 보조 정의 (`Type_eq_list` 등) 는 정리 하나씩이 더 필요했다.
-- **`h`, `h_1` 같은 가설 이름은 쓰지 않았다.** `match holds with | .tuple same_length elements => …` 처럼 자리로 받아 이름을 새로 붙였다. 대신 생성자 이름 (`c0`, `c1`, `c2`, `otherwise`) 과 전제의 순서에 기댄다. `dec` 의 절이 스펙에서 순서가 바뀌면 `c0`…이 바뀐다.
-- **`deriving BEq` 에는 보조 정리가 없다.** `SpecTec.check (baseType == baseType')` 를 지나려면 `baseType == baseType = true` 가 필요한데 `simp` 로 안 되고 `cases baseType <;> rfl` 로 했다. 다른 값끼리 `false` 인 것도 경우 나누기다. 생성자가 많거나 중첩된 타입에서는 이 방법이 안 통한다. `DecidableEq` 나 `LawfulBEq` 를 함께 내는 방법은 시험했고 대부분의 타입에서 안 된다 (아래 "증명을 받칠 것").
+- **`h`, `h_1` 같은 hypothesis 이름은 쓰지 않았다.** `match holds with | .tuple same_length elements => …` 처럼 자리로 받아 이름을 새로 붙였다. 대신 constructor 이름 (`c0`, `c1`, `c2`, `otherwise`) 과 premise 의 순서에 기댄다. `dec` 의 절이 스펙에서 순서가 바뀌면 `c0`…이 바뀐다.
+- **`deriving BEq` 에는 lemma 가 없다.** `SpecTec.check (baseType == baseType')` 를 지나려면 `baseType == baseType = true` 가 필요한데 `simp` 로 안 되고 `cases baseType <;> rfl` 로 했다. 다른 값끼리 `false` 인 것도 경우 나누기다. constructor 가 많거나 nested 타입에서는 이 방법이 안 통한다. `DecidableEq` 나 `LawfulBEq` 를 함께 내는 방법은 시험했고 대부분의 타입에서 안 된다 (아래 "증명을 받칠 것").
 - **`do` 의 마지막 `let r ← call …; pure r` 은 Lean 이 `call …` 하나로 줄인다.** 증명의 줄 수가 본문의 글과 한 줄 어긋난다.
 - **`<|>` 의 펼침은 정의 계산으로 안 맞아서** `OptionT.run_orElse` 로 다시 썼다. 규칙 두 개 안에서만 필요했다.
 
 안 한 것:
 
 - `MiniCris.tree` (CRIS `iEvent`, `ULift`, UB/NB 가 붙은 판) 위에서는 증명하지 않았다. `CRIS.ctx_refines` 와 `wsim` 도 쓰지 않았다.
-- **생성된 정의에 대한 여귀납 증명은 없다.** 예제에 끝없이 도는 정의가 없어서, 여귀납은 손으로 만든 `spin` 에서만 썼다. 위 `…_never_stuck` 은 "끝난다" 에서 따라 나온 것이다.
-- host 가 답하는 요청이 있는 본문은 다루지 않았다 (`Runs` 에 host 이벤트 생성자가 없다). 예제의 본문은 host 를 부르지 않는다.
-- 실행이 낸 결과가 관계를 만족한다는 방향 (`Runs … (some r) → 관계`) 은 일반적으로 증명하지 않았다. `cast_total` 안에서 `OK` 인 경우만 썼다.
+- **생성된 정의에 대한 coinduction 증명은 없다.** 예제에 끝없이 도는 정의가 없어서, coinduction 은 손으로 만든 `spin` 에서만 썼다. 위 `…_never_stuck` 은 "끝난다" 에서 따라 나온 것이다.
+- host 가 답하는 요청이 있는 본문은 다루지 않았다 (`Runs` 에 host 이벤트 constructor 가 없다). 예제의 본문은 host 를 부르지 않는다.
+- 실행이 낸 결과가 relation 을 만족한다는 방향 (`Runs … (some r) → relation`) 은 일반적으로 증명하지 않았다. `cast_total` 안에서 `OK` 인 경우만 썼다.
 - 전체 스펙의 정의에 대한 증명은 하나도 없다.
 
 ### 증명을 받칠 것 — tactic, `==`, 되돌아가는 곳의 수
 
-**규칙을 고르는 tactic `run_body`.** `MiniProof.lean` 에 `macro_rules` 로 썼다 (약 40줄). 먼저 `simp only` 로 생성자가 정해진 `if` 와 패턴을 줄이고, 규칙 10개를 차례로 시도한다. 성공하는 읽기 (`bind`, `orElse_left`) 를 실패하는 읽기 (`bind_none`, `orElse_right`) 보다 먼저 시도하고, 요청은 문맥의 가설 `Runs (body req) result` 로 닫는다. 그래서 정의마다의 증명은 "이 본문이 부르는 요청에 대한 사실을 `have` 로 적고 `run_body`" 가 된다. 손으로 규칙을 적던 74줄이 `run_body` 42곳으로 바뀌었고, 파일 전체 검사는 1.7초다.
+**규칙을 고르는 tactic `run_body`.** `MiniProof.lean` 에 `macro_rules` 로 썼다 (약 40줄). 먼저 `simp only` 로 constructor 가 정해진 `if` 와 패턴을 줄이고, 규칙 10개를 차례로 시도한다. 성공하는 읽기 (`bind`, `orElse_left`) 를 실패하는 읽기 (`bind_none`, `orElse_right`) 보다 먼저 시도하고, 요청은 문맥의 hypothesis `Runs (body req) result` 로 닫는다. 그래서 정의마다의 증명은 "이 본문이 부르는 요청에 대한 사실을 `have` 로 적고 `run_body`" 가 된다. 손으로 규칙을 적던 74줄이 `run_body` 42곳으로 바뀌었고, 파일 전체 검사는 1.7초다.
 
 쓰면서 걸린 것:
 
 - 규칙을 기본 투명도로 맞춰 보게 두면 탐색이 끝나지 않았다 (5분 제한에 걸림). `with_reducible_and_instances` 로 모양만 보게 했다. 인스턴스까지는 펼쳐야 한다: 본문의 `pure` 는 `Alternative` 를 거쳐 오고 규칙의 `pure` 는 `Monad` 를 거쳐 온다.
-- `SpecTec.check` 의 조건은 `rfl`, `assumption`, `simp [*]` 순으로 닫는다. 이것으로 안 닫히는 조건 (예: `==` 의 반사성, `List.all …`) 은 증명하는 쪽이 `have` 로 넣어 준다.
-- 본문에 대한 사실이 아니라 관계에 대한 추론 (경우 나누기, 모순 찾기, `by_cases`) 은 그대로 손으로 쓴다.
+- `SpecTec.check` 의 조건은 `rfl`, `assumption`, `simp [*]` 순으로 닫는다. 이것으로 안 닫히는 조건 (예: `==` 의 reflexivity, `List.all …`) 은 증명하는 쪽이 `have` 로 넣어 준다.
+- 본문에 대한 사실이 아니라 relation 에 대한 추론 (경우 나누기, 모순 찾기, `by_cases`) 은 그대로 손으로 쓴다.
 
 **생성된 타입의 `==`.** Lean v4.36.0 에서 시험한 결과:
 
 | 타입의 모양 | `deriving DecidableEq` | `deriving BEq, ReflBEq, LawfulBEq` |
 |---|---|---|
-| 재귀 없는 `inductive`, `structure` | 됨 | 됨 |
-| 서로 재귀 (`mutual`), 중첩 없음 | 됨 | 안 됨 ("mutual inductives is not supported") |
-| 중첩 (자기 자신이 `List` 안에 나옴) | 안 됨 | 안 됨 ("nested inductives is not supported") |
+| recursion 없는 `inductive`, `structure` | 됨 | 됨 |
+| 서로 recursion (`mutual`), nested 아님 | 됨 | 안 됨 ("mutual inductives is not supported") |
+| nested (자기 자신이 `List` 안에 나옴) | 안 됨 | 안 됨 ("nested inductives is not supported") |
 
-전체 스펙 출력의 사본에서 `mutual` 밖의 타입 367개 (전체 509개 중) 에 `ReflBEq, LawfulBEq` 를 붙여 타입 파일만 빌드하고, 실패한 타입을 되돌리며 12번 반복했다 (5분 4초). 12번째에도 14개가 실패해서 끝까지 수렴하지 않았다. 그때 보조 정리가 붙어 있던 타입은 122개이므로, **자동 유도로 보조 정리를 받는 타입은 509개 중 많아야 108개**다. 실패의 대부분은 필드 타입이 보조 정리를 받지 못해 따라 실패하는 것이다 (스펙의 타입 대부분이 리스트를 거쳐 서로 얽혀 있다).
+전체 스펙 출력의 사본에서 `mutual` 밖의 타입 367개 (전체 509개 중) 에 `ReflBEq, LawfulBEq` 를 붙여 타입 파일만 빌드하고, 실패한 타입을 되돌리며 12번 반복했다 (5분 4초). 12번째에도 14개가 실패해서 끝까지 수렴하지 않았다. 그때 lemma 가 붙어 있던 타입은 122개이므로, **자동 유도로 lemma 를 받는 타입은 509개 중 많아야 108개**다. 실패의 대부분은 필드 타입이 lemma 를 받지 못해 따라 실패하는 것이다 (스펙의 타입 대부분이 리스트를 거쳐 서로 얽혀 있다).
 
-그래서 생성기는 고치지 않았다. `deriving` 한 줄로는 해결되지 않고, 생성기가 타입마다 반사성 증명을 직접 내거나 (중첩 타입은 구조적 재귀로 쓸 수 있다, 예제의 `type_eq_fails` 가 `Test.type` 에 대해 그렇게 했다), 본문이 `==` 대신 다른 것을 쓰게 해야 한다. 어느 쪽도 해 보지 않았다. 전체 스펙 본문에서 `==` 는 478번 나오고, 그중 245번은 길이 비교가 있는 줄이다 (`Nat` 이라 보조 정리가 있다).
+그래서 생성기는 고치지 않았다. `deriving` 한 줄로는 해결되지 않고, 생성기가 타입마다 reflexivity 증명을 직접 내거나 (nested 타입은 structural recursion 으로 쓸 수 있다, 예제의 `type_eq_fails` 가 `Test.type` 에 대해 그렇게 했다), 본문이 `==` 대신 다른 것을 쓰게 해야 한다. 어느 쪽도 해 보지 않았다. 전체 스펙 본문에서 `==` 는 478번 나오고, 그중 245번은 길이 비교가 있는 줄이다 (`Nat` 이라 lemma 가 있다).
 
 **되돌아가는 곳이 요구하는 것 (전체 스펙을 센 결과).** 현재 생성기의 전체 스펙 출력에서 본문 1,040개를 읽어 셌다 (스크립트는 남기지 않았다).
 
 | 무엇 | 수 |
 |---|---|
-| `SpecTec.attempt` (부정 전제, "성립하면" 조건) | 46곳, 불리는 정의 14개 |
+| `SpecTec.attempt` (negative premise, "성립하면" 조건) | 46곳, 불리는 정의 14개 |
 | 그 14개와 그것들이 부르는 정의 | 15개, 모두 `Type_alpha` 계열 (`04-typops`) |
 | `<|>` 가 있는 정의 | 136개 (`21-eval` 31, `08-irops` 21, `05-valops` 18, …) |
 | 마지막 `<|>` 앞에서 불리는 정의 | 320개 |
-| 서로 재귀하는 가장 큰 묶음 | 50개, 모두 `21-eval` |
+| 서로 recursion 하는 가장 큰 묶음 | 50개, 모두 `21-eval` |
 | 그 50개 중 `<|>` 가 있는 것 | 21개 (`Eval_Expr`, `Eval_Stmt`, `Eval_Call`, `Eval_ForThreeClauseStmt`, …) |
 | 그 50개 중 마지막 `<|>` 앞에서 불리는 것 | 28개 |
 
 읽는 법:
 
 - **"실패로 끝난다" 를 증명해야 하는 곳은 `attempt` 의 46곳이고, 대상은 `Type_alpha` 계열 15개 정의뿐이다.** 타입의 구조를 따라 내려가는 정의라서 예제의 `type_eq_fails` 와 같은 방식이 통할 것으로 본다. 해 보지 않았다.
-- **`<|>` 는 다르다. 앞 대안이 끝난다는 증명은 필요하지 않고, 할 수도 없다.** 실행 규칙 (`Eval_Stmt` 등) 은 영원히 돌 수 있는데 그것들이 `<|>` 앞에 놓여 있다. 앞 대안이 영원히 돌면 `a <|> b` 전체가 영원히 도는 나무이고, 그것은 막힘이 아니다 (손으로 만든 나무에 대해 `orElse_spin_never_stuck` 로 증명했다). 필요한 것은 "앞 대안이 **실패로 끝났다면** 그때 뒤 대안이 막히지 않는다" 이다. 예제에서 쓴 `Runs` (끝남을 말하는 귀납 술어) 로는 이것을 쓸 수 없고, 결과가 `some v` 일 때와 `none` 일 때를 각각 말하는 **여귀납** 술어가 있어야 한다. 예제의 "첫 증명" 절에서 `Cast` 에 쓴 방식 (앞 대안이 실패로 끝남을 증명) 은 끝나는 정의에만 통한다.
+- **`<|>` 는 다르다. 앞 대안이 끝난다는 증명은 필요하지 않고, 할 수도 없다.** 실행 규칙 (`Eval_Stmt` 등) 은 영원히 돌 수 있는데 그것들이 `<|>` 앞에 놓여 있다. 앞 대안이 영원히 돌면 `a <|> b` 전체가 영원히 도는 tree 고, 그것은 stuck 이 아니다 (손으로 만든 tree 에 대해 `orElse_spin_never_stuck` 로 증명했다). 필요한 것은 "앞 대안이 **실패로 끝났다면** 그때 뒤 대안이 stuck 이 되지 않는다" 이다. 예제에서 쓴 `Runs` (끝남을 말하는 inductive predicate) 로는 이것을 쓸 수 없고, 결과가 `some v` 일 때와 `none` 일 때를 각각 말하는 **coinductive** predicate 이 있어야 한다. 예제의 "첫 증명" 절에서 `Cast` 에 쓴 방식 (앞 대안이 실패로 끝남을 증명) 은 끝나는 정의에만 통한다.
 - 앞 대안이 host 에 물은 뒤에 실패하면 뒤 대안이 같은 것을 다시 묻는다. host 에 대한 가정이 "같은 물음에 같은 답" 을 포함해야 하는지는 따져 보지 않았다.
 
 ## 5. 대응표
 
-### 5.1 AL (P1–P3 뒤) → Lean 관계
+### 5.1 AL (P1–P3 뒤) → Lean relation
 
 | AL | Lean |
 |---|---|
-| `syntax` variant | `inductive T : Type`, 경우마다 생성자 |
-| `syntax` struct | `structure` (재귀에 낀 struct 는 생성자 `mk_` 하나인 `inductive` 와 필드 함수) |
+| `syntax` variant | `inductive T : Type`, 경우마다 constructor |
+| `syntax` struct | `structure` (recursion 에 낀 struct 는 constructor `mk_` 하나인 `inductive` 와 필드 함수) |
 | `syntax` 별칭 | `abbrev` (`mutual` 블록 안에서 쓰이면 펼친다) |
 | extern `syntax` | `opaque T : Type` + `opaque T.beq` + `instance : BEq T` |
 | 타입 파라미터 | `(K : Type)` |
-| `dec`/`def` 함수 | `inductive Mod.f : 입력… → 결과 → Prop`, 절마다 생성자 (`c0`, `c1`, …). Lean `def` 는 쓰지 않는다 |
-| table 함수 | 같은 모양, 행마다 생성자 |
-| `relation`/`rule` | `inductive Mod.R : 입력… → 출력… → Prop`, 규칙 경로마다 생성자 (규칙 이름) |
-| 규칙 전제 `R: …` | 가설 `(h : Mod.R 인자…)` |
-| 식 안의 함수 호출 `$f(e)` | 새 변수 `c_0` 과 가설 `(h : Mod.f e c_0)` |
+| `dec`/`def` 함수 | `inductive Mod.f : 입력… → 결과 → Prop`, 절마다 constructor (`c0`, `c1`, …). Lean `def` 는 쓰지 않는다 |
+| table 함수 | 같은 모양, 행마다 constructor |
+| `relation`/`rule` | `inductive Mod.R : 입력… → 출력… → Prop`, 규칙 경로마다 constructor (규칙 이름) |
+| 규칙 premise `R: …` | hypothesis `(h : Mod.R 인자…)` |
+| 식 안의 함수 호출 `$f(e)` | 새 변수 `c_0` 과 hypothesis `(h : Mod.f e c_0)` |
 | `if` 조건 | 명제. `=`, `∧`, `∨`, `¬`, 비교는 `<` 등. 값으로 쓰인 조건은 `= true` |
-| `let 패턴 = x` | 전제를 지우고 `x` 자리에 패턴을 쓴다 (`inline.rs`). 못 하면 등식 가설 |
+| `let 패턴 = x` | premise 를 지우고 `x` 자리에 패턴을 쓴다 (`inline.rs`). 못 하면 등식 hypothesis |
 | 모양 검사 `x matches C` | 인자 없는 모양이면 대입, 아니면 `∃ a, x = C a` (`inline.rs` 가 대부분 없앤다) |
-| 반복 전제 `(P)*` | `∀ a b, (a, b) ∈ List.zip as bs → P` 와 길이 등식 |
+| 반복 premise `(P)*` | `∀ a b, (a, b) ∈ List.zip as bs → P` 와 길이 등식 |
 | 반복 식 `e*` | `List.map (fun (a, b) => e) (List.zip as bs)` |
-| not-hold 전제 | `¬ R …` |
-| otherwise (`Prior`) | `inductive XPrior : 입력… → Prop` 와 가설 `¬ XPrior …` |
-| otherwise (`Success`) | `inductive XOk`, 생성자 `ok : XOk a r → X a r`, `fail : (¬ ∃ r', XOk a r') → X a <otherwise 결과>` |
+| not-hold premise | `¬ R …` |
+| otherwise (`Prior`) | `inductive XPrior : 입력… → Prop` 와 hypothesis `¬ XPrior …` |
+| otherwise (`Success`) | `inductive XOk`, constructor `ok : XOk a r → X a r`, `fail : (¬ ∃ r', XOk a r') → X a <otherwise 결과>` |
 | otherwise (`unclassified`) | 정의 전체가 `axiom` |
-| 함수 파라미터 `def $g` | 관계 타입의 인자 `(g : A → B → Prop)` |
+| 함수 파라미터 `def $g` | relation 타입의 인자 `(g : A → B → Prop)` |
 | builtin 함수 | `SpecTec.Builtin` 의 함수로 정의한 `def`, 없으면 `opaque` (결과 타입에 값이 있음을 Lean 이 알 때), 아니면 `axiom` |
-| extern 함수·관계 | `opaque` 또는 `axiom`, 같은 기준 |
+| extern 함수·relation | `opaque` 또는 `axiom`, 같은 기준 |
 
-관계 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀ ∃ ∧ ∨ ¬ =`, `List`, `Option` 과 builtin 의 `def` 만 쓴다.
+relation 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀ ∃ ∧ ∨ ¬ =`, `List`, `Option` 과 builtin 의 `def` 만 쓴다.
 
 ### 5.2 SL → Lean ITree
 
@@ -396,7 +398,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 | 본문 있는 정의 호출 | `let y ← call (Exec.Req.Mod (Exec.Req_Mod.f x))` |
 | builtin 호출 | 순수 함수 적용. 부분 함수(리스트 인덱스 등) 는 `SpecTec.ofOption` |
 | extern, `axiom` builtin 호출 | 요청. `Exec.handle` 이 host 에게 넘긴다 |
-| `Rule` (관계 호출) | `let (출력 패턴) ← call (…) \| failure` |
+| `Rule` (relation 호출) | `let (출력 패턴) ← call (…) \| failure` |
 | `If (D: x) holds, then A else B` | `let o ← SpecTec.attempt (call …)`, `if o.isSome then A else B` |
 | not-hold | 같은 `attempt`, 결과가 없어야 `check` 통과 |
 | `Otherwise` 블록 | `(본문) <|> (otherwise 블록)` |
@@ -417,23 +419,23 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 **3. `extern`/`builtin`.**
 - 타입: extern `syntax` 2개는 `opaque T : Type` 이다. 비교가 필요해서 `opaque T.beq : T → T → Bool` 과 `BEq` 인스턴스를 함께 낸다. 이 `beq` 가 실제 같음과 맞는다는 보장은 없다.
 - builtin 49개: 12개는 `SpecTec/Builtin.lean` 의 함수로 정의된다 (`sum_nat`, `max_nat`, `rev_`, `concat_`, …). 30개는 `opaque` (결과 타입에 값이 있음을 Lean 이 아는 경우), 7개는 `axiom` 이다 (`Stdlib` 의 집합·맵 연산: `intersect_set`, `union_set`, `unions_set`, `diff_set`, `add_map`, `adds_map`, `update_map`. 결과 타입이 타입 파라미터에 걸려 있다).
-- extern 함수·관계 5개: `opaque` 3, `axiom` 2 (`Dynamic#init_objectState`, `EvalCtx#init_archState`).
-- 관계 쪽 뜻: 타입만 있고 내용은 없다. 이들에 대해서는 아무것도 증명할 수 없다.
+- extern 함수·relation 5개: `opaque` 3, `axiom` 2 (`Dynamic#init_objectState`, `EvalCtx#init_archState`).
+- relation 쪽 뜻: 타입만 있고 내용은 없다. 이들에 대해서는 아무것도 증명할 수 없다.
 - ITree 쪽: extern 5개와 `axiom` builtin 7개는 **요청**이고 `Exec.handle` 이 `host` 인자에게 넘긴다. `host` 의 타입이 `Exec.Req A → OptionT m A` 이므로 host 는 실패할 수 있고, 그 실패는 다른 실패와 똑같이 "이 규칙은 맞지 않는다" 로 다뤄져 `<|>` 가 다음 대안으로 넘어간다. 나머지 builtin 은 순수 함수로 불리므로 실패할 수 없다. 인터프리터가 오류를 내는 입력(`max_nat []`, 음수의 `int_to_nat`) 에는 Lean 이 값을 준다. `opaque` builtin 30개는 컴파일은 되지만 값이 정해져 있지 않다.
 
-**4. 타입의 상호 재귀.** `mutual` 타입 블록은 11개이고 크기(타입 수) 는 49, 34, 15, 10, 9, 7, 5, 4, 4, 3, 2 다. 가장 큰 블록(49개) 은 `Typ/IR.lean` 에 있다. 이 파일의 컴파일은 `deriving BEq` 없이 9.3초, 있으면 39.8초 (최대 3.38GB) 다. 블록만 따로 재지는 않았고 파일 단위 값이다. Lean 이 거부해서 모양을 바꾼 것은 둘이다: `mutual` 안에는 `structure` 를 둘 수 없어 재귀에 낀 struct 를 생성자 하나인 `inductive` 로 내고, `mutual` 안의 별칭(`abbrev`) 은 쓰이는 자리에 펼친다. `List`/`Option` 안에 재귀가 있는 중첩 귀납 타입은 그대로 받아들여졌다. 전체 스펙에서 타입 placeholder 는 0개다.
+**4. 타입의 상호 recursion.** `mutual` 타입 블록은 11개이고 크기(타입 수) 는 49, 34, 15, 10, 9, 7, 5, 4, 4, 3, 2 다. 가장 큰 블록(49개) 은 `Typ/IR.lean` 에 있다. 이 파일의 컴파일은 `deriving BEq` 없이 9.3초, 있으면 39.8초 (최대 3.38GB) 다. 블록만 따로 재지는 않았고 파일 단위 값이다. Lean 이 거부해서 모양을 바꾼 것은 둘이다: `mutual` 안에는 `structure` 를 둘 수 없어 recursion 에 낀 struct 를 constructor 하나인 `inductive` 로 내고, `mutual` 안의 별칭(`abbrev`) 은 쓰이는 자리에 펼친다. `List`/`Option` 안에 recursion 이 있는 nested inductive type 는 그대로 받아들여졌다. 전체 스펙에서 타입 placeholder 는 0개다.
 
-**5. itree 전용 정의의 관계 쪽.** `hint(itree)` 만 있는 정의는 관계 쪽에 선언하지 않는다. `hint(prop)` 정의가 그런 정의를 부르면 Lean 에서 이름을 찾지 못해 빌드가 실패할 텐데, 전체 스펙에서 그런 참조는 0건이다 (빌드 성공으로 확인). 생성기에 이를 미리 잡는 검사는 없다. P1–P3 이 만든 보조 정의는 힌트가 없으므로, 그것을 쓰는 정의들의 대상을 합쳐 물려받는다 (`leangen::targets`).
+**5. itree 전용 정의의 relation 쪽.** `hint(itree)` 만 있는 정의는 relation 쪽에 선언하지 않는다. `hint(prop)` 정의가 그런 정의를 부르면 Lean 에서 이름을 찾지 못해 빌드가 실패할 텐데, 전체 스펙에서 그런 참조는 0건이다 (빌드 성공으로 확인). 생성기에 이를 미리 잡는 검사는 없다. P1–P3 이 만든 보조 정의는 힌트가 없으므로, 그것을 쓰는 정의들의 대상을 합쳐 물려받는다 (`leangen::targets`).
 
-**6. 두 사본의 이름.** 관계는 스펙 이름 그대로 `Mod.name`, ITree 본문은 `Exec.Mod_name`, 요청은 `Exec.Req_Mod.name` 이다. 처음에는 본문을 `Exec.Mod.name` 으로 했는데, 그 안에서 `Mod.x` 가 `Exec.Mod.x` 로 먼저 풀려 타입 이름과 부딪혔다 (4절 단계 5). 스펙에 `Exec` 라는 모듈이 생기면 이 네임스페이스와 겹친다. 지금은 없다.
+**6. 두 사본의 이름.** relation 은 스펙 이름 그대로 `Mod.name`, ITree 본문은 `Exec.Mod_name`, 요청은 `Exec.Req_Mod.name` 이다. 처음에는 본문을 `Exec.Mod.name` 으로 했는데, 그 안에서 `Mod.x` 가 `Exec.Mod.x` 로 먼저 풀려 타입 이름과 부딪혔다 (4절 단계 5). 스펙에 `Exec` 라는 모듈이 생기면 이 네임스페이스와 겹친다. 지금은 없다.
 
-**7. 남는 반복.** 관계 쪽: `(a, b) ∈ List.zip as bs` 꼴의 `∀` 가 212곳, 길이 등식 `List.length a = List.length b` 가 818곳, 반복 식의 `List.map` 이 386곳이다. 변수 여럿의 반복은 `List.zip` 을 겹쳐 쓰고 (`(a, (b, c)) ∈ List.zip as (List.zip bs cs)`), AL 의 길이 가드는 그대로 길이 등식 가설로 남는다. ITree 쪽: `List.mapM` 133곳 (요청이나 부분 연산이 든 반복), `List.map` 678곳, 반복 조건 `List.all` 102곳, 반복 패턴에의 바인딩 102곳이다. `zip` 앞에 길이 검사를 두므로 길이가 다르면 잘라 내지 않고 실패한다. `?` 반복은 `Option` 에 대한 같은 꼴이다.
+**7. 남는 반복.** relation 쪽: `(a, b) ∈ List.zip as bs` 꼴의 `∀` 가 212곳, 길이 등식 `List.length a = List.length b` 가 818곳, 반복 식의 `List.map` 이 386곳이다. 변수 여럿의 반복은 `List.zip` 을 겹쳐 쓰고 (`(a, (b, c)) ∈ List.zip as (List.zip bs cs)`), AL 의 길이 가드는 그대로 길이 등식 hypothesis 로 남는다. ITree 쪽: `List.mapM` 133곳 (요청이나 부분 연산이 든 반복), `List.map` 678곳, 반복 조건 `List.all` 102곳, 반복 패턴에의 바인딩 102곳이다. `zip` 앞에 길이 검사를 두므로 길이가 다르면 잘라 내지 않고 실패한다. `?` 반복은 `Option` 에 대한 같은 꼴이다.
 
-**8. `Prior` 의 가정.** `XPrior` 는 "앞 규칙 중 하나가 이 입력에 맞는다" 를 입력만으로 말하려고, 정의 자신으로 되돌아가는 전제를 뺀다. 그 전제가 결론을 낸다고 가정하는 것이다. 생성기는 뺀 전제가 있는 `Prior` 를 21개 세었고, 그런 생성자마다 생성된 Lean 에 주석을 단다 (63줄):
+**8. `Prior` 의 가정.** `XPrior` 는 "앞 규칙 중 하나가 이 입력에 맞는다" 를 입력만으로 말하려고, 정의 자신으로 되돌아가는 premise 를 뺀다. 그 premise 가 결론을 낸다고 가정하는 것이다. 생성기는 뺀 premise 가 있는 `Prior` 를 21개 세었고, 그런 constructor 마다 생성된 Lean 에 주석을 단다 (63줄):
 `-- assumes that 1 premise(s) leading back to Typing#compat_range conclude`.
 `Analysis.negations.assumed` 는 22개라고 `NOTES.md` 에 적혀 있다. 1개의 차이가 어디서 오는지는 확인하지 않았다.
 
-**9. 타입·함수 파라미터.** 타입 파라미터는 양쪽 모두 명시적 인자다. 관계 쪽: `inductive Stdlib.ite : ∀ (X : Type), Bool → X → X → X → Prop`. ITree 쪽: `(K : Type) (beq_K : BEq K)` 이고 요청 생성자도 같은 인자를 가진다 (타입 인자를 받는 요청은 `Sig.lean` 에서 약 48개). 인스턴스를 `[BEq K]` 로 두면 요청을 `match` 로 풀 때 꺼낼 수 없어서 명시적 인자로 했다. 함수 파라미터는 관계 쪽에서 관계 타입 인자 `(V → IR.parameterListIR → Prop)`, ITree 쪽에서 요청을 만드는 함수 `(V → Exec.Req IR.parameterListIR)` 다 (그런 요청은 약 19개). 그래서 요청 타입들은 서로를 가리키고 한 `mutual` 블록에 든다.
+**9. 타입·함수 파라미터.** 타입 파라미터는 양쪽 모두 명시적 인자다. relation 쪽: `inductive Stdlib.ite : ∀ (X : Type), Bool → X → X → X → Prop`. ITree 쪽: `(K : Type) (beq_K : BEq K)` 이고 요청 constructor 도 같은 인자를 가진다 (타입 인자를 받는 요청은 `Sig.lean` 에서 약 48개). 인스턴스를 `[BEq K]` 로 두면 요청을 `match` 로 풀 때 꺼낼 수 없어서 명시적 인자로 했다. 함수 파라미터는 relation 쪽에서 relation 타입 인자 `(V → IR.parameterListIR → Prop)`, ITree 쪽에서 요청을 만드는 함수 `(V → Exec.Req IR.parameterListIR)` 다 (그런 요청은 약 19개). 그래서 요청 타입들은 서로를 가리키고 한 `mutual` 블록에 든다.
 
 **10. `If (D: x) holds`.** `SpecTec.attempt (call …)` 로 한다. `attempt body = OptionT.lift body.run` 이어서 `D` 의 실패가 바깥으로 새지 않고 `Option` 값이 된다. 있으면 `A`, 없으면 `B` 를 고른다. 요청 자체는 `call` 로 한 번 일어난다. 생성된 본문에서 `SpecTec.attempt` 는 46곳이고, SL 의 `if … holds` 명령 수(46) 와 같다.
 
@@ -447,12 +449,12 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 | `t'`, `f''` | `t'`, `f''` | 프라임은 Lean 에서도 식별자 글자 |
 | `not-equal` | `not_equal` | 하이픈·공백은 `_` |
 | `end`, `at`, `from` | `end_`, … | Lean 키워드 뒤에 `_` |
-| 생성자 `mk`, `rec` | `mk_`, `rec_` | Lean 이 만드는 멤버 이름과 겹치면 `_` |
+| constructor `mk`, `rec` | `mk_`, `rec_` | Lean 이 만드는 멤버 이름과 겹치면 `_` |
 | 숫자로 시작 | `x14_typing` | 앞에 `x` |
 | 기호 | `lbrace_rbrace`, `arrow_colon` | 기호마다 낱말, `_` 로 잇는다 |
-| 같은 아톰이 여러 타입에 | `IR.typeIR.TUPLE`, `P4.type.TUPLE` | 생성자는 타입 아래에 있어 부딪히지 않는다 |
+| 같은 아톰이 여러 타입에 | `IR.typeIR.TUPLE`, `P4.type.TUPLE` | constructor 는 타입 아래에 있어 부딪히지 않는다 |
 | 아톰이 섞인 표기 `% -> % : %` | `arrow_colon` | 아톰을 차례로 이은 것 |
-| P1 이 붙인 태그 생성자 (`_BASETYPE`) | `Test.type.BASETYPE` | 태그 아톰의 글자 그대로 (타입 이름의 대문자). 아톰이 하나도 없는 경우는 `mk_` |
+| P1 이 붙인 태그 constructor (`_BASETYPE`) | `Test.type.BASETYPE` | 태그 아톰의 글자 그대로 (타입 이름의 대문자). 아톰이 하나도 없는 경우는 `mk_` |
 | 한 범위에서 같은 철자 | `tuple`, `tuple_1` | 뒤의 것에 번호 |
 | 생성된 변수 | `c_0`, `h_3`, `a0` | 범위마다 겹치지 않게 번호 |
 | 반복 아래 변수 `t` | `ts`, `tss` | 반복 깊이만큼 `s` |
@@ -465,13 +467,13 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 
 - 이름 짓기와 범위별 번호 매기기 (`name.rs`), 정의 조회표 (`table.rs`), SCC 순서 (`order.rs`).
 - 타입 번역과 `mutual` 안에서 struct·별칭을 다루는 방법 (`typ.rs`).
-- 바인딩 전제를 패턴으로 되돌리기 (`inline.rs`).
-- 규칙 = 생성자, 함수 호출 = 새 변수 + 가설이라는 관계 번역의 뼈대.
+- 바인딩 premise 를 패턴으로 되돌리기 (`inline.rs`).
+- 규칙 = constructor, 함수 호출 = 새 변수 + hypothesis 라는 relation 번역의 뼈대.
 - 알게 된 것: 큰 `mutual` 이 느리다는 것, `Typing#Expr` 묶음이 가장 크다는 것, 변수끼리의 등식은 대입하지 않는다는 것.
 
 버린 것:
 
-- 실패 관계 `X_fail`, `X_fail_k`, `X_nofire` 와 그것을 만들던 pass 4 의존. otherwise 와 not-hold 는 `¬` 로 쓴다.
+- 실패 relation `X_fail`, `X_fail_k`, `X_nofire` 와 그것을 만들던 pass 4 의존. otherwise 와 not-hold 는 `¬` 로 쓴다.
 - 문자열을 바로 찍는 출력. Lean AST 를 거친다.
 - 한 파일 출력과 `scripts/leangen-check.py`. 여러 파일의 `lake` 프로젝트로 바꾸었다.
 - Lean v4.34.0. v4.36.0 으로 바꾸었다.
@@ -482,7 +484,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 | 정한 것 | 이유 |
 |---|---|
 | 힌트 없는 생성 정의(P1–P3 의 보조) 는 쓰는 쪽의 대상을 물려받는다 | P3 뒤에 `hint::collect` 를 다시 돌리면 힌트 없는 보조 정의에서 거부된다. pass 와 스펙을 고치지 않고 생성기에서 풀었다 |
-| 요청 타입을 모듈별 묶음으로 나눈 두 층 | Lean 이 생성자 수백 개가 넘는 타입을 실행 코드로 못 만든다. 묶음 크기 128 은 여유를 둔 값이다 |
+| 요청 타입을 모듈별 묶음으로 나눈 두 층 | Lean 이 constructor 수백 개가 넘는 타입을 실행 코드로 못 만든다. 묶음 크기 128 은 여유를 둔 값이다 |
 | 본문 이름 `Exec.Mod_name` | 6절 항목 6 |
 | 모든 타입에 `deriving BEq` | 본문이 값을 비교한다. 비용은 타입 파일 컴파일 시간 (4절 단계 3) |
 | 본문은 평평한 `do` 블록 | `match` 를 겹치면 Lean 이 "남는 대안" 오류를 낸다. 모양 검사는 `matches`, 바인딩은 `let … \| failure` |
@@ -508,7 +510,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 안 했거나 확인 못 한 것:
 
 - **전체 스펙 ITree 는 host 가 필요 없는 요청 5개만 실행해 봤다** (4절 끝). P4 프로그램을 넣어 돌린 적은 없다. 그러려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
-- **관계와 ITree 가 같은 뜻이라는 증명은 예제의 정의 4개 (`is_numeric`, `Type_eq`, `width`, `Cast`) 에 대해서만 있다** (4절 끝 "첫 증명"). 전체 스펙에 대해서는 없다. 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
+- **relation 과 ITree 가 같은 뜻이라는 증명은 예제의 정의 4개 (`is_numeric`, `Type_eq`, `width`, `Cast`) 에 대해서만 있다** (4절 끝 "첫 증명"). 전체 스펙에 대해서는 없다. 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
 - CRIS 는 이벤트·실패·`LMod` 모양까지 맞췄다 (4절 끝). 시뮬레이션 증명 (`wsim`) 은 써 보지 않았다. 본문이 실패 뒤에 다음 규칙으로 넘어가는 것 (`OptionT`) 이 기존 포팅의 되돌릴 수 없는 UB/NB 와 다르고, 이것이 증명에서 어떤 부담인지 모른다.
 - 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec` 와 `spec/` 둘이다.
 - `Prior` 의 가정 (21개) 과 `Success` 형태가 원래 스펙과 같은 뜻인지는 leanprep 의 분석을 믿은 것이고 Lean 에서 확인하지 않았다.
