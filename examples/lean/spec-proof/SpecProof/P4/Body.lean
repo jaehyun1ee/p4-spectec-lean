@@ -55,54 +55,86 @@ theorem Holds.mapM_total {A B : Type} {f : A → OptionT M B} {xs : List A}
 
 open Lean Elab Tactic Meta in
 /--
-Finds a hypothesis `∀ …, x = C … → False` about a variable `x` and splits
-`x` into its constructors: the branches of a body leave such hypotheses
-behind, one per constructor already ruled out.
+Finds a hypothesis `∀ …, t = C … → False` and splits a variable of `t`
+into its constructors: the branches of a body leave such hypotheses
+behind, one per constructor already ruled out. A hypothesis about a
+variable itself is taken before one about a variable inside a term.
 -/
 elab "cases_refuted" : tactic => withMainContext do
+  let mut inside : Option FVarId := none
   for decl in ← getLCtx do
     if decl.isImplementationDetail then continue
     let type ← instantiateMVars decl.type
     let found ← forallTelescope type fun xs concl => do
       if !concl.isConstOf ``False || xs.size == 0 then return none
       let some (_, lhs, _) := (← inferType xs.back!).eq? | return none
-      if lhs.isFVar && !xs.contains lhs then return some lhs.fvarId! else return none
-    if let some var := found then
+      if lhs.isFVar && !xs.contains lhs then return some (lhs.fvarId!, true)
+      let free := (collectFVars {} lhs).fvarIds.filter (fun var => !xs.contains (mkFVar var))
+      return free[0]?.map (·, false)
+    match found with
+    | some (var, true) =>
       let goals ← (← getMainGoal).cases var
       replaceMainGoal (goals.map (·.mvarId)).toList
       return
-  throwError "no variable is ruled out by a hypothesis"
+    | some (var, false) => if inside.isNone then inside := some var
+    | none => pure ()
+  let some var := inside | throwError "no variable is ruled out by a hypothesis"
+  let goals ← (← getMainGoal).cases var
+  replaceMainGoal (goals.map (·.mvarId)).toList
 
-/-- Closes a branch that cannot be reached. -/
-syntax "refute" : tactic
+/-- Closes a branch that cannot be reached, splitting at most four variables in a row. -/
+syntax "refute" (num)? : tactic
 
 macro_rules
-  | `(tactic| refute) => `(tactic| first
+  | `(tactic| refute) => `(tactic| refute 4)
+  | `(tactic| refute 0) => `(tactic| (simp_all; done))
+  | `(tactic| refute $n) =>
+    let fewer := Lean.Syntax.mkNumLit (toString (n.getNat - 1))
+    `(tactic| first
       | (simp_all; done)
-      | (cases_refuted <;> refute))
+      | (cases_refuted <;> refute $fewer))
+
+/-- Follows a body with the rules of `Holds` and splits every branch. -/
+macro "total_steps" : tactic =>
+  `(tactic| repeat' (first
+      | (with_reducible_and_instances apply Holds.pure)
+      | (with_reducible_and_instances apply Holds.failure)
+      | ((with_reducible_and_instances refine Holds.check_true ?_ ?_); focus (first | rfl | assumption))
+      | (with_reducible_and_instances refine Holds.check (fun _ => ?_) (fun _ => ?_))
+      | (with_reducible_and_instances apply Holds.attempt)
+      | (with_reducible_and_instances refine Holds.mapM_total (fun _ => ?_) (fun _ => ?_))
+      | ((with_reducible_and_instances refine Holds.call (fun result post => ?_));
+          cases result <;> first | exact Bool.noConfusion post | skip)
+      | (with_reducible_and_instances apply Holds.bind)
+      | (with_reducible_and_instances apply Holds.orElse)
+      | (simp (config := { decide := true }) only [↓reduceIte, Option.elim_some, Option.elim_none,
+          Option.isSome_some, Option.isSome_none, Bool.false_eq_true, Total])
+      | split))
 
 /--
 Tries to show that a body never fails, whatever its input: it follows
-the body with the rules of `Holds`, splits every branch, and assumes of
-each request only its contract. It fails when a branch can end with
-`failure` and the hypotheses of the branch do not rule it out.
+the body, and assumes of each request only its contract. It fails when a
+branch can end with `failure` and the hypotheses of the branch do not
+rule it out.
 -/
 macro "total_body" : tactic =>
-  `(tactic| (
-      repeat' (first
-        | (with_reducible_and_instances apply Holds.pure)
-        | (with_reducible_and_instances apply Holds.failure)
-        | ((with_reducible_and_instances refine Holds.check_true ?_ ?_); focus (first | rfl | assumption))
-        | (with_reducible_and_instances refine Holds.check (fun _ => ?_) (fun _ => ?_))
-        | (with_reducible_and_instances apply Holds.attempt)
-        | (with_reducible_and_instances refine Holds.mapM_total (fun _ => ?_) (fun _ => ?_))
-        | ((with_reducible_and_instances refine Holds.call (fun result post => ?_));
-            cases result <;> first | exact Bool.noConfusion post | skip)
-        | (with_reducible_and_instances apply Holds.bind)
-        | (with_reducible_and_instances apply Holds.orElse)
-        | (simp (config := { decide := true }) only [↓reduceIte, Option.elim_some, Option.elim_none,
-            Option.isSome_some, Option.isSome_none, Bool.false_eq_true, Total])
-        | split)
-      all_goals (first | trivial | refute)))
+  `(tactic| (total_steps; all_goals (first | trivial | refute)))
+
+open Lean Elab Tactic Meta in
+/-- Prints the hypotheses of a branch that was not closed, for counting the kinds of such branches. -/
+elab "leaf_report" : tactic => withMainContext do
+  let mut props : Array String := #[]
+  for decl in ← getLCtx do
+    if decl.isImplementationDetail then continue
+    let type ← instantiateMVars decl.type
+    if ← isProp type then
+      props := props.push ((toString (← ppExpr type)).replace "\n" " ")
+  let goal := (toString (← ppExpr (← getMainTarget))).replace "\n" " "
+  let name := (← Term.getDeclName?).getD .anonymous
+  logInfo m!"LEAF {name} ⊢ {(goal.take 160).toString} ◂ {" ◂ ".intercalate (props.toList.reverse.take 4 |>.map (fun p => (p.take 200).toString))}"
+
+/-- `total_body`, except that a branch it cannot close is printed and admitted. -/
+macro "total_diag" : tactic =>
+  `(tactic| (total_steps; all_goals (first | trivial | refute | (leaf_report; sorry))))
 
 end SpecProof.P4

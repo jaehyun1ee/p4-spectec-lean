@@ -18,10 +18,12 @@ Exec.IR_name
 Exec.IR_objectId_ends_with
 Exec.IR_flatten_prefixedNameIR
 Exec.IR_flatten_keysetExpressionIR
+Exec.IR_flatten_objectInitializerOptIR
 Exec.IR_type_of_typedExpressionIR
 Exec.IR_ctk_of_typedExpressionIR
 Exec.IR_switchLabelIR_of_switchCaseIR
 Exec.TypOps_unroll_typeIR
+Exec.TypOps_typeId_of_typeDefIR
 Exec.TypOps_typeIR_of_typeDefIR
 Exec.TypOps_typeParameterListIR_of_typeDefIR
 Exec.TypOps_is_monomorphic_typeDefIR
@@ -35,6 +37,7 @@ Exec.TypOps_is_optional_parameterIR
 Exec.TypOps_empty_theta
 Exec.ValOps_int_of_integerValue
 Exec.ValOps_nat_of_integerValue
+Exec.ValOps_update_fieldValue
 Exec.ValOps_invalidate_header
 Exec.Overload_partition_parameterListIR
 Exec.Overload_callTargetKey
