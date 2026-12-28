@@ -1,0 +1,17 @@
+name = "LoopTree"
+packagesDir = "itreeS/.lake/packages"
+defaultTargets = ["LoopTree", "LoopProof"]
+
+[[require]]
+name = "Loop"
+path = ".."
+
+[[require]]
+name = "itreeS"
+path = "itreeS"
+
+[[lean_lib]]
+name = "LoopTree"
+
+[[lean_lib]]
+name = "LoopProof"

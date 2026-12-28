@@ -1,0 +1,142 @@
+mod Loop
+
+;; A small language with a loop, for a soundness proof over generated definitions
+
+var n : nat
+var b : bool
+
+syntax ty = BOOL | NAT
+
+syntax val = BV bool | NV nat
+
+syntax expr =
+  | LIT val
+  | READ nat
+  | NOT expr
+  | LT expr expr
+
+syntax stmt =
+  | SKIP
+  | SEQ stmt stmt
+  | IF expr stmt stmt
+  | WHILE expr stmt
+  | TRY stmt stmt
+
+var e : expr
+var s : stmt
+
+;; Reads an input of the host
+
+extern dec $read(nat) : bool
+
+;; Typing
+
+relation Expr_ok: expr : ty
+  hint(input %0)
+  hint(prop)
+
+rule Expr_ok/lit-b:
+  LIT (BV b) : BOOL
+
+rule Expr_ok/lit-n:
+  LIT (NV n) : NAT
+
+rule Expr_ok/read:
+  READ n : BOOL
+
+rule Expr_ok/not:
+  NOT e : BOOL
+  -- Expr_ok: e : BOOL
+
+rule Expr_ok/lt:
+  LT e_l e_r : BOOL
+  -- Expr_ok: e_l : NAT
+  -- Expr_ok: e_r : NAT
+
+relation Stmt_ok: |- stmt
+  hint(input %0)
+  hint(prop)
+
+rule Stmt_ok/nop:
+  |- SKIP
+
+rule Stmt_ok/seq:
+  |- SEQ s_l s_r
+  -- Stmt_ok: |- s_l
+  -- Stmt_ok: |- s_r
+
+rule Stmt_ok/cond:
+  |- IF e s_then s_else
+  -- Expr_ok: e : BOOL
+  -- Stmt_ok: |- s_then
+  -- Stmt_ok: |- s_else
+
+rule Stmt_ok/loop:
+  |- WHILE e s
+  -- Expr_ok: e : BOOL
+  -- Stmt_ok: |- s
+
+rule Stmt_ok/try:
+  |- TRY s_l s_r
+  -- Stmt_ok: |- s_r
+
+;; Evaluation
+
+relation Eval_expr: expr ~> val
+  hint(input %0)
+  hint(prop) hint(itree)
+
+rule Eval_expr/lit:
+  LIT val ~> val
+
+rule Eval_expr/read:
+  READ n ~> BV $read(n)
+
+rule Eval_expr/not:
+  NOT e ~> BV (~b)
+  -- Eval_expr: e ~> BV b
+
+rule Eval_expr/lt:
+  LT e_l e_r ~> BV $(n_l < n_r)
+  -- Eval_expr: e_l ~> NV n_l
+  -- Eval_expr: e_r ~> NV n_r
+
+relation Eval_stmt: stmt ~> DONE
+  hint(input %0)
+  hint(prop) hint(itree)
+
+rule Eval_stmt/nop:
+  SKIP ~> DONE
+
+rule Eval_stmt/seq:
+  SEQ s_l s_r ~> DONE
+  -- Eval_stmt: s_l ~> DONE
+  -- Eval_stmt: s_r ~> DONE
+
+rule Eval_stmt/cond-true:
+  IF e s_then s_else ~> DONE
+  -- Eval_expr: e ~> BV true
+  -- Eval_stmt: s_then ~> DONE
+
+rule Eval_stmt/cond-false:
+  IF e s_then s_else ~> DONE
+  -- Eval_expr: e ~> BV false
+  -- Eval_stmt: s_else ~> DONE
+
+rule Eval_stmt/loop-true:
+  WHILE e s ~> DONE
+  -- Eval_expr: e ~> BV true
+  -- Eval_stmt: s ~> DONE
+  -- Eval_stmt: WHILE e s ~> DONE
+
+rule Eval_stmt/loop-false:
+  WHILE e s ~> DONE
+  -- Eval_expr: e ~> BV false
+
+rule Eval_stmt/try-left:
+  TRY s_l s_r ~> DONE
+  -- Eval_stmt: s_l ~> DONE
+
+rule Eval_stmt/try-right:
+  TRY s_l s_r ~> DONE
+  -- Eval_stmt: s_r ~> DONE

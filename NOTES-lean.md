@@ -16,6 +16,7 @@
 | 4. 예제 ITree 세 층 | 됨. SL 인터프리터와 15개 입력에서 같은 결과, 1개는 알려진 차이 |
 | 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. CRIS `itreeS` 에 연결됨 (4절 끝). host 가 필요 없는 요청 5개만 실행해 봤다 |
 | 첫 증명 (예제) | 됨. 예제의 정의 4개에 대해 "relation 이 성립하면 실행 tree 가 그 결과로 끝난다" 를 증명. `sorry` 0. 전체 스펙에 대한 증명은 없다 (4절 끝) |
+| loop 가 있는 예제 언어의 soundness | 됨 (예제만). 타입 검사를 통과한 문장의 실행 tree 는 끝나든 끝나지 않든 실패하지 않는다. coinduction 으로 증명, `sorry` 없음 (4절 끝) |
 
 전체(타입 + relation + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
@@ -307,7 +308,7 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 안 한 것:
 
 - `MiniCris.tree` (CRIS `iEvent`, `ULift`, UB/NB 가 붙은 판) 위에서는 증명하지 않았다. `CRIS.ctx_refines` 와 `wsim` 도 쓰지 않았다.
-- **생성된 정의에 대한 coinduction 증명은 없다.** 예제에 끝없이 도는 정의가 없어서, coinduction 은 손으로 만든 `spin` 에서만 썼다. 위 `…_never_stuck` 은 "끝난다" 에서 따라 나온 것이다.
+- **(이 예제에서는) 생성된 정의에 대한 coinduction 증명은 없다. 두 번째 예제에서 했다 (아래 "loop 가 있는 예제 언어의 soundness").** 예제에 끝없이 도는 정의가 없어서, coinduction 은 손으로 만든 `spin` 에서만 썼다. 위 `…_never_stuck` 은 "끝난다" 에서 따라 나온 것이다.
 - host 가 답하는 요청이 있는 본문은 다루지 않았다 (`Runs` 에 host 이벤트 constructor 가 없다). 예제의 본문은 host 를 부르지 않는다.
 - 실행이 낸 결과가 relation 을 만족한다는 방향 (`Runs … (some r) → relation`) 은 일반적으로 증명하지 않았다. `cast_total` 안에서 `OK` 인 경우만 썼다.
 - 전체 스펙의 정의에 대한 증명은 하나도 없다.
@@ -351,6 +352,51 @@ CRIS 본체 (`CRIS/Common/Events.lean`, `CRIS/Modules/LMod.lean`, `LModTr.lean`,
 - **"실패로 끝난다" 를 증명해야 하는 곳은 `attempt` 의 46곳이고, 대상은 `Type_alpha` 계열 15개 정의뿐이다.** 타입의 구조를 따라 내려가는 정의라서 예제의 `type_eq_fails` 와 같은 방식이 통할 것으로 본다. 해 보지 않았다.
 - **`<|>` 는 다르다. 앞 대안이 끝난다는 증명은 필요하지 않고, 할 수도 없다.** 실행 규칙 (`Eval_Stmt` 등) 은 영원히 돌 수 있는데 그것들이 `<|>` 앞에 놓여 있다. 앞 대안이 영원히 돌면 `a <|> b` 전체가 영원히 도는 tree 고, 그것은 stuck 이 아니다 (손으로 만든 tree 에 대해 `orElse_spin_never_stuck` 로 증명했다). 필요한 것은 "앞 대안이 **실패로 끝났다면** 그때 뒤 대안이 stuck 이 되지 않는다" 이다. 예제에서 쓴 `Runs` (끝남을 말하는 inductive predicate) 로는 이것을 쓸 수 없고, 결과가 `some v` 일 때와 `none` 일 때를 각각 말하는 **coinductive** predicate 이 있어야 한다. 예제의 "첫 증명" 절에서 `Cast` 에 쓴 방식 (앞 대안이 실패로 끝남을 증명) 은 끝나는 정의에만 통한다.
 - 앞 대안이 host 에 물은 뒤에 실패하면 뒤 대안이 같은 것을 다시 묻는다. host 에 대한 가정이 "같은 물음에 같은 답" 을 포함해야 하는지는 따져 보지 않았다.
+
+### loop 가 있는 예제 언어의 soundness : 됨 (예제만)
+
+`examples/lean/loop/` 에 두 번째 예제를 두었다. `Loop.spectec` (142줄) 은 타입 검사 (`Expr_ok`, `Stmt_ok`) 와 실행 (`Eval_expr`, `Eval_stmt`) 을 가진 작은 언어다. 식은 `LIT`, `READ` (host 에 묻는다), `NOT`, `LT`, 문장은 `SKIP`, `SEQ`, `IF`, `WHILE`, `TRY` 다. `Loop/` 와 `SpecTec/` 는 `bin/p4spectec lean examples/lean/loop/Loop.spectec -o examples/lean/loop --root Loop` 의 출력 그대로다. 생성기는 고치지 않았다.
+
+증명은 `examples/lean/loop/cris/LoopProof.lean` (599줄, 손으로 씀) 에 있다. 확인은 `examples/lean/loop/cris/check.sh /root/leangen-retry/cris-try` 이고 "all proofs check" 로 끝난다 (이미 빌드된 상태에서 약 3초).
+
+**증명한 정리.**
+
+| 정리 | 말하는 것 |
+|---|---|
+| `stmt_sound` | `Stmt_ok s` 이면 `Eval_stmt s` 의 닫힌 tree 는, 끝난다면 `some ()` 로 끝난다. host 가 `read` 에 어떤 값을 답하든 성립한다 |
+| `expr_sound` | `Expr_ok e t` 이면 `Eval_expr e` 의 닫힌 tree 는, 끝난다면 타입 `t` 의 값으로 끝난다 |
+| `forever_sound` | `WHILE true SKIP` 은 타입 검사를 통과하므로 위 정리가 적용된다 (이 tree 는 끝나지 않는다) |
+
+`#print axioms` 는 넷 (`stmt_sound`, `expr_sound`, `forever_sound`, `SatO.close`) 모두 `[propext, Classical.choice, Quot.sound]` 이다. `sorryAx` 없음, 새 axiom 없음. `LoopProofRun.lean` 이 `#guard_msgs` 로 고정한다. `Classical.choice` 는 `by_cases` (타입 검사를 통과했는지로 나눔) 에서 온다.
+
+"끝난다면" 이 붙는 것이 첫 증명과의 차이다. 첫 증명의 `Runs` 는 "이 값으로 끝난다" 를 말하는 inductive predicate 라서 끝나지 않는 `WHILE` 에는 쓸 수 없었다.
+
+**predicate 와 구조.**
+
+- `SatO post tr` : `call` 이 남아 있는 tree 가, 끝난다면 결과가 `post` 를 만족한다. 단 `call req` 의 답은 그 요청의 계약 `Post req` 안에 있다고 가정한다. `Sat post tr` 는 `call` 이 없는 닫힌 tree 에 대한 같은 것이다. 둘 다 Paco 의 `paco1` 로 정의한 coinductive predicate 다.
+- `SatO.bind` : 앞 tree 가 `mid` 안에서 끝나고, 거기서부터 뒤가 `post` 안에서 끝나면, 이어 붙인 것도 그렇다.
+- `SatO.close` : **모든 본문이 자기 요청의 계약을 지키면** (`body_keeps`), 열린 tree 의 성질이 닫힌 tree 로 넘어간다. recursion 은 여기서 한 번만 다룬다. 본문을 증명할 때는 자기 자신을 다시 부르는 `call` 도 계약을 그냥 가정하고 쓴다 (`WHILE` 이 자신을 다시 부르는 곳이 그렇다). 이것이 성립하는 까닭은 성질이 "끝난다면" 이기 때문이다.
+- 계약 : `ExprPost e result := ∀ t, Expr_ok e t → ∃ value, result = some value ∧ ValOk value t`, `StmtPost s result := Stmt_ok s → result = some ()`. 타입 검사를 통과하지 못한 입력에는 아무것도 약속하지 않는다.
+- host 에 대한 가정 `HostOk` : `read` 에 답을 한다 (`none` 이 아니다). 값이 무엇인지, 같은 물음에 같은 답을 하는지는 가정하지 않는다.
+
+**본문용 rule 과 tactic.** `Holds x post` (본문 `x` 가 끝난다면 결과가 `post` 를 만족) 에 대한 rule 을 생성기가 내는 모양마다 하나씩 두었다 (`pure`, `failure`, `bind`, `orElse`, `check`, `attempt`, `call`, `host`, `any`). 첫 증명의 rule 과 달리 **원하는 성질에서 거꾸로** 읽는다: `bind` 의 가정은 "앞부분이 값으로 끝나면 거기서 뒤가 성립하고, 실패로 끝나면 `post none` 이다" 하나다. 그래서 중간 결과를 미리 알 필요가 없고, tactic `run_wp` 는 본문을 끝까지 따라가다가 요청에서만 멈춘다. 증명하는 쪽은 거기서 "이 요청의 계약이 주는 것" 만 적는다. 두 본문 (식 4갈래, 문장 6갈래) 의 증명은 합쳐 약 130줄이다.
+
+**생성된 모양에서 본 것.**
+
+- `IF` 의 두 rule (`cond-true`, `cond-false`) 은 조건식의 premise 가 같아서 **하나로 합쳐져 나온다**: 조건을 한 번만 계산하고 `if val == BV true then … else if val == BV false then … else failure` 로 갈라진다. `<|>` 도 없고 host 에 다시 묻지도 않는다. 전체 스펙의 `Eval_Stmt` 에서 P4 의 `if` 문도 같은 모양이다 (조건식 `call` 이 `<|>` 앞에 한 번 나온다. 전체 스펙 출력에서 그 부분만 읽어 확인했다).
+- `TRY` 는 일부러 첫 premise 가 다른 두 rule 로 써서 `<|>` 가 나오게 했다. 타입 규칙은 뒤쪽 문장만 검사한다. 앞 대안에 대해서는 아무것도 증명하지 않았다: 값으로 끝나면 그것으로 끝, 실패로 끝나면 뒤 대안이 계약대로 성공, 끝나지 않으면 전체가 끝나지 않는다. 이 세 경우가 `Holds.orElse` rule 하나에 들어 있다.
+- 결과가 없는 relation (`Eval_stmt`) 의 호출은 `attempt` 와 `check (isSome o)` 로 싸여 나온다. rule 로 그대로 처리됐다.
+- `val == BV true` 는 `deriving BEq` 의 `==` 다. 값을 `cases` 로 constructor 까지 정한 뒤에는 `simp (config := { decide := true })` 가 계산으로 풀었다. lemma 는 필요 없었다. 이 타입은 nested 가 아니다. 전체 스펙의 nested 타입에서도 계산으로 풀리는지는 해 보지 않았다.
+
+**실제로 다른 tree 들인지.** `LoopProofRun.lean` 의 `#guard` 7개가 닫힌 tree 를 200걸음까지 따라가 본다: 타입 검사를 통과하고 끝나는 것 (`some (some ())`), host 가 `true` 만 답해 끝나지 않는 `WHILE (READ 0) SKIP` 과 `WHILE true SKIP` (200걸음 안에 안 끝남), 타입 검사를 통과하지 못하는 `IF 0 …` (`some none`, 실패), 앞 대안이 실패하는 `TRY` (성공), 앞 대안이 끝나지 않는 `TRY` (안 끝남).
+
+**하지 않은 것.**
+
+- 이 언어에는 상태가 없다. 변수, 저장소, 환경이 없어서 invariant 는 "값이 타입에 맞다" 뿐이다. P4 에서는 실행 문맥 (`EC`, `ARCH`) 에 대한 invariant 가 계약에 들어가야 한다.
+- relation 과의 관계는 증명하지 않았다. `Eval_stmt s` (relation) 가 성립하면 tree 가 끝난다거나, tree 가 `some ()` 로 끝나면 relation 이 성립한다는 정리는 없다. 증명한 것은 타입 검사와 실행 tree 사이의 것이다. relation 쪽의 `read` 는 `opaque Loop.read` 이고 실행 쪽은 host 에 묻는다. 둘을 이으려면 "host 의 답이 `Loop.read n` 이다" 를 가정해야 한다.
+- UB/NB 가 붙은 판 (`MiniCris.tree` 에 해당하는 것) 으로는 옮기지 않았다. `ctx_refines`, `wsim` 도 쓰지 않았다.
+- 계약과 `body_keeps` 는 손으로 썼다. 요청이 3개라서 됐다. 전체 스펙은 요청이 1,040개다.
+- `LoopTree.lean` 은 `MiniTree.lean` 을 이름만 바꾼 사본이다. 두 예제가 같은 이름 `Exec.Req` 를 내기 때문에 한 프로젝트에 넣을 수 없었다.
 
 ## 5. 대응표
 
@@ -506,13 +552,14 @@ relation 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀
 - 전체 스펙 `lake build` 성공, `sorry` 0, `axiom` 10.
 - 예제: `check.sh` 가 "all cases agree" 로 끝난다.
 - 예제의 증명: `examples/lean/mini/cris/check.sh /root/leangen-retry/cris-try` 가 "all trees agree", "all proofs check" 로 끝난다 (벽시계 약 4초, 이미 빌드된 상태에서).
+- 두 번째 예제의 soundness 증명: `examples/lean/loop/cris/check.sh /root/leangen-retry/cris-try` 가 "all proofs check" 로 끝난다 (약 3초, 이미 빌드된 상태에서). 생성기를 고치지 않았으므로 `make test`, `make fmt-check`, `make lint` 는 다시 돌리지 않았다.
 
 안 했거나 확인 못 한 것:
 
 - **전체 스펙 ITree 는 host 가 필요 없는 요청 5개만 실행해 봤다** (4절 끝). P4 프로그램을 넣어 돌린 적은 없다. 그러려면 extern 5개와 builtin 요청 7개에 답하는 host 가 있어야 하고, `opaque` builtin 30개는 값이 정해져 있지 않다. 인터프리터와 비교한 것은 예제 16개 입력뿐이다.
 - **relation 과 ITree 가 같은 뜻이라는 증명은 예제의 정의 4개 (`is_numeric`, `Type_eq`, `width`, `Cast`) 에 대해서만 있다** (4절 끝 "첫 증명"). 전체 스펙에 대해서는 없다. 최상위 진입점 `enter` 는 뼈대이고 soundness 증명은 없다.
 - CRIS 는 이벤트·실패·`LMod` 모양까지 맞췄다 (4절 끝). 시뮬레이션 증명 (`wsim`) 은 써 보지 않았다. 본문이 실패 뒤에 다음 규칙으로 넘어가는 것 (`OptionT`) 이 기존 포팅의 되돌릴 수 없는 UB/NB 와 다르고, 이것이 증명에서 어떤 부담인지 모른다.
-- 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec` 와 `spec/` 둘이다.
+- 작은 fixture 들에 대해 따로 돌려 보지 않았다. 확인한 입력은 `leanprep-mini.spectec`, `examples/lean/loop/Loop.spectec`, `spec/` 셋이다.
 - `Prior` 의 가정 (21개) 과 `Success` 형태가 원래 스펙과 같은 뜻인지는 leanprep 의 분석을 믿은 것이고 Lean 에서 확인하지 않았다.
 - extern 타입의 `beq` 는 `opaque` 다.
 - 요청 뒤 실패가 되돌아가는 136곳 (항목 11) 은 세기만 했다.

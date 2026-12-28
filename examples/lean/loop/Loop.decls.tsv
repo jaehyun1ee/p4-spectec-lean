@@ -1,0 +1,13 @@
+lean	kind	source	file	form	reason
+Loop.ty	syntax	Loop#ty	Loop.Typ.Loop	inductive	
+Loop.val	syntax	Loop#val	Loop.Typ.Loop	inductive	
+Loop.expr	syntax	Loop#expr	Loop.Typ.Loop	inductive	
+Loop.stmt	syntax	Loop#stmt	Loop.Typ.Loop	inductive	
+Loop.read	extern	Loop#read	Loop.Host.Loop	opaque	
+Loop.Expr_ok	relation	Loop#Expr_ok	Loop.Rel.Loop	inductive	
+Loop.Stmt_ok	relation	Loop#Stmt_ok	Loop.Rel.Loop	inductive	
+Loop.Eval_expr	relation	Loop#Eval_expr	Loop.Rel.Loop	inductive	
+Loop.Eval_stmt	relation	Loop#Eval_stmt	Loop.Rel.Loop	inductive	
+Exec.Req_Loop.read	extern	Loop#read	Loop.Exec.Sig	request	
+Exec.Loop_Eval_expr	tree relation	Loop#Eval_expr	Loop.Exec.Body.Loop	def	
+Exec.Loop_Eval_stmt	tree relation	Loop#Eval_stmt	Loop.Exec.Body.Loop	def	

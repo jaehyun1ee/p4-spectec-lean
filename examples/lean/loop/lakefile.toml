@@ -1,0 +1,8 @@
+name = "Loop"
+defaultTargets = ["Loop"]
+
+[[lean_lib]]
+name = "SpecTec"
+
+[[lean_lib]]
+name = "Loop"
