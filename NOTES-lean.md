@@ -17,7 +17,7 @@
 | 5. 전체 스펙 ITree | 됨. 본문 1,040개 전부 생성·컴파일, placeholder 0. CRIS `itreeS` 에 연결됨 (4절 끝). host 가 필요 없는 요청 5개만 실행해 봤다 |
 | 첫 증명 (예제) | 됨. 예제의 정의 4개에 대해 "relation 이 성립하면 실행 tree 가 그 결과로 끝난다" 를 증명. `sorry` 0. 전체 스펙에 대한 증명은 없다 (4절 끝) |
 | loop 가 있는 예제 언어의 soundness | 됨 (예제만). 타입 검사를 통과한 문장의 실행 tree 는 끝나든 끝나지 않든 실패하지 않는다. coinduction 으로 증명, `sorry` 없음 (4절 끝) |
-| 전체 스펙에서의 증명 | 진행 중. 실행 정의 1,040개 중 303개는 "어떤 입력에도, host 가 무엇을 답하든 실패로 끝나지 않는다" 를 증명. 값 연산 17개 (`ValOps` 의 unary 5개, binary 12개) 는 "kind 가 맞는 입력이면 실패하지 않고 같은 kind 의 값을 낸다" 는 계약을 손으로 써서 증명. soundness 주 정리는 아직 없다 (4절 끝) |
+| 전체 스펙에서의 증명 | 진행 중. 주 정리 `main_soundness` 는 서술만 있고 증명은 `sorry`. 실행 정의 1,040개 중 303개는 "어떤 입력에도, host 가 무엇을 답하든 실패로 끝나지 않는다" 를 증명. 값 연산 17개 (`ValOps` 의 unary 5개, binary 12개) 는 "kind 가 맞는 입력이면 실패하지 않고 같은 kind 의 값을 낸다" 는 계약을 손으로 써서 증명. soundness 주 정리는 아직 없다 (4절 끝) |
 
 전체(타입 + relation + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
@@ -443,9 +443,36 @@ theorem bin_plus_sound (value_l value_r : IR.value) :
 - `hand.txt` 의 17개 정의: `Contract.lean` 에 쓴 계약. 아래에 적는다.
 - 나머지 720개: `True` (아무 약속 없음).
 
-`#print axioms` 는 `body_keeps`, `tree_keeps`, `evalCtx_enter_total`, `un_op_sound`, `bin_plus_sound` 모두 `[propext, Classical.choice, Quot.sound]` 이다. `sorryAx` 없음, 새 axiom 없음. 생성된 스펙의 `axiom` 10개에도 의존하지 않는다. `SpecProofRun.lean` 이 고정한다.
+`#print axioms` 는 `body_keeps`, `tree_keeps`, `evalCtx_enter_total`, `un_op_sound`, `bin_plus_sound`, `sound_of_keeps` 모두 `[propext, Classical.choice, Quot.sound]` 이다. `sorryAx` 없음, 새 axiom 없음. 생성된 스펙의 `axiom` 10개에도 의존하지 않는다. `main_soundness` 만 다르다 (아래). `SpecProofRun.lean` 이 고정한다.
 
 이것은 soundness 정리가 아니다. 타입 검사를 통과한 프로그램에 대한 정리가 아니다. P4 프로그램을 실행하는 정의 (`Eval_Stmt`, `Eval_Expr`, `V1model_Parser` 등) 는 303개에도 17개에도 없다.
+
+**주 정리 (서술만, 증명은 `sorry`).** `SpecProof/P4/Main.lean` 에 썼다. 생성된 정의는 건드리지 않고, 정리와 가정은 모두 `examples/lean/spec-proof/SpecProof/` 아래의 별도 파일에 있다.
+
+```lean
+theorem main_soundness {program : P4.p4program} {ir : IR.p4programIR}
+    (typed : Typing.Program program ir) (restrict : Restrict.Program program ir) :
+    Sound ir := by
+  sorry
+```
+
+- `Typing.Program` 은 스펙의 `relation Program` 에서 생성된 것 그대로다.
+- `Sound ir := ∃ Inv, SoundWith ir Inv`. `SoundWith` 는 둘을 말한다. (1) `V1model.Init ir` 의 tree 는 실패하지 않고, 끝나면 invariant `Inv` 를 만족하는 상태 `(EC, ARCH)` 를 낸다. (2) `Inv` 를 만족하는 상태에서 시작한 pipeline 의 entry (`Init_packet_in`, `Init_packet_out`, `Init_globals`, `Setup_preserved_meta_fields`, `Parser`, `Verify`, `Ingress`, `Egress`, `Check`, `Deparse`) 는 실패하지 않고, 끝나면 다시 `Inv` 를 만족하는 상태를 낸다. 끝나지 않는 실행도 허용한다 (`Sat` 가 coinductive predicate 이므로).
+- 이렇게 쓴 이유: 스펙에는 pipeline 전체를 묶는 relation 이 없다. 단계들을 어떤 순서로 부르는지는 simulator 의 Rust 코드 (`sim/src/arch/v1model/target/pipe.rs`) 가 정한다. 그 순서를 Lean 에 손으로 옮겨 적지 않고, "어떤 순서로 불러도" 로 썼다. `Inv` 를 무엇으로 둘지는 증명이 정한다 (`∃`).
+- **`#print axioms main_soundness`**: `[propext, sorryAx, Classical.choice, Quot.sound, Stdlib.add_map, Stdlib.adds_map, Stdlib.diff_set, Stdlib.union_set, Stdlib.unions_set, Stdlib.update_map]`. `sorryAx` 가 있으므로 증명된 것이 아니다. `Stdlib.*` 여섯은 생성된 스펙의 `axiom` 이고, 서술에 쓴 `Typing.Program` 이 그것들에 의존해서 나온다.
+- `theorem sound_of_keeps` 는 증명했다 (`[propext, Classical.choice, Quot.sound]`). 주 정리에 남은 일이 무엇인지 말한다: 모든 정의에 대한 계약 `Post` 를 하나 잡아, 생성된 본문이 모두 그것을 지키고, entry 에서 그 계약이 `Inv` 를 준다는 것을 보이면 `SoundWith ir Inv` 다. 지금의 `Post` (303 + 17) 는 이 조건에 한참 못 미친다.
+
+**가정을 두는 파일 `SpecProof/P4/Restrict.lean`.** 기존 증명의 `hRestrict` 자리다. 주 정리의 범위를 좁혀야 할 때 고치는 파일은 이것 하나다. 지금은 셋 다 비어 있다 (아무 조건 없음).
+
+| 이름 | 무엇 | 지금 |
+|---|---|---|
+| `Restrict.Program program ir` | 타입 검사 통과 외에 프로그램에 요구할 조건. `structure` 이고 조건 하나가 field 하나 | field 없음 |
+| `Restrict.Host` | host 가 답하는 것에 대한 가정 (extern 호출, 집합·맵 연산) | `True` |
+| `Restrict.Packet objectState` | target 이 pipeline 에 넘기는 packet object 에 대한 가정 | `True` |
+
+`Restrict.Host` 가 `True` 인 채로는 주 정리가 거짓일 가능성이 높다 (extern 이 타입에 맞지 않는 값을 답해도 되므로). 확인하지는 않았다. `Init_globals` 의 port 와 `Setup_preserved_meta_fields` 의 index 에는 가정을 두는 자리를 만들지 않았다.
+
+**생성된 정의는 그대로 둔다.** 증명 프로젝트는 생성기의 출력 디렉터리를 `Spec` 이라는 링크로 읽기만 한다. `check.sh` 는 시작할 때 `bin/p4spectec lean spec` 을 새로 돌려 그 출력과 `SPEC_DIR` 을 `diff -r` 로 비교하고, 다르면 멈춘다 (`.lake` 와 `lake-manifest.json` 제외).
 
 **손으로 쓴 계약 17개.** 전제 없이는 실패할 수 있는 정의에 "입력이 이러하면 실패하지 않고 결과가 이러하다" 를 붙이는 첫 시도다. 스펙에는 값이 타입에 맞다는 relation 이 없으므로, 값의 겉모양만 보는 `Kind` (`bool`, `int`, `bit w`, `sint w`) 와 `kindOf : IR.value → Option Kind` 를 Lean 에 손으로 정의했다. 이것은 스펙의 개념이 아니라 우리가 넣은 것이고, 타입 (`typeIR`) 과는 아직 연결하지 않았다.
 
@@ -667,7 +694,7 @@ relation 쪽 Lean 은 `inductive`, `structure`, `abbrev`, `axiom`/`opaque`, `∀
 - 예제: `check.sh` 가 "all cases agree" 로 끝난다.
 - 예제의 증명: `examples/lean/mini/cris/check.sh /root/leangen-retry/cris-try` 가 "all trees agree", "all proofs check" 로 끝난다 (벽시계 약 4초, 이미 빌드된 상태에서).
 - 두 번째 예제의 soundness 증명: `examples/lean/loop/cris/check.sh /root/leangen-retry/cris-try` 가 "all proofs check" 로 끝난다 (약 3초, 이미 빌드된 상태에서). 생성기를 고치지 않았으므로 `make test`, `make fmt-check`, `make lint` 는 다시 돌리지 않았다.
-- 전체 스펙: `examples/lean/spec-proof/check.sh /root/leangen-retry/cris-try /root/leangen-retry/spec-lean` 이 "all proofs check" 로 끝난다 (처음부터 빌드하면 약 1분 10초). `sweep.sh` 는 1분 13초에 303개로 멈춘다. `sweep.sh … HostAnswers` 는 307개.
+- 전체 스펙: `examples/lean/spec-proof/check.sh /root/leangen-retry/cris-try /root/leangen-retry/spec-lean` 이 "all proofs check, except main_soundness, which is stated with sorry" 로 끝난다 (처음부터 빌드하면 약 1분 10초). `sweep.sh` 는 1분 13초에 303개로 멈춘다. `sweep.sh … HostAnswers` 는 307개.
 
 안 했거나 확인 못 한 것:
 

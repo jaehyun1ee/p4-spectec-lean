@@ -1,6 +1,8 @@
 /-
 Prints the axioms the theorems about the P4 specification depend on.
 `#guard_msgs` fails this file when a list changes, `sorryAx` included.
+`main_soundness` is not proved: its list has `sorryAx`, and the axioms
+of the specification that the typing relation in its statement uses.
 -/
 import SpecProof
 
@@ -35,3 +37,24 @@ info: 'SpecProof.P4.bin_plus_sound' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs in
 #print axioms bin_plus_sound
+
+/--
+info: 'SpecProof.P4.sound_of_keeps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms sound_of_keeps
+
+/--
+info: 'SpecProof.P4.main_soundness' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound,
+ Stdlib.add_map,
+ Stdlib.adds_map,
+ Stdlib.diff_set,
+ Stdlib.union_set,
+ Stdlib.unions_set,
+ Stdlib.update_map]
+-/
+#guard_msgs in
+#print axioms main_soundness
