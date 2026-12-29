@@ -19,6 +19,8 @@
 | loop 가 있는 예제 언어의 soundness | 됨 (예제만). 타입 검사를 통과한 문장의 실행 tree 는 끝나든 끝나지 않든 실패하지 않는다. coinduction 으로 증명, `sorry` 없음 (4절 끝) |
 | 전체 스펙에서의 증명 | 진행 중. 주 정리 `main_soundness` 는 서술만 있고 증명은 `sorry`. 실행 정의 1,040개 중 303개는 "어떤 입력에도, host 가 무엇을 답하든 실패로 끝나지 않는다" 를 증명. 값 연산 17개 (`ValOps` 의 unary 5개, binary 12개) 는 "kind 가 맞는 입력이면 실패하지 않고 같은 kind 의 값을 낸다" 는 계약을 손으로 써서 증명. soundness 주 정리는 아직 없다 (4절 끝) |
 
+브랜치 `leangen` 은 `github.com/jaehyun1ee/p4-spectec-lean` 에 올린다. `kaist-plrg/p4-spectec` 에 올렸던 `leangen` 은 지웠다 (2026-12-29).
+
 전체(타입 + relation + ITree) 를 처음부터 빌드: 벽시계 1분 26초, 최대 메모리 3.53GB, `lake` 작업 352개, 오류 0, `sorry` 0.
 
 ## 1. 구현 위치와 실행 방법
